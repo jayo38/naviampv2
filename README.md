@@ -11,15 +11,41 @@ Nazmo mezcla **Na**viamp con Da**zmo**:
 
 ## Qué cambia respecto al original
 
-- **Barra inferior con 4 botones**, como Spotify: Inicio · Buscar · Tu biblioteca · Ajustes.
-- **Accesos rápidos en Ajustes** a Descargas, Biblioteca y Radio, más un botón de Descargas en Inicio.
+**Aspecto, estilo Spotify**
 - **Colores Spotify**: fondo negro `#121212` y acentos verdes `#1DB954`. El botón de play, la barra de progreso, la canción que suena y los favoritos van en verde.
-- **"Recientes" en Inicio**: radios y listas mezcladas, ordenadas por último uso, en una rejilla de 2 columnas × 4 filas.
-- **Listas de Inicio compactas**: "Reproducido recientemente" y "Más como tus escuchas recientes" muestran unas 4 canciones y se desplazan por dentro.
-- **Buscar**: primero las canciones, después artistas y álbumes. Además guarda las **búsquedas recientes**.
-- **Listas de reproducción**: cada canción muestra su **carátula** en vez del número. Para reordenar hay que **mantener pulsado** y arrastrar, así no se mueve nada sin querer.
-- **El botón Atrás del móvil** vuelve a Inicio (o a Ajustes) en vez de cerrar la app.
-- **Ajustes por defecto a mi gusto**: fundido de 5 s, letras de LRCLIB y canciones similares activadas, etc.
+- **Barra inferior translúcida** con 4 botones grandes (Inicio · Buscar · Tu biblioteca · Ajustes). El contenido pasa por detrás, y la barra cubre también los botones de Android.
+- **Mini reproductor en burbuja** con el color de la carátula: ❤ (mantener pulsado = añadir a playlist), play y siguiente.
+- **Reproductor grande**:
+  - Fondo del color del disco y barra de progreso fina.
+  - En el PC, carátula en el centro (o la letra) y todos los controles en una barra abajo.
+- **Menús ⋮** oscuros y redondeados. En el PC también se abren con clic derecho.
+
+**Inicio**
+- **Recientes**: radios y listas por último uso (también desde otros dispositivos), en una rejilla de 2 × 4.
+  - La que suena sale en verde.
+  - Manteniendo pulsado se puede quitar de Recientes, añadir a la cola, fijar, descargar…
+- **Carruseles** grandes para los mixes y pequeños para "Reproducido recientemente".
+
+**Biblioteca y búsqueda**
+- **Tu biblioteca** como en Spotify:
+  - Portadas grandes y buscador propio.
+  - "Canciones que te gustan" siempre arriba.
+  - Playlists fijadas con pulsación larga.
+- **Buscar**: primero las canciones, después artistas y álbumes, con **búsquedas recientes**.
+- **Listas de reproducción** con carátula en cada canción. Para reordenar, **mantener pulsado** y arrastrar.
+
+**Radios que crecen solas**
+- Al empezar una radio se guarda como playlist "Radio X".
+- Cuando se acaba, sigue por **sonido** (AudioMuse) con canciones parecidas a la original y a las últimas que sonaron, de 10 en 10 hasta 50.
+- Las 6 primeras no se tocan nunca.
+- Las radios no ocupan Tu biblioteca salvo que las guardes.
+
+**Datos sincronizados entre dispositivos**
+- Últimos usos, radios, fijadas… se guardan en una playlist privada del servidor ("Nazmo · datos"), por usuario.
+
+**Otros**
+- **El botón Atrás del móvil** vuelve atrás de verdad (a la playlist anterior, a Inicio o a Ajustes) en vez de cerrar la app.
+- **Ajustes por defecto a mi gusto**: fundido de 5 s, letras de LRCLIB, canciones similares por sonido, fuente Inter, etc.
 - **Icono y nombre propios** para no confundirla con la app oficial.
 
 ## Descargar
@@ -27,13 +53,22 @@ Nazmo mezcla **Na**viamp con Da**zmo**:
 Ve a **[Releases](../../releases)** y descarga:
 
 - **Android:** `nazmo.apk`
-- **Windows:** el instalador `.msi` / `.exe` o el `.zip`, cuando estén incluidos.
+- **Windows:** el instalador `Nazmo-….exe` (o el `.msi` / `.zip`).
 
 En Android, la primera vez tendrás que permitir "instalar apps de origen desconocido". Las versiones nuevas se instalan **encima** de la anterior, sin desinstalar nada.
 
 ## Cómo se actualiza
 
-Esto va solo: cada día GitHub mira si goosepod ha publicado una versión estable nueva de Naviamp. Si la hay, le aplica mis cambios, compila y la publica en Releases. La app avisa de que hay una actualización y lleva a la página de descarga.
+Esto va solo: cada día GitHub mira si goosepod ha publicado una versión estable nueva de Naviamp. Si la hay, le aplica mis cambios, compila y la publica en Releases (las versiones se llaman `vX.Y.Z-nz.NNN`, con la más nueva arriba).
+
+La app avisa de que hay una actualización, en el móvil y en el PC, y el botón descarga directamente el APK o el instalador.
+
+## Próximamente
+
+- **Modo sin conexión**: la misma app, con el mismo aspecto, mostrando solo lo descargado (tus playlists e historial), sin errores de "host no resuelve".
+- **Inicio**: un globo "Recientes" junto a Inicio y un botón de actualizar a la vista.
+- **Pedir canciones** que no tengo (vía Aurral) desde el propio buscador.
+- **Nazmo Web**, para usarla desde el navegador.
 
 ## Licencia y créditos
 
