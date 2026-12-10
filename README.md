@@ -1,6 +1,6 @@
 # Nazmo
 
-Nazmo es mi versión personal de **[Naviamp](https://github.com/goosepod/naviamp)**, el reproductor de música para servidores Navidrome y Jellyfin creado por **goosepod**. La hice para mí, para que se parezca lo más posible a Spotify y encaje con mi servidor de música casero. Si a alguien le sirve, puede descargarla libremente.
+Nazmo es mi versión personal de **[Naviamp](https://github.com/goosepod/naviamp)**, el reproductor de música para servidores Navidrome y Jellyfin creado por **goosepod**. La hice para mí, para que se parezca lo más posible a la comodidad de Spotify y encaje con mi servidor de música casero. Si a alguien le sirve, puede descargarla libremente. ( Aun tiene algunos Errores que estoy intentando corregir,Sí veis mas y me los decís también intentaré corregirlos)
 
 ## El nombre
 
