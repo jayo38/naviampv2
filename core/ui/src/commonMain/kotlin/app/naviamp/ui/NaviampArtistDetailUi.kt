@@ -342,6 +342,22 @@ private fun ArtistDetailContent(
     }
     val forkCanPlay = detail.popularTracks.isNotEmpty() || displayedAlbums.isNotEmpty()
     val forkProgress = (scrollState.value / 520f).coerceIn(0f, 1f)
+    // v37: "Canciones que te gustan de X" (tus ❤ de este artista), en su propia pantalla.
+    var forkLikedOpen by remember(detail.artist.id) { mutableStateOf(false) }
+    val forkLiked by androidx.compose.runtime.produceState(emptyList<app.naviamp.domain.Track>(), detail.artist.id) {
+        value = ForkUi.likedOfArtist(detail.artist.id, detail.artist.title)
+    }
+    val forkLikedRows = remember(forkLiked) { ForkUi.likedRows(forkLiked) }
+    androidx.compose.runtime.DisposableEffect(forkLikedOpen, forkLiked) {
+        app.naviamp.domain.settings.ForkCloud.artistLiked = forkLiked
+        app.naviamp.domain.settings.ForkCloud.artistLikedOpen = forkLikedOpen
+        onDispose { app.naviamp.domain.settings.ForkCloud.artistLikedOpen = false }
+    }
+    NaviampSystemBackHandler(enabled = forkLikedOpen) { forkLikedOpen = false }
+    if (forkLikedOpen) {
+        ForkArtistLikedScreen(colors, naviampMediaText(detail.artist.title), forkLiked, forkLikedRows, onPopularTrackAction) { forkLikedOpen = false }
+        return
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -443,6 +459,31 @@ private fun ArtistDetailContent(
                 verticalArrangement = Arrangement.spacedBy(18.dp),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
             ) {
+                // Canciones que te gustan de X.
+                if (forkLiked.isNotEmpty()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable { forkLikedOpen = true }
+                            .padding(4.dp),
+                    ) {
+                        ForkLikedArt(60.dp)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text("Canciones que te gustan", color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${forkLiked.size} " + (if (forkLiked.size == 1) "canción" else "canciones") + " de " + naviampMediaText(detail.artist.title),
+                                color = colors.secondaryText,
+                                fontSize = 13.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Icon(NaviampIcons.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(24.dp))
+                    }
+                }
                 // 2. Lo último: su álbum o single más reciente.
                 forkLatest?.let { latest ->
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -536,6 +577,62 @@ private fun ArtistDetailContent(
                                     onFavoriteToggled = onAlbumFavoriteToggled,
                                     tileSize = 180.dp,
                                 )
+                            }
+                        }
+                    }
+                }
+                // 5. "Con X": mixes basados en el artista (no radios de una canción).
+                if (detail.albums.isNotEmpty()) {
+                    val forkName = naviampMediaText(detail.artist.title)
+                    val forkMixes = buildList {
+                        add(Triple("Mix de $forkName", "Sus canciones y otras que suenan parecido", onArtistRadio))
+                        if (detail.popularTracks.isNotEmpty()) {
+                            add(Triple("$forkName: los clásicos", "Sus canciones más populares", onPopularPlay))
+                            add(Triple("$forkName y parecidos", "A partir de sus éxitos", onPopularRadio))
+                        }
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ForkArtistSectionTitle("Con $forkName", colors)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        ) {
+                            forkMixes.forEachIndexed { index, (title, subtitle, action) ->
+                                val tint = listOf(forkHeaderColors.backgroundStart, forkHeaderColors.accent, forkHeaderColors.backgroundMid)[index % 3]
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier.width(230.dp).clip(RoundedCornerShape(10.dp)).clickable(onClick = action),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(230.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(
+                                                androidx.compose.ui.graphics.Brush.linearGradient(listOf(tint, Color.Black.copy(alpha = 0.85f))),
+                                            ),
+                                    ) {
+                                        Box(Modifier.align(Alignment.Center)) {
+                                            NaviampCoverArt(
+                                                detail.artist.coverArtUrl,
+                                                colors,
+                                                130.dp,
+                                                65.dp,
+                                                fallbackUrl = detail.artist.fallbackCoverArtUrl,
+                                                mediaKind = SharedMediaItemKind.Artist,
+                                            )
+                                        }
+                                        Text(
+                                            title,
+                                            color = Color.White,
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.align(Alignment.BottomStart).padding(12.dp),
+                                        )
+                                    }
+                                    Text(subtitle, color = colors.secondaryText, fontSize = 13.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
                             }
                         }
                     }
@@ -774,6 +871,83 @@ private fun ArtistDetailContent(
             colors = colors,
             onDismissRequest = { artistImageOpen = false },
         )
+    }
+}
+
+@Composable
+private fun ForkArtistLikedScreen(
+    colors: NaviampColors,
+    artistName: String,
+    tracks: List<app.naviamp.domain.Track>,
+    rows: List<SharedTrackRowUi>,
+    onTrackAction: (SharedTrackRowActionRequest) -> Unit,
+    onBack: () -> Unit,
+) {
+    val title = "Canciones que te gustan de $artistName"
+    val play: (Boolean) -> Unit = { shuffle ->
+        ForkUi.playingFrom = title to rows.map { it.id }.toSet()
+        app.naviamp.domain.settings.ForkCloud.playTracks?.invoke(tracks, shuffle)
+    }
+    Column(Modifier.fillMaxSize()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
+                Icon(NaviampIcons.Back, contentDescription = stringResource(Res.string.common_back), tint = colors.primaryText, modifier = Modifier.size(24.dp))
+            }
+            Text(title, color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        Column(
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = ForkUi.bottomOverlay + 16.dp)
+                .padding(horizontal = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                ForkLikedArt(110.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Canciones que te gustan", color = colors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(artistName + " · " + tracks.size + (if (tracks.size == 1) " canción" else " canciones"), color = colors.secondaryText, fontSize = 14.sp)
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                IconButton(
+                    onClick = { app.naviamp.domain.settings.ForkCloud.downloadTracks?.invoke(title, tracks) },
+                    enabled = tracks.isNotEmpty(),
+                    modifier = Modifier.size(48.dp),
+                ) {
+                    Icon(NaviampIcons.Downloads, contentDescription = "Descargar todas", tint = colors.primaryText, modifier = Modifier.size(28.dp))
+                }
+                Box(Modifier.weight(1f))
+                IconButton(onClick = { play(true) }, enabled = tracks.size > 1, modifier = Modifier.size(48.dp)) {
+                    Icon(NaviampTransportIcons.Shuffle, contentDescription = "Aleatorio", tint = colors.primaryText, modifier = Modifier.size(28.dp))
+                }
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .size(58.dp)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(if (tracks.isNotEmpty()) Color(0xFF1DB954) else colors.mutedText)
+                        .clickable(enabled = tracks.isNotEmpty()) { play(false) },
+                ) {
+                    Icon(NaviampTransportIcons.Play, contentDescription = "Reproducir", tint = Color.Black, modifier = Modifier.size(32.dp))
+                }
+            }
+            rows.forEach { row ->
+                TrackRow(
+                    row,
+                    colors,
+                    onTrackAction = onTrackAction,
+                    canSelect = true,
+                    canStartRadio = true,
+                    canAddToQueue = true,
+                    canDownload = true,
+                    canAddToPlaylist = true,
+                    verticalPadding = 5.dp,
+                )
+            }
+        }
     }
 }
 

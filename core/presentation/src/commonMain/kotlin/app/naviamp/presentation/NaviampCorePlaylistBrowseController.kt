@@ -141,6 +141,7 @@ class NaviampCorePlaylistBrowseController(
         }
         val coverArtUrl = { id: String? -> id?.let(provider::coverArtUrl) }
         loadLibraries(provider)
+        app.naviamp.domain.settings.ForkCloud.provider = provider
         runCatching { ForkCloudSync.withLiked(provider, provider.playlists(playlistLimit)) }
             .onSuccess { playlists ->
                 if (generation != listGeneration || !providerSource.isCurrent(provider)) return@onSuccess

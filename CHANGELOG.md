@@ -3,6 +3,10 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 37 (v2.13.1-nz.037)
+- Página de artista: "Canciones que te gustan de X" (tus ❤ de ese artista) con Play, Aleatorio y Descargar todas.
+- Página de artista: sección "Con X" con sus mixes (Mix de X, los clásicos, X y parecidos).
+
 ## Nazmo 36 (v2.13.1-nz.036)
 - "Nazmo" en vez de "Naviamp" en todos los idiomas (salvo los créditos a goosepod).
 - Windows: la versión portable se llama ahora `Nazmo-portable-windows-x64.zip`.

@@ -187,6 +187,11 @@ class NaviampCoreMediaTransactions(
     private val onAlbumDownloadFinished: (Album, NaviampCoreDownloadOutcome) -> Unit = { _, _ -> },
 ) : NaviampCoreTrackRadioTransactions {
     private val trackRadioBuild = Mutex()
+    init {
+        // v37: la UI puede reproducir o descargar una lista de canciones (p. ej. tus ❤ de un artista).
+        app.naviamp.domain.settings.ForkCloud.playTracks = { tracks, shuffle -> play(tracks, 0, shuffle) }
+        app.naviamp.domain.settings.ForkCloud.downloadTracks = { label, tracks -> download(label, tracks) }
+    }
     fun play(tracks: List<Track>, index: Int = 0, shuffle: Boolean = false) {
         if (!queuePlayback.play(tracks, index, shuffle)) publish(NaviampStatusMessage.NoTracksAvailable)
     }

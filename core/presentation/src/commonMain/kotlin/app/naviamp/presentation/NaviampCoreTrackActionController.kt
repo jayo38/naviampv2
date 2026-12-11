@@ -33,7 +33,10 @@ class NaviampCoreTrackActionController(
             is NaviampCoreCommand.Library.TrackAction -> command.request to registry.libraryTracks
             is NaviampCoreCommand.Detail.AlbumTrack -> command.request to albumContext?.tracks.orEmpty().inAlbumOrder()
             is NaviampCoreCommand.Detail.ArtistPopularTrack -> command.request to
-                if (registry.artistPopularTracks.any { it.id.value == command.request.track.id }) {
+                if (app.naviamp.domain.settings.ForkCloud.artistLikedOpen &&
+                    app.naviamp.domain.settings.ForkCloud.artistLiked.any { it.id.value == command.request.track.id }) {
+                    app.naviamp.domain.settings.ForkCloud.artistLiked
+                } else if (registry.artistPopularTracks.any { it.id.value == command.request.track.id }) {
                     registry.artistPopularTracks
                 } else {
                     registry.artistAppearanceTracks

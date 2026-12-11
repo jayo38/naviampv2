@@ -2611,6 +2611,10 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 37" to listOf(
+            "Página de artista: Canciones que te gustan de cada artista (Play, Aleatorio y Descargar todas).",
+            "Página de artista: sección Con el artista, con sus mixes.",
+        ),
         "Nazmo 36" to listOf(
             "\"Nazmo\" en vez de \"Naviamp\" en todos los idiomas (salvo los créditos).",
         ),

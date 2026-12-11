@@ -63,6 +63,30 @@ object ForkUi {
     var settingsSubTitle by mutableStateOf<String?>(null)
     /** v34: explicación de cada ajuste (título → texto), para enseñarla dentro de su pantalla y no fuera. */
     val settingsSubtitles = mutableMapOf<String, String>()
+
+    // v37: tus ❤ de un artista (se piden al servidor y se guardan 60 s para no repetir).
+    private var likedCache: List<app.naviamp.domain.Track>? = null
+    private var likedCacheMark: kotlin.time.TimeMark? = null
+    suspend fun likedOfArtist(artistId: String, name: String): List<app.naviamp.domain.Track> {
+        val provider = app.naviamp.domain.settings.ForkCloud.provider ?: return emptyList()
+        val fresh = likedCacheMark?.let { it.elapsedNow().inWholeSeconds < 60 } == true
+        val all = if (fresh) likedCache.orEmpty() else {
+            runCatching { provider.favoriteTracks() }.getOrNull()?.also {
+                likedCache = it
+                likedCacheMark = kotlin.time.TimeSource.Monotonic.markNow()
+            } ?: return emptyList()
+        }
+        val wanted = name.trim().lowercase()
+        return all.filter { track ->
+            track.artistId?.value == artistId ||
+                track.artistCredits.any { it.id?.value == artistId } ||
+                track.artistName.trim().lowercase() == wanted
+        }
+    }
+    fun likedRows(tracks: List<app.naviamp.domain.Track>): List<SharedTrackRowUi> {
+        val provider = app.naviamp.domain.settings.ForkCloud.provider
+        return tracks.map { track -> track.toSharedTrackRowUi({ id -> id?.let { provider?.coverArtUrl(it) } }) }
+    }
     var settingsSubBack by mutableStateOf<(() -> Unit)?>(null)
     var settingsCategoryOpen by mutableStateOf(false)
     /** v31: fila cuyo menú está abierto (por mantener pulsado o ⋮): se resalta en gris claro. */

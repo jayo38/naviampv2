@@ -92,6 +92,14 @@ object ForkCloud {
     const val PlaylistName = "Nazmo · datos"
     /** Lista inteligente con los "me gusta" (corazón), como en Spotify. Siempre arriba. */
     const val LikedName = "Canciones que te gustan"
+
+    /** v37: proveedor activo y accesos para la UI ("Canciones que te gustan de X" en la página de artista). */
+    var provider: app.naviamp.domain.provider.MediaProvider? = null
+    var playTracks: ((List<app.naviamp.domain.Track>, Boolean) -> Unit)? = null
+    var downloadTracks: ((String, List<app.naviamp.domain.Track>) -> Unit)? = null
+    /** Tus ❤ del artista abierto; mientras se ve su pantalla, las acciones de canción usan esta lista. */
+    var artistLiked: List<app.naviamp.domain.Track> = emptyList()
+    var artistLikedOpen: Boolean = false
     const val MaxRadios = 7
     const val FixedRadios = 4
     const val RadioIdleMillis = 14L * 24 * 60 * 60 * 1000
