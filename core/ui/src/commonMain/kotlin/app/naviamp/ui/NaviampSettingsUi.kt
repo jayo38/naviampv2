@@ -2611,6 +2611,11 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 38" to listOf(
+            "Arreglado: en algunos móviles la barra de abajo y el minirreproductor no respondían al tocarlos.",
+            "Botón play/pausa de los cascos: ahora pausa y reanuda siempre.",
+            "Al quitar la app de recientes se cierra del todo.",
+        ),
         "Nazmo 37" to listOf(
             "Página de artista: Canciones que te gustan de cada artista (Play, Aleatorio y Descargar todas).",
             "Página de artista: sección Con el artista, con sus mixes.",

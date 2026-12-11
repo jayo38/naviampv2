@@ -447,11 +447,13 @@ private fun NaviampSharedAppShellContent(
                                         ),
                                     )
                                     // Bloquea los toques: nada de pulsar lo que hay debajo de la barra.
+                                    // Basta con que la barra "reciba" el toque (lo de debajo es un hermano y ya no lo
+                                    // recibe). NO consumir: consumir en la pasada Final anulaba los toques de los botones
+                                    // en móviles que mandan micro-movimientos al pulsar (Galaxy Note 10+).
                                     .pointerInput(Unit) {
                                         awaitPointerEventScope {
                                             while (true) {
-                                                awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final)
-                                                    .changes.forEach { it.consume() }
+                                                awaitPointerEvent()
                                             }
                                         }
                                     }

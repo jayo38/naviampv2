@@ -142,6 +142,17 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
         result.sendResult(matches)
     }
 
+    /** Nazmo: al quitar la app de recientes se cierra del todo (con la pantalla apagada sigue sonando). */
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        runCatching { bridge?.stop() }
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        runCatching { stopSelf() }
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+            android.os.Process.killProcess(android.os.Process.myPid())
+        }, 600)
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         snapshotJob?.cancel()
         session.setCallback(null)
@@ -249,6 +260,28 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             .setActiveQueueItemId(value.currentQueueIndex.toLong())
             .build()
 
+    private var lastHeadsetToggleAt = 0L
+
+    /**
+     * Nazmo: play/pausa de cascos como interruptor. Si suena → pausa; si no → reanuda. Una pulsación puede
+     * llegar dos veces (tecla + orden AVRCP): las repetidas en menos de 450 ms se ignoran para no deshacerla.
+     * [wanted] es lo que pidió quien llama (play o pause); si ya está así, se hace lo contrario.
+     */
+    private fun headsetToggle(wanted: NaviampExternalPlaybackState? = null) {
+        attachBridge()
+        val active = bridge ?: return
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastHeadsetToggleAt < 450L) return
+        lastHeadsetToggleAt = now
+        val playing = active.snapshot().state == NaviampExternalPlaybackState.Playing
+        when {
+            wanted == NaviampExternalPlaybackState.Playing && !playing -> active.play()
+            wanted == NaviampExternalPlaybackState.Paused && playing -> active.pause()
+            playing -> active.pause()
+            else -> active.play()
+        }
+    }
+
     private fun mediaSessionCallback() = object : MediaSessionCompat.Callback() {
         // Fork (Nazmo): las teclas de play/pausa de los cascos se atienden aquí, al momento y según el
         // estado real de la app. La lógica por defecto espera un doble toque y decide con el último
@@ -263,14 +296,13 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
                 KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
                 KeyEvent.KEYCODE_HEADSETHOOK,
                 -> {
+                    // Nazmo (v38): TODAS las teclas de play/pausa funcionan como interruptor (si suena,
+                    // pausa; si está parada, reanuda). Los cascos Bluetooth a veces mandan "pausa" otra vez
+                    // porque creen que sigue sonando, y antes se ignoraba: pausaba pero no reanudaba.
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                         attachBridge()
-                        val active = bridge ?: return false
-                        when (event.keyCode) {
-                            KeyEvent.KEYCODE_MEDIA_PLAY -> active.play()
-                            KeyEvent.KEYCODE_MEDIA_PAUSE -> active.pause()
-                            else -> active.playPause()
-                        }
+                        if (bridge == null) return false
+                        headsetToggle()
                     }
                     return true
                 }
@@ -278,8 +310,9 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             return super.onMediaButtonEvent(mediaButtonEvent)
         }
 
-        override fun onPlay() = bridge?.play() ?: Unit
-        override fun onPause() = bridge?.pause() ?: Unit
+        // Nazmo (v38): los cascos Bluetooth (AVRCP) llaman aquí directamente; también como interruptor.
+        override fun onPlay() = headsetToggle(wanted = NaviampExternalPlaybackState.Playing)
+        override fun onPause() = headsetToggle(wanted = NaviampExternalPlaybackState.Paused)
         override fun onStop() = bridge?.stop() ?: Unit
         override fun onSkipToPrevious() = bridge?.previous() ?: Unit
         override fun onSkipToNext() = bridge?.next() ?: Unit
