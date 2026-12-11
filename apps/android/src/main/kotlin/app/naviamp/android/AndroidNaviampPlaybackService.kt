@@ -345,7 +345,7 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
                         attachBridge()
                         if (bridge == null) return false
                         if ((event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) &&
-                            app.naviamp.domain.settings.ForkPrefs.read("headset_multi") != "0"
+                            app.naviamp.domain.settings.ForkPrefs.read("headset_multi") == "1"
                         ) {
                             // v42: cascos de un botón: 1 = play/pausa, 2 = siguiente, 3 = anterior.
                             headsetPresses++

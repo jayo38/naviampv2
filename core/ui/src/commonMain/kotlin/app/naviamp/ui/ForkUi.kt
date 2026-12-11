@@ -94,15 +94,24 @@ object ForkUi {
     var settingsCategoryOpen by mutableStateOf(false)
     /** v42: en Ajustes el minirreproductor se oculta, salvo en la pantalla que ajusta su transparencia (vista previa). */
     var settingsMiniPreview by mutableStateOf(false)
+    init {
+        // v47: al importar ajustes, se vuelven a leer los de Nazmo.
+        app.naviamp.domain.settings.ForkPrefs.onImported = {
+            navOpacityState = -1f; miniOpacityState = -1f; navRadioState = null; shortcutsState = null
+        }
+    }
+    /** v47: % de transparencia (0..100) ↔ opacidad, con curva para que la barra sea proporcional a lo que se ve. */
+    fun transparencyPct(opacity: Float): Float = (kotlin.math.sqrt((1f - opacity).coerceIn(0f, 1f)) * 100f)
+    fun opacityFromPct(pct: Float): Float = 1f - (pct / 100f).let { it * it }
     private var navOpacityState by mutableStateOf(-1f)
     /** v46: opacidad del fondo de la barra de abajo (0.3..1). */
     var navOpacity: Float
         get() {
-            if (navOpacityState < 0f) navOpacityState = app.naviamp.domain.settings.ForkPrefs.read("nav_opacity")?.toFloatOrNull()?.coerceIn(0.3f, 1f) ?: 1f
+            if (navOpacityState < 0f) navOpacityState = app.naviamp.domain.settings.ForkPrefs.read("nav_opacity")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
             return navOpacityState
         }
         set(value) {
-            navOpacityState = value.coerceIn(0.3f, 1f)
+            navOpacityState = value.coerceIn(0f, 1f)
             app.naviamp.domain.settings.ForkPrefs.write("nav_opacity", navOpacityState.toString())
         }
     private var shortcutsState by mutableStateOf<Boolean?>(null)
@@ -131,11 +140,11 @@ object ForkUi {
     /** v42: opacidad del minirreproductor (0.3..1), guardada en ForkPrefs. */
     var miniOpacity: Float
         get() {
-            if (miniOpacityState < 0f) miniOpacityState = app.naviamp.domain.settings.ForkPrefs.read("mini_opacity")?.toFloatOrNull()?.coerceIn(0.3f, 1f) ?: 1f
+            if (miniOpacityState < 0f) miniOpacityState = app.naviamp.domain.settings.ForkPrefs.read("mini_opacity")?.toFloatOrNull()?.coerceIn(0f, 1f) ?: 1f
             return miniOpacityState
         }
         set(value) {
-            miniOpacityState = value.coerceIn(0.3f, 1f)
+            miniOpacityState = value.coerceIn(0f, 1f)
             app.naviamp.domain.settings.ForkPrefs.write("mini_opacity", miniOpacityState.toString())
         }
     /** v31: fila cuyo menú está abierto (por mantener pulsado o ⋮): se resalta en gris claro. */

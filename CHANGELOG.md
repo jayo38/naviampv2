@@ -3,6 +3,12 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 47 (v2.13.1-nz.047)
+- Transparencias del minirreproductor y de la barra más proporcionales (0–100 %).
+- Minirreproductor más bonito, con degradado.
+- Exportar ajustes incluye también los propios de Nazmo.
+- Icono de la notificación corregido y cascos Bluetooth respetan sus propios gestos.
+
 ## Nazmo 46 (v2.13.1-nz.046)
 - Al pulsar ya no salen destellos: solo una gota gris suave.
 - Barra de abajo: transparencia ajustable y pestaña Radio opcional.

@@ -119,6 +119,8 @@ data class SettingsSyncPreferences(
     val recentInternetRadioStations: List<SavedInternetRadioStation> = emptyList(),
     /** Absent in exports made before per-network prefetch depths; the importer keeps its own. */
     val audioPrefetch: SettingsSyncAudioPrefetch? = null,
+    /** Nazmo (v47): ajustes propios de Nazmo (ForkPrefs). Ausente en exportaciones antiguas. */
+    val nazmo: Map<String, String>? = null,
 ) {
     fun normalized(): SettingsSyncPreferences =
         copy(

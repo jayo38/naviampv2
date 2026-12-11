@@ -49,6 +49,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.border
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -1457,9 +1458,12 @@ fun NaviampMiniNowPlaying(
     LaunchedEffect(nowPlaying.coverArtUrl) {
         val url = nowPlaying.coverArtUrl ?: return@LaunchedEffect
         runCatching { naviampCoverArtPlayerColors(url, colors) }.getOrNull()?.let { palette ->
-            forkTint = palette.backgroundMid.mix(Color.Black, 0.35f)
+            forkTint = palette.backgroundMid.mix(Color.Black, 0.28f)
         }
     }
+    // v47: el color cambia con suavidad entre canciones, y el fondo lleva un degradado con brillo (estilo Spotify).
+    val forkTintAnim by androidx.compose.animation.animateColorAsState(forkTint, androidx.compose.animation.core.tween(600))
+    val forkA = ForkUi.miniOpacity
     // Tamaño fijo, como la burbuja de Spotify: no crece con el tamaño de letra del sistema.
     val forkFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     Row(
@@ -1469,7 +1473,18 @@ fun NaviampMiniNowPlaying(
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(forkTint.copy(alpha = ForkUi.miniOpacity))
+            .background(
+                androidx.compose.ui.graphics.Brush.linearGradient(
+                    listOf(
+                        forkTintAnim.mix(Color.White, 0.10f).copy(alpha = forkA),
+                        forkTintAnim.copy(alpha = forkA),
+                        forkTintAnim.mix(Color.Black, 0.25f).copy(alpha = forkA),
+                    ),
+                    start = androidx.compose.ui.geometry.Offset.Zero,
+                    end = androidx.compose.ui.geometry.Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+                ),
+            )
+            .border(1.dp, Color.White.copy(alpha = 0.08f * forkA), RoundedCornerShape(8.dp))
             .padding(start = 7.dp, end = 2.dp, top = 7.dp, bottom = 7.dp),
     ) {
         Row(

@@ -43,6 +43,7 @@ fun applySettingsSyncDocument(
     localCache: CacheSettings = CacheSettings(),
 ): AppliedSettingsSyncDocument {
     val preferences = document.preferences
+    ForkPrefs.importAll(preferences.nazmo)
     // A receiving device's capabilities must never erase portable preferences, and a document
     // never carries another device's volume, output device, or diagnostic settings.
     val importedPlayback = preferences.playback.normalized().withDeviceLocalSettingsFrom(localPlayback)
@@ -77,6 +78,7 @@ fun buildSettingsSyncDocument(
             recentRadioStreams = snapshot.recentRadioStreams,
             recentInternetRadioStations = snapshot.recentInternetRadioStations,
             audioPrefetch = snapshot.cache?.toSettingsSyncAudioPrefetch(),
+            nazmo = ForkPrefs.exportAll().takeIf { it.isNotEmpty() },
         ),
     ).normalized()
 

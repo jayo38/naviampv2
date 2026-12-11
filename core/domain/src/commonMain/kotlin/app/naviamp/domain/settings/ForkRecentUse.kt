@@ -18,6 +18,18 @@ object ForkPrefs {
 
     fun read(key: String): String? = runCatching { reader(key) }.getOrNull()
     fun write(key: String, value: String) { runCatching { writer(key, value) } }
+    /** v47: ajustes de Nazmo que viajan al exportar/importar ajustes. */
+    val ExportedKeys = listOf(
+        "mini_opacity", "nav_opacity", "nav_radio", "settings_shortcuts", "high_contrast",
+        "headset_multi", "pause_on_disconnect", "resume_on_connect",
+    )
+    var onImported: () -> Unit = {}
+    fun exportAll(): Map<String, String> = ExportedKeys.mapNotNull { k -> read(k)?.let { k to it } }.toMap()
+    fun importAll(values: Map<String, String>?) {
+        if (values.isNullOrEmpty()) return
+        values.filterKeys { it in ExportedKeys }.forEach { (k, v) -> write(k, v) }
+        runCatching { onImported() }
+    }
 }
 
 /** Fork: saved radio queues for the "choose where to start" picker, plus the chosen start. */

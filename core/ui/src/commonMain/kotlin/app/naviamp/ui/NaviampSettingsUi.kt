@@ -2423,20 +2423,20 @@ private fun NowPlayingDisplaySettings(
     }
     CompactBackgroundSlider(
         label = "Transparencia del minirreproductor",
-        value = ((1f - ForkUi.miniOpacity) * 100f),
-        valueRange = 0f..70f,
-        valueText = "${((1f - ForkUi.miniOpacity) * 100f).roundToInt()} %",
+        value = ForkUi.transparencyPct(ForkUi.miniOpacity),
+        valueRange = 0f..100f,
+        valueText = "${ForkUi.transparencyPct(ForkUi.miniOpacity).roundToInt()} %",
         colors = colors,
-        onValueChange = { pct -> ForkUi.miniOpacity = 1f - pct / 100f },
+        onValueChange = { pct -> ForkUi.miniOpacity = ForkUi.opacityFromPct(pct) },
     )
     // v46: barra de abajo (se ve aquí mismo mientras la ajustas).
     CompactBackgroundSlider(
         label = "Transparencia de la barra de abajo",
-        value = ((1f - ForkUi.navOpacity) * 100f),
-        valueRange = 0f..70f,
-        valueText = "${((1f - ForkUi.navOpacity) * 100f).roundToInt()} %",
+        value = ForkUi.transparencyPct(ForkUi.navOpacity),
+        valueRange = 0f..100f,
+        valueText = "${ForkUi.transparencyPct(ForkUi.navOpacity).roundToInt()} %",
         colors = colors,
-        onValueChange = { pct -> ForkUi.navOpacity = 1f - pct / 100f },
+        onValueChange = { pct -> ForkUi.navOpacity = ForkUi.opacityFromPct(pct) },
     )
     var forkNavRadio by remember { mutableStateOf(ForkUi.navRadio) }
     SettingsCheckboxRow(
@@ -2822,6 +2822,13 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 47" to listOf(
+            "Transparencias más proporcionales (0–100 %).",
+            "Minirreproductor más bonito: degradado con brillo y cambio de color suave.",
+            "Exportar ajustes incluye también los de Nazmo (transparencias, cascos, alto contraste…).",
+            "Cascos: la doble/triple pulsación de Nazmo viene apagada (los Bluetooth ya traen sus gestos).",
+            "Icono de la notificación con la D encima de la Z, como el logo.",
+        ),
         "Nazmo 46" to listOf(
             "Al pulsar ya no salen destellos: solo una gota gris suave.",
             "Ajustes: transición más suave.",
@@ -6488,7 +6495,7 @@ private fun ForkHeadphonesSettings(colors: NaviampColors) {
         fontSize = 13.sp,
         modifier = Modifier.padding(horizontal = SettingsRowHorizontalPadding, vertical = 6.dp),
     )
-    pref("headset_multi", true, "Doble y triple pulsación", "En cascos de un solo botón: 2 pulsaciones = siguiente, 3 = anterior.")
+    pref("headset_multi", false, "Doble y triple pulsación (cascos sencillos)", "Solo para cascos con cable o de un botón que no lo hagan solos: 2 = siguiente, 3 = anterior. Casi todos los Bluetooth ya traen sus propios gestos: déjalo apagado.")
     pref("pause_on_disconnect", true, "Pausar al desconectar los cascos", "Si se desconectan, la música se para en vez de sonar por el altavoz.")
     pref("resume_on_connect", false, "Reanudar al conectar los cascos", "Al conectar unos cascos (Bluetooth o con cable), sigue sonando lo que estaba en pausa.")
 }
