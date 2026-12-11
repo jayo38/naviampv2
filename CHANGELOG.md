@@ -3,6 +3,10 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 39 (v2.13.1-nz.039)
+- Ajustes más claros: cada opción en su globo, iconos de colores y letra más grande.
+- Buscador en Ajustes: escribe lo que buscas y te lleva directo a la opción.
+
 ## Nazmo 38 (v2.13.1-nz.038)
 - Arreglado: en algunos móviles (p. ej. Galaxy Note 10+) la barra de abajo y el minirreproductor no respondían al tocarlos.
 - El botón play/pausa de los cascos Bluetooth ahora pausa y reanuda siempre.

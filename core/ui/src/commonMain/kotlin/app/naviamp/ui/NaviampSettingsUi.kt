@@ -91,6 +91,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -575,22 +576,76 @@ fun NaviampSharedSettingsContent(
             }
         } ?: run {
             val currentConnection = savedConnections.firstOrNull { it.current }
-            NaviampSettingsCategory.entries.filter { category ->
+            val forkVisible = NaviampSettingsCategory.entries.filter { category ->
                 category != NaviampSettingsCategory.Devices ||
                     (connect.available && connectActions != null)
-            }.forEach { category ->
-                SettingsCategoryRow(
-                    category = category,
-                    languagePack = languagePack,
-                    colors = colors,
-                    enabled = true,
-                    subtitle = when (category) {
-                        NaviampSettingsCategory.Source -> currentConnection?.displayName ?: connectionStatus?.let { localizedConnectionStatus(it) } ?: languagePack.categorySubtitle(category)
-                        NaviampSettingsCategory.Language -> languagePack.languageTitle(interfaceSettings.language)
-                        else -> languagePack.categorySubtitle(category)
-                    },
-                    onClick = { selectedCategory = category },
-                )
+            }
+            // v39: buscador arriba de Ajustes.
+            var forkQuery by rememberSaveable { mutableStateOf("") }
+            NaviampCompactSearchField(
+                value = forkQuery,
+                placeholder = "Buscar en ajustes",
+                colors = colors,
+                onValueChange = { forkQuery = it },
+                onClear = { forkQuery = "" },
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+            )
+            val forkIndex = forkSettingsIndex(languagePack, forkVisible, desktopShortcutPlatform != null)
+            val forkWords = forkNorm(forkQuery).split(' ').filter { it.isNotBlank() }
+            if (forkWords.isNotEmpty()) {
+                val hits = forkIndex.filter { hit ->
+                    val hay = forkNorm(hit.title + " " + hit.path + " " + hit.words)
+                    forkWords.all { hay.contains(it) }
+                }
+                if (hits.isEmpty()) {
+                    Text(
+                        "No hay ningún ajuste con «$forkQuery».",
+                        color = colors.secondaryText,
+                        fontSize = 14.sp,
+                        modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                    )
+                }
+                hits.forEach { hit ->
+                    SettingsRow(
+                        title = hit.title,
+                        subtitle = "",
+                        colors = colors,
+                        value = hit.path.ifBlank { null },
+                    ) {
+                        forkQuery = ""
+                        ForkUi.settingsJump = hit.jump
+                        selectedCategory = hit.category
+                    }
+                }
+            } else {
+                // v39: categorías agrupadas en globos.
+                listOf(
+                    listOf(NaviampSettingsCategory.Source, NaviampSettingsCategory.Devices),
+                    listOf(NaviampSettingsCategory.Playback, NaviampSettingsCategory.Experience, NaviampSettingsCategory.Language),
+                    listOf(NaviampSettingsCategory.Downloads, NaviampSettingsCategory.AudioCache),
+                    listOf(NaviampSettingsCategory.About, NaviampSettingsCategory.Debugging),
+                ).map { group -> group.filter { it in forkVisible } }.filter { it.isNotEmpty() }.forEach { group ->
+                    Column(Modifier.forkGlobe().padding(vertical = 2.dp)) {
+                        group.forEachIndexed { i, category ->
+                            if (i > 0) Box(
+                                Modifier.padding(start = 62.dp).fillMaxWidth().height(1.dp)
+                                    .background(Color.White.copy(alpha = 0.08f)),
+                            )
+                            SettingsCategoryRow(
+                                category = category,
+                                languagePack = languagePack,
+                                colors = colors,
+                                enabled = true,
+                                subtitle = when (category) {
+                                    NaviampSettingsCategory.Source -> currentConnection?.displayName ?: connectionStatus?.let { localizedConnectionStatus(it) } ?: languagePack.categorySubtitle(category)
+                                    NaviampSettingsCategory.Language -> languagePack.languageTitle(interfaceSettings.language)
+                                    else -> languagePack.categorySubtitle(category)
+                                },
+                                onClick = { selectedCategory = category },
+                            )
+                        }
+                    }
+                }
             }
         }
         }
@@ -797,6 +852,10 @@ fun NaviampExperienceSettingsSection(
     onCacheSettingsChanged: (CacheSettings) -> Unit,
 ) {
     var selectedSection by rememberSaveable { mutableStateOf<ExperienceSettingsPage?>(null) }
+    // v39: el buscador de Ajustes abre directamente la subpágina.
+    LaunchedEffect(ForkUi.settingsJump) {
+        ForkUi.settingsJump?.let { j -> ExperienceSettingsPage.entries.firstOrNull { it.name == j }?.let { selectedSection = it; ForkUi.settingsJump = null } }
+    }
     NaviampSystemBackHandler(enabled = selectedSection != null) { selectedSection = null }
 
     selectedSection?.let { section ->
@@ -2353,29 +2412,35 @@ internal fun SettingsCategoryRow(
             .fillMaxWidth()
             .forkSoftClick(enabled, onClick)
             // A minimum, not a fixed height: larger text sizes need a taller row to show the subtitle.
-            .heightIn(min = 54.dp)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .heightIn(min = 62.dp)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(
-            imageVector = category.icon,
-            contentDescription = null,
-            tint = if (enabled) colors.secondaryText else colors.mutedText,
-            modifier = Modifier.size(20.dp),
-        )
+        // v39: icono blanco dentro de un círculo de color, como en los Ajustes del móvil.
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(36.dp).background(category.forkTint(), RoundedCornerShape(999.dp)),
+        ) {
+            Icon(
+                imageVector = category.icon,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(20.dp),
+            )
+        }
         Column(Modifier.weight(1f)) {
             Text(
                 languagePack.categoryLabel(category),
                 color = if (enabled) colors.primaryText else colors.mutedText,
-                fontSize = 14.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(subtitle, color = colors.secondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = colors.secondaryText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Icon(NaviampIcons.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+        Icon(NaviampIcons.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -2411,6 +2476,10 @@ fun NaviampAboutSettingsSection(
     about: NaviampAboutUi,
 ) {
     var page by remember { mutableStateOf<AboutSettingsPage?>(null) }
+    // v39: el buscador de Ajustes abre directamente la subpágina.
+    LaunchedEffect(ForkUi.settingsJump) {
+        ForkUi.settingsJump?.let { j -> AboutSettingsPage.entries.firstOrNull { it.name == j }?.let { page = it; ForkUi.settingsJump = null } }
+    }
     NaviampSystemBackHandler(enabled = page != null) { page = null }
 
     page?.let { selected ->
@@ -2611,6 +2680,10 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 39" to listOf(
+            "Ajustes más claros: cada opción en su globo, iconos de colores y letra más grande.",
+            "Buscador en Ajustes: escribe lo que buscas y te lleva directo a la opción.",
+        ),
         "Nazmo 38" to listOf(
             "Arreglado: en algunos móviles la barra de abajo y el minirreproductor no respondían al tocarlos.",
             "Botón play/pausa de los cascos: ahora pausa y reanuda siempre.",
@@ -2691,6 +2764,10 @@ private fun NaviampConnectionsSettingsSection(
 ) {
     var pendingDelete by remember { mutableStateOf<NaviampSavedConnectionUi?>(null) }
     var selectedPage by rememberSaveable { mutableStateOf<SourceSettingsPage?>(null) }
+    // v39: el buscador de Ajustes abre directamente la subpágina.
+    LaunchedEffect(ForkUi.settingsJump) {
+        ForkUi.settingsJump?.let { j -> SourceSettingsPage.entries.firstOrNull { it.name == j }?.let { selectedPage = it; ForkUi.settingsJump = null } }
+    }
     NaviampSystemBackHandler(enabled = isConnectionFormOpen || selectedPage != null) {
         if (isConnectionFormOpen) onCancelConnectionForm() else selectedPage = null
     }
@@ -3479,6 +3556,10 @@ fun NaviampDownloadsSettingsSection(
 ) {
     val normalized = cacheSettings.normalized()
     var selectedPage by rememberSaveable { mutableStateOf<DownloadsSettingsPage?>(null) }
+    // v39: el buscador de Ajustes abre directamente la subpágina.
+    LaunchedEffect(ForkUi.settingsJump) {
+        ForkUi.settingsJump?.let { j -> DownloadsSettingsPage.entries.firstOrNull { it.name == j }?.let { selectedPage = it; ForkUi.settingsJump = null } }
+    }
     NaviampSystemBackHandler(enabled = selectedPage != null) { selectedPage = null }
     var pendingDownloadQualitySettings by remember { mutableStateOf<PlaybackSettings?>(null) }
 
@@ -3643,6 +3724,10 @@ fun NaviampAudioCacheSettingsSection(
 ) {
     val normalized = cacheSettings.normalized()
     var selectedPage by rememberSaveable { mutableStateOf<AudioCacheSettingsPage?>(null) }
+    // v39: el buscador de Ajustes abre directamente la subpágina.
+    LaunchedEffect(ForkUi.settingsJump) {
+        ForkUi.settingsJump?.let { j -> AudioCacheSettingsPage.entries.firstOrNull { it.name == j }?.let { selectedPage = it; ForkUi.settingsJump = null } }
+    }
     NaviampSystemBackHandler(enabled = selectedPage != null) { selectedPage = null }
 
     // v31b: las opciones se despliegan debajo de su ajuste (sin abrir otra pantalla).
@@ -3927,6 +4012,10 @@ fun NaviampPlaybackSettingsSection(
     downloadBytes: Long = 0L,
 ) {
     var selectedSection by rememberSaveable { mutableStateOf<NaviampPlaybackSettingsSection?>(null) }
+    // v39: el buscador de Ajustes abre directamente la subpágina.
+    LaunchedEffect(ForkUi.settingsJump) {
+        ForkUi.settingsJump?.let { j -> NaviampPlaybackSettingsSection.entries.firstOrNull { it.name == j }?.let { selectedSection = it; ForkUi.settingsJump = null } }
+    }
     NaviampSystemBackHandler(enabled = selectedSection != null && !djEditorOpen) { selectedSection = null }
 
     selectedSection?.let { section ->
@@ -6030,10 +6119,9 @@ internal fun SettingsCheckboxRow(
 ) {
     Row(
         modifier = Modifier
-            .padding(horizontal = SettingsRowHorizontalPadding)
-            .fillMaxWidth()
+            .forkGlobe()
             .naviampToggleRow(checked = checked, enabled = enabled, onCheckedChange = onCheckedChange)
-            .padding(vertical = SettingsDetailRowVerticalPadding),
+            .padding(horizontal = SettingsRowHorizontalPadding, vertical = ForkGlobeRowVerticalPadding),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -6099,6 +6187,109 @@ internal fun ForkValueChip(text: String, colors: NaviampColors, enabled: Boolean
     )
 }
 
+/** v39: "globo" de Ajustes: cada opción en su tarjeta redondeada y separada (como los Ajustes del móvil). */
+internal fun Modifier.forkGlobe(): Modifier = this
+    .padding(horizontal = 10.dp, vertical = 3.dp)
+    .fillMaxWidth()
+    .clip(RoundedCornerShape(16.dp))
+    .background(Color.White.copy(alpha = 0.075f))
+    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
+
+private class ForkSettingsHit(
+    val category: NaviampSettingsCategory,
+    val jump: String?,
+    val title: String,
+    val path: String,
+    val words: String,
+)
+
+private fun forkNorm(s: String): String = s.lowercase().map {
+    when (it) {
+        'á', 'à', 'â', 'ä' -> 'a'
+        'é', 'è', 'ê', 'ë' -> 'e'
+        'í', 'ì', 'î', 'ï' -> 'i'
+        'ó', 'ò', 'ô', 'ö' -> 'o'
+        'ú', 'ù', 'û', 'ü' -> 'u'
+        else -> it
+    }
+}.joinToString("")
+
+/** v39: palabras extra para encontrar cada pantalla aunque no se escriba su nombre exacto. */
+private fun forkExtraWords(jump: String): String = when (jump) {
+    "Player" -> "reproductor botones anterior siguiente cola pantalla player queue"
+    "Radio" -> "radio mix canciones parecidas similares"
+    "Lyrics" -> "letra letras lyrics karaoke"
+    "Font" -> "fuente letra tipo tamaño texto font"
+    "AppBackground" -> "fondo color aspecto tema background"
+    "Albums" -> "albumes discos portadas"
+    "ArtistDetails" -> "artista pagina artist"
+    "HomeScreen" -> "inicio home secciones portada"
+    "KeyboardShortcuts" -> "teclado atajos teclas keyboard shortcuts"
+    "SwipeActions" -> "deslizar gestos swipe"
+    "Updates" -> "actualizaciones actualizar version nueva avisos notificaciones updates"
+    "AudioOutput" -> "salida audio altavoz dispositivo bluetooth cascos auriculares output"
+    "AudioQuality" -> "calidad bitrate datos moviles wifi quality"
+    "ReplayGain" -> "volumen igualar normalizar replaygain"
+    "GaplessCrossfade" -> "fundido transicion transiciones sin cortes crossfade gapless"
+    "Equalizer" -> "ecualizador graves agudos bajos equalizer eq"
+    "DjBuilder" -> "dj radio creador"
+    "SavedFiles" -> "descargas archivos guardados"
+    "StorageBudget" -> "espacio almacenamiento memoria limite"
+    "Location" -> "carpeta ubicacion tarjeta sd"
+    "Connections" -> "servidor conexion navidrome cuenta usuario"
+    "SettingsSync" -> "sincronizar copia ajustes sync"
+    "Help" -> "ayuda trucos gestos"
+    "Changelog" -> "novedades cambios version"
+    else -> ""
+}
+
+@Composable
+private fun forkSettingsIndex(
+    languagePack: NaviampLanguagePack,
+    categories: List<NaviampSettingsCategory>,
+    showShortcuts: Boolean,
+): List<ForkSettingsHit> {
+    val hits = mutableListOf<ForkSettingsHit>()
+    categories.forEach { c ->
+        hits += ForkSettingsHit(c, null, languagePack.categoryLabel(c), "", languagePack.categorySubtitle(c))
+    }
+    val exp = NaviampSettingsCategory.Experience
+    if (exp in categories) ExperienceSettingsPage.entries
+        .filter { it != ExperienceSettingsPage.KeyboardShortcuts || showShortcuts }
+        .forEach { hits += ForkSettingsHit(exp, it.name, it.title(), languagePack.categoryLabel(exp), it.subtitle() + " " + forkExtraWords(it.name)) }
+    val play = NaviampSettingsCategory.Playback
+    if (play in categories) NaviampPlaybackSettingsSection.entries
+        .forEach { hits += ForkSettingsHit(play, it.name, it.title(), languagePack.categoryLabel(play), it.subtitle() + " " + forkExtraWords(it.name)) }
+    val dl = NaviampSettingsCategory.Downloads
+    if (dl in categories) DownloadsSettingsPage.entries
+        .forEach { hits += ForkSettingsHit(dl, it.name, it.title(), languagePack.categoryLabel(dl), it.subtitle() + " descargas " + forkExtraWords(it.name)) }
+    val ac = NaviampSettingsCategory.AudioCache
+    if (ac in categories) AudioCacheSettingsPage.entries
+        .forEach { hits += ForkSettingsHit(ac, it.name, it.title(), languagePack.categoryLabel(ac), it.subtitle() + " cache precarga " + forkExtraWords(it.name)) }
+    val src = NaviampSettingsCategory.Source
+    if (src in categories) {
+        hits += ForkSettingsHit(src, SourceSettingsPage.Connections.name, "Conexiones al servidor", languagePack.categoryLabel(src), forkExtraWords("Connections"))
+        hits += ForkSettingsHit(src, SourceSettingsPage.SettingsSync.name, "Sincronizar ajustes", languagePack.categoryLabel(src), forkExtraWords("SettingsSync"))
+    }
+    val about = NaviampSettingsCategory.About
+    if (about in categories) AboutSettingsPage.entries
+        .forEach { hits += ForkSettingsHit(about, it.name, it.title(), languagePack.categoryLabel(about), it.subtitle() + " " + forkExtraWords(it.name)) }
+    return hits
+}
+
+/** v39: color del círculo del icono de cada categoría. */
+private fun NaviampSettingsCategory.forkTint(): Color = when (this) {
+    NaviampSettingsCategory.Source -> Color(0xFF4A90E2)
+    NaviampSettingsCategory.Devices -> Color(0xFF26A69A)
+    NaviampSettingsCategory.Playback -> Color(0xFF1DB954)
+    NaviampSettingsCategory.Experience -> Color(0xFF9C6ADE)
+    NaviampSettingsCategory.Language -> Color(0xFF5C7CFA)
+    NaviampSettingsCategory.Downloads -> Color(0xFFF08C2E)
+    NaviampSettingsCategory.AudioCache -> Color(0xFFE0A526)
+    NaviampSettingsCategory.Debugging -> Color(0xFF8A8F98)
+    NaviampSettingsCategory.About -> Color(0xFFE5534B)
+}
+
 /** v31b: opciones desplegadas debajo de su ajuste, con sangría. */
 @Composable
 internal fun ForkInline(open: Boolean, content: @Composable () -> Unit) {
@@ -6144,13 +6335,12 @@ internal fun <T> ForkChoiceRow(
     onSelected: (T) -> Unit,
 ) {
     var open by rememberSaveable(title) { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.forkGlobe()) {
         Row(
             modifier = Modifier
-                .padding(horizontal = SettingsRowHorizontalPadding)
                 .fillMaxWidth()
                 .forkSoftClick { open = !open }
-                .padding(vertical = SettingsDetailRowVerticalPadding),
+                .padding(horizontal = SettingsRowHorizontalPadding, vertical = ForkGlobeRowVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -6167,7 +6357,7 @@ internal fun <T> ForkChoiceRow(
                 modifier = Modifier.size(26.dp).graphicsLayer { rotationZ = if (open) 90f else 0f },
             )
         }
-        if (open) Column(Modifier.fillMaxWidth().padding(start = 18.dp)) {
+        if (open) Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 6.dp, bottom = 6.dp)) {
             options.forEach { option ->
                 SelectableSettingsRow(
                     colors = colors,
@@ -6209,10 +6399,9 @@ fun SettingsRow(
 ) {
     Row(
         modifier = Modifier
-            .padding(horizontal = SettingsRowHorizontalPadding)
-            .fillMaxWidth()
+            .forkGlobe()
             .forkSoftClick(enabled, onClick)
-            .padding(vertical = SettingsDetailRowVerticalPadding),
+            .padding(horizontal = SettingsRowHorizontalPadding, vertical = ForkGlobeRowVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // v31: el valor va debajo del título (en verde), no a la derecha: así no se corta.
@@ -6390,9 +6579,11 @@ private val SettingsCategoryTitleSize = 16.sp
 private val SettingsDetailTitleSize = 16.sp
 private val SettingsDetailSubtitleSize = 12.sp
 // v31b: más pequeño (títulos 14sp, textos 12sp).
-private val SettingsDetailRowTitleSize = 14.sp
-private val SettingsDetailRowSubtitleSize = 11.5.sp
-private val SettingsDetailRowSubtitleLineHeight = 14.sp
+private val SettingsDetailRowTitleSize = 15.sp
+private val SettingsDetailRowSubtitleSize = 12.5.sp
+private val SettingsDetailRowSubtitleLineHeight = 16.sp
+// v39: alto de las filas dentro de su globo.
+private val ForkGlobeRowVerticalPadding = 11.dp
 private val SettingsDetailTinyTextSize = 10.sp
 private val SettingsSectionTitleSize = 13.sp
 private const val NewRadioDjId = "__new_radio_dj__"

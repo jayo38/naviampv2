@@ -48,6 +48,8 @@ object ForkUi {
     /** v28: ajustes de descargas abiertos desde Descargas → Atrás vuelve a Descargas. */
     var settingsBackToDownloads = false
     var pendingSettingsCategory by mutableStateOf<NaviampSettingsCategory?>(null)
+    /** v39: buscador de Ajustes → nombre de la subpágina que hay que abrir al entrar en la categoría. */
+    var settingsJump by mutableStateOf<String?>(null)
     var radioPicker by mutableStateOf<SharedMediaItemUi?>(null)
     var playlistsByTitle: Map<String, SharedMediaItemUi> = emptyMap()
     var refreshPlaylists: () -> Unit = {}
