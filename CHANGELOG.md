@@ -3,6 +3,10 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 43 (v2.13.1-nz.043)
+- Ajustes ordenados por temas: Sonido, Reproductor, Aspecto, Descargas…
+- Nuevo apartado Cascos y Bluetooth: doble pulsación, pausar al desconectar y reanudar al conectar.
+
 ## Nazmo 42 (v2.13.1-nz.042)
 - Al actualizar la app se ve una barra con lo que lleva descargado.
 - Transparencia del minirreproductor, con vista previa en Ajustes.

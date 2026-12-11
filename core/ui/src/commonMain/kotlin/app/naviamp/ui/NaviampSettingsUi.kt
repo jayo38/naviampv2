@@ -248,6 +248,8 @@ enum class NaviampSettingsCategory(
     Downloads("Downloads", "Music on the go", NaviampIcons.Downloads),
     AudioCache("Audio Cache", "Prefetch and playback cache", NaviampIcons.Cache),
     Devices("Devices", "Connect and control your devices", NaviampIcons.Player),
+    // Nazmo (v43): botones de los cascos y Bluetooth.
+    Headphones("Cascos y Bluetooth", "Botones, desconectar y conectar", NaviampIcons.Player),
     Debugging("Debugging", "Diagnostics and local data", NaviampIcons.Bug),
     About("About", "Version, libraries, changelog", NaviampIcons.AppMark),
 }
@@ -577,6 +579,7 @@ fun NaviampSharedSettingsContent(
                         onResetDatabase = onResetDatabase,
                     )
                 }
+                NaviampSettingsCategory.Headphones -> ForkHeadphonesSettings(colors)
                 NaviampSettingsCategory.About -> NaviampAboutSettingsSection(
                     colors = colors,
                     about = about,
@@ -598,7 +601,7 @@ fun NaviampSharedSettingsContent(
                 onClear = { forkQuery = "" },
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             )
-            val forkIndex = forkSettingsIndex(languagePack, forkVisible, desktopShortcutPlatform != null)
+            val forkIndex = forkSettingsIndex(languagePack, forkVisible + NaviampSettingsCategory.Headphones, desktopShortcutPlatform != null)
             val forkWords = forkNorm(forkQuery).split(' ').filter { it.isNotBlank() }
             if (forkWords.isNotEmpty()) {
                 val hits = forkIndex.filter { hit ->
@@ -626,15 +629,28 @@ fun NaviampSharedSettingsContent(
                     }
                 }
             } else {
-                // v39: categorías agrupadas en globos.
-                listOf(
-                    listOf(NaviampSettingsCategory.Source, NaviampSettingsCategory.Devices),
-                    listOf(NaviampSettingsCategory.Playback, NaviampSettingsCategory.Experience, NaviampSettingsCategory.Language),
-                    listOf(NaviampSettingsCategory.Downloads, NaviampSettingsCategory.AudioCache),
-                    listOf(NaviampSettingsCategory.About, NaviampSettingsCategory.Debugging),
-                ).map { group -> group.filter { it in forkVisible } }.filter { it.isNotEmpty() }.forEach { group ->
+                // v43: globos con la estructura aprobada; algunas filas son accesos directos a una subpágina.
+                class ForkEntry(val category: NaviampSettingsCategory, val jump: String? = null, val title: String? = null, val subtitle: String? = null)
+                val forkGroups = listOf(
+                    listOf(ForkEntry(NaviampSettingsCategory.Source), ForkEntry(NaviampSettingsCategory.Devices)),
+                    listOf(ForkEntry(NaviampSettingsCategory.Headphones)),
+                    listOf(ForkEntry(NaviampSettingsCategory.Playback, title = "Sonido", subtitle = "Calidad, fundido, ecualizador, salida")),
+                    listOf(
+                        ForkEntry(NaviampSettingsCategory.Experience, "Player", "Reproductor", "Pantalla, letras, gestos, minirreproductor"),
+                        ForkEntry(NaviampSettingsCategory.Experience, "Radio", "Radio y mixes", "Cómo se hacen las radios"),
+                    ),
+                    listOf(
+                        ForkEntry(NaviampSettingsCategory.Experience, title = "Aspecto", subtitle = "Fondo, colores, fuente, Inicio, álbumes, artista"),
+                        ForkEntry(NaviampSettingsCategory.Language),
+                    ),
+                    listOf(ForkEntry(NaviampSettingsCategory.Downloads), ForkEntry(NaviampSettingsCategory.AudioCache)),
+                    listOf(ForkEntry(NaviampSettingsCategory.Experience, "Updates", "Notificaciones y actualizaciones", "Avisos de versión nueva")),
+                    listOf(ForkEntry(NaviampSettingsCategory.About, title = "Ayuda y Acerca de"), ForkEntry(NaviampSettingsCategory.Debugging, title = "Avanzado")),
+                ).map { group -> group.filter { it.category in forkVisible || it.category == NaviampSettingsCategory.Headphones } }.filter { it.isNotEmpty() }
+                forkGroups.forEach { group ->
                     Column(Modifier.forkGlobe().padding(vertical = 2.dp)) {
-                        group.forEachIndexed { i, category ->
+                        group.forEachIndexed { i, entry ->
+                            val category = entry.category
                             if (i > 0) Box(
                                 Modifier.padding(start = 62.dp).fillMaxWidth().height(1.dp)
                                     .background(Color.White.copy(alpha = 0.08f)),
@@ -644,12 +660,16 @@ fun NaviampSharedSettingsContent(
                                 languagePack = languagePack,
                                 colors = colors,
                                 enabled = true,
-                                subtitle = when (category) {
+                                title = entry.title,
+                                subtitle = entry.subtitle ?: when (category) {
                                     NaviampSettingsCategory.Source -> currentConnection?.displayName ?: connectionStatus?.let { localizedConnectionStatus(it) } ?: languagePack.categorySubtitle(category)
                                     NaviampSettingsCategory.Language -> languagePack.languageTitle(interfaceSettings.language)
                                     else -> languagePack.categorySubtitle(category)
                                 },
-                                onClick = { selectedCategory = category },
+                                onClick = {
+                                    ForkUi.settingsJump = entry.jump
+                                    selectedCategory = category
+                                },
                             )
                         }
                     }
@@ -2483,6 +2503,7 @@ internal fun SettingsCategoryRow(
     colors: NaviampColors,
     enabled: Boolean,
     subtitle: String,
+    title: String? = null,
     onClick: () -> Unit,
 ) {
     Row(
@@ -2509,7 +2530,7 @@ internal fun SettingsCategoryRow(
         }
         Column(Modifier.weight(1f)) {
             Text(
-                languagePack.categoryLabel(category),
+                title ?: languagePack.categoryLabel(category),
                 color = if (enabled) colors.primaryText else colors.mutedText,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -2758,6 +2779,10 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 43" to listOf(
+            "Ajustes ordenados por temas: Sonido, Reproductor, Aspecto, Descargas…",
+            "Nuevo: Cascos y Bluetooth (doble pulsación, pausar al desconectar, reanudar al conectar).",
+        ),
         "Nazmo 42" to listOf(
             "Al actualizar se ve una barra con lo que lleva descargado.",
             "Ajustes vuelve a empezar desde arriba al entrar, y sin minirreproductor.",
@@ -6331,6 +6356,7 @@ private fun forkExtraWords(jump: String): String = when (jump) {
     "Connections" -> "servidor conexion navidrome cuenta usuario"
     "SettingsSync" -> "sincronizar copia ajustes sync"
     "Help" -> "ayuda trucos gestos"
+    "Headphones" -> "cascos auriculares bluetooth botones pulsacion conectar desconectar headphones"
     "Changelog" -> "novedades cambios version"
     else -> ""
 }
@@ -6343,7 +6369,7 @@ private fun forkSettingsIndex(
 ): List<ForkSettingsHit> {
     val hits = mutableListOf<ForkSettingsHit>()
     categories.forEach { c ->
-        hits += ForkSettingsHit(c, null, languagePack.categoryLabel(c), "", languagePack.categorySubtitle(c))
+        hits += ForkSettingsHit(c, null, languagePack.categoryLabel(c), "", languagePack.categorySubtitle(c) + " " + forkExtraWords(c.name))
     }
     val exp = NaviampSettingsCategory.Experience
     if (exp in categories) ExperienceSettingsPage.entries
@@ -6379,7 +6405,30 @@ private fun NaviampSettingsCategory.forkTint(): Color = when (this) {
     NaviampSettingsCategory.Downloads -> Color(0xFFF08C2E)
     NaviampSettingsCategory.AudioCache -> Color(0xFFE0A526)
     NaviampSettingsCategory.Debugging -> Color(0xFF8A8F98)
+    NaviampSettingsCategory.Headphones -> Color(0xFF3FA7D6)
     NaviampSettingsCategory.About -> Color(0xFFE5534B)
+}
+
+/** Nazmo (v43): Ajustes → Cascos y Bluetooth (se guardan en ForkPrefs; los lee el servicio de Android). */
+@Composable
+private fun ForkHeadphonesSettings(colors: NaviampColors) {
+    @Composable
+    fun pref(key: String, default: Boolean, title: String, subtitle: String) {
+        var on by remember { mutableStateOf(app.naviamp.domain.settings.ForkPrefs.read(key)?.let { it == "1" } ?: default) }
+        SettingsCheckboxRow(colors = colors, checked = on, label = title, subtitle = subtitle) {
+            on = it
+            app.naviamp.domain.settings.ForkPrefs.write(key, if (it) "1" else "0")
+        }
+    }
+    Text(
+        "El botón de play/pausa de los cascos siempre pausa si suena y reanuda si está parada.",
+        color = colors.secondaryText,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(horizontal = SettingsRowHorizontalPadding, vertical = 6.dp),
+    )
+    pref("headset_multi", true, "Doble y triple pulsación", "En cascos de un solo botón: 2 pulsaciones = siguiente, 3 = anterior.")
+    pref("pause_on_disconnect", true, "Pausar al desconectar los cascos", "Si se desconectan, la música se para en vez de sonar por el altavoz.")
+    pref("resume_on_connect", false, "Reanudar al conectar los cascos", "Al conectar unos cascos (Bluetooth o con cable), sigue sonando lo que estaba en pausa.")
 }
 
 /** v31b: opciones desplegadas debajo de su ajuste, con sangría. */

@@ -69,6 +69,12 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
         }
         sessionToken = session.sessionToken
         attachBridge()
+        // Nazmo (v43): "Reanudar al conectar los cascos".
+        runCatching {
+            forkAudioCallbackSince = android.os.SystemClock.elapsedRealtime()
+            getSystemService(android.media.AudioManager::class.java)
+                .registerAudioDeviceCallback(forkAudioCallback, android.os.Handler(mainLooper))
+        }
         scope.launch {
             naviampExternalPlaybackLabelUpdates().collect { next ->
                 labels = next
@@ -154,6 +160,7 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
+        runCatching { getSystemService(android.media.AudioManager::class.java).unregisterAudioDeviceCallback(forkAudioCallback) }
         snapshotJob?.cancel()
         session.setCallback(null)
         session.release()
@@ -261,6 +268,30 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             .build()
 
     private var lastHeadsetToggleAt = 0L
+    private var forkAudioCallbackSince = 0L
+    private val forkAudioCallback = object : android.media.AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out android.media.AudioDeviceInfo>?) {
+            // Al registrarse llegan los dispositivos que ya estaban: se ignoran los 3 primeros segundos.
+            if (android.os.SystemClock.elapsedRealtime() - forkAudioCallbackSince < 3_000L) return
+            if (app.naviamp.domain.settings.ForkPrefs.read("resume_on_connect") != "1") return
+            val headphones = addedDevices.orEmpty().any {
+                it.isSink && it.type in setOf(
+                    android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+                    android.media.AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                    android.media.AudioDeviceInfo.TYPE_WIRED_HEADSET,
+                    android.media.AudioDeviceInfo.TYPE_USB_HEADSET,
+                    26, // TYPE_BLE_HEADSET (Android 12)
+                )
+            }
+            if (!headphones) return
+            attachBridge()
+            val active = bridge ?: return
+            // Un poco de espera: el sistema tarda en pasar el audio a los cascos.
+            android.os.Handler(mainLooper).postDelayed({
+                if (active.snapshot().state == NaviampExternalPlaybackState.Paused) active.play()
+            }, 1_200L)
+        }
+    }
     private var headsetPresses = 0
     private val headsetPressHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val headsetPressRunnable = Runnable {
@@ -313,7 +344,9 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                         attachBridge()
                         if (bridge == null) return false
-                        if (event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+                        if ((event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) &&
+                            app.naviamp.domain.settings.ForkPrefs.read("headset_multi") != "0"
+                        ) {
                             // v42: cascos de un botón: 1 = play/pausa, 2 = siguiente, 3 = anterior.
                             headsetPresses++
                             headsetPressHandler.removeCallbacks(headsetPressRunnable)

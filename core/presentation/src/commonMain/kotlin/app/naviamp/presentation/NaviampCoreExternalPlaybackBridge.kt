@@ -363,6 +363,8 @@ class NaviampExternalPlaybackLifecycleCoordinator(
 
     fun outputDisconnected() {
         if (closed) return
+        // Nazmo (v43): Ajustes → Cascos y Bluetooth → "Pausar al desconectar" (activado por defecto).
+        if (app.naviamp.domain.settings.ForkPrefs.read("pause_on_disconnect") == "0") return
         interrupted = false
         cancelPendingResume()
         val current = snapshot()
