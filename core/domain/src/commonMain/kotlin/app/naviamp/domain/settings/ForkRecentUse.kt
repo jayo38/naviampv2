@@ -60,7 +60,10 @@ object ForkRadioPlaylists {
     /** Petición de abrir la playlist de una radio recién creada (nombre + contador para repetir). */
     val openRequests = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, Int>?>(null)
     private var openCounter = 0
+    /** v49: estado del botón de radio del reproductor: 0 nada, 1 creando (circulito), 2 falló (✕). */
+    val status = kotlinx.coroutines.flow.MutableStateFlow(0)
     fun requestOpen(playlistName: String) {
+        status.value = 0
         openCounter += 1
         openRequests.value = playlistName to openCounter
     }

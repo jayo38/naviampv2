@@ -108,7 +108,7 @@ internal class DesktopComposition private constructor(
             val connectNetwork = DesktopNaviampConnectNetwork()
             val connectServices = NaviampCoreConnectServices(
                 deviceCapabilities = NaviampCoreBidirectionalConnectCapabilities,
-                displayName = "Naviamp Desktop",
+                displayName = "Nazmo PC",
                 identity = connectStorage,
                 identityVerifier = JvmNaviampConnectIdentityVerifier,
                 transport = connectTransport,

@@ -42,6 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -524,6 +526,11 @@ fun SwipeActionContainer(
     val currentSwipeLeft by rememberUpdatedState(swipeLeft)
     val forkSwipeHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var offsetX by remember { mutableStateOf(0f) }
+    // Nazmo (v49): al soltar, la fila vuelve deslizándose (antes saltaba de golpe y parecía un rebote raro).
+    val forkScope = androidx.compose.runtime.rememberCoroutineScope()
+    var forkReturnJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
+    val forkPastThreshold = kotlin.math.abs(offsetX) >= thresholdPx
+    val forkIconScale by androidx.compose.animation.core.animateFloatAsState(if (forkPastThreshold) 1.3f else 1f, label = "swipeIcon")
     val visibleAction = when {
         offsetX > 0f -> swipeRight
         offsetX < 0f -> swipeLeft
@@ -535,7 +542,7 @@ fun SwipeActionContainer(
             .fillMaxWidth()
             .then(
                 if (clipContent) {
-                    Modifier.clip(RoundedCornerShape(5.dp))
+                    Modifier.clip(RoundedCornerShape(12.dp))
                 } else {
                     Modifier
                 },
@@ -551,9 +558,14 @@ fun SwipeActionContainer(
                     .padding(horizontal = 14.dp),
             ) {
                 val actionLabel = action.label.resolve()
+                // v49: el texto en dos líneas cortas ("Añadir / a la cola") para leerlo sin deslizar del todo.
+                val forkTwoLines = actionLabel.indexOf(' ').takeIf { it > 0 && actionLabel.length > 10 }
+                    ?.let { actionLabel.substring(0, it) + "\n" + actionLabel.substring(it + 1) } ?: actionLabel
                 if (offsetX < 0f) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                Icon(action.icon, contentDescription = actionLabel, tint = if (action.icon == NaviampTransportIcons.HeartFilled) NaviampColors.Dark.favorite else Color.White, modifier = Modifier.size(20.dp))
-                Text(actionLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Icon(action.icon, contentDescription = actionLabel, tint = if (action.icon == NaviampTransportIcons.HeartFilled) NaviampColors.Dark.favorite else Color.White,
+                    modifier = Modifier.size(20.dp).graphicsLayer { scaleX = forkIconScale; scaleY = forkIconScale })
+                Text(forkTwoLines, color = Color.White, fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold,
+                    textAlign = if (offsetX < 0f) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start)
                 if (offsetX > 0f) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
         }
@@ -562,10 +574,11 @@ fun SwipeActionContainer(
                 .offset { IntOffset(offsetX.roundToInt(), 0) }
                 // Fork (Nazmo): mientras se desliza, la fila lleva su propio fondo (como una cartulina encima
                 // de otra) y debajo va apareciendo la acción.
-                .then(if (offsetX != 0f) Modifier.background(Color(0xFF181818)) else Modifier)
+                .then(if (offsetX != 0f) Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF181818)) else Modifier)
                 .pointerInput(swipeRight != null, swipeLeft != null, thresholdPx, intentDeadZonePx) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
+                        forkReturnJob?.cancel()
                         val intentLock = SwipeGestureIntentLock(intentDeadZonePx)
                         var horizontalDistance = 0f
                         var verticalDistance = 0f
@@ -609,7 +622,14 @@ fun SwipeActionContainer(
                                 action?.onTriggered?.invoke()
                             }
                         } finally {
-                            offsetX = 0f
+                            val from = offsetX
+                            if (from != 0f) {
+                                forkReturnJob = forkScope.launch {
+                                    androidx.compose.animation.core.animate(from, 0f,
+                                        animationSpec = androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+                                    ) { value, _ -> offsetX = value }
+                                }
+                            }
                         }
                     }
                 },

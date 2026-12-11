@@ -21,7 +21,7 @@ internal fun DesktopStatsForNerdsWindow(
 ) {
     Window(
         state = rememberWindowState(size = DpSize(760.dp, 780.dp)),
-        title = "Naviamp - Stats for Nerds",
+        title = "Nazmo - Stats for Nerds",
         onCloseRequest = onClose,
         icon = naviampAppIconPainter(),
     ) {

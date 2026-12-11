@@ -75,6 +75,11 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             getSystemService(android.media.AudioManager::class.java)
                 .registerAudioDeviceCallback(forkAudioCallback, android.os.Handler(mainLooper))
         }
+        // Nazmo (v49): "Pausar al desconectar los cascos". En Android nadie avisaba de que se iban los cascos
+        // (solo estaba hecho para iPhone) y la música seguía por el altavoz. Android manda AUDIO_BECOMING_NOISY.
+        runCatching {
+            registerReceiver(forkNoisyReceiver, android.content.IntentFilter(android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+        }
         scope.launch {
             naviampExternalPlaybackLabelUpdates().collect { next ->
                 labels = next
@@ -160,6 +165,7 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
+        runCatching { unregisterReceiver(forkNoisyReceiver) }
         runCatching { getSystemService(android.media.AudioManager::class.java).unregisterAudioDeviceCallback(forkAudioCallback) }
         snapshotJob?.cancel()
         session.setCallback(null)
@@ -268,6 +274,16 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             .build()
 
     private var lastHeadsetToggleAt = 0L
+    private val forkNoisyReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {
+            if (intent?.action != android.media.AudioManager.ACTION_AUDIO_BECOMING_NOISY) return
+            if (app.naviamp.domain.settings.ForkPrefs.read("pause_on_disconnect") == "0") return
+            attachBridge()
+            val active = bridge ?: return
+            val snap = active.snapshot()
+            if (snap.localPlayback && snap.state != NaviampExternalPlaybackState.Idle) active.pause()
+        }
+    }
     private var forkAudioCallbackSince = 0L
     private val forkAudioCallback = object : android.media.AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out android.media.AudioDeviceInfo>?) {

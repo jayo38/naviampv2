@@ -401,6 +401,23 @@ internal fun SectionHeader(text: String, colors: NaviampColors) {
     Text(text, color = colors.primaryText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
 }
 
+/** Nazmo (v49): título de sección con una rayita del color de acento delante (Buscar). */
+@Composable
+internal fun ForkAccentSectionHeader(text: String, colors: NaviampColors, modifier: Modifier = Modifier) {
+    androidx.compose.foundation.layout.Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+        modifier = modifier,
+    ) {
+        androidx.compose.foundation.layout.Box(
+            Modifier.size(width = 4.dp, height = 16.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                .background(colors.accent),
+        )
+        Text(text, color = colors.primaryText, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    }
+}
+
 @Composable
 internal fun PlaceholderTile(text: String, colors: NaviampColors) {
     Text(

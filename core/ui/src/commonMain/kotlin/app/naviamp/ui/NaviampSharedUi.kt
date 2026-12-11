@@ -678,6 +678,8 @@ internal fun ConnectedContent(
         val request = forkOpenRequest ?: return@LaunchedEffect
         val playlist = uiState.playlists.playlists.firstOrNull { it.title == request.first } ?: return@LaunchedEffect
         app.naviamp.domain.settings.ForkRadioPlaylists.openRequests.value = null
+        // v49: se pasa antes por Inicio (borra el historial) para que Atrás desde la radio vuelva a Inicio.
+        actions.navigationActions.onRouteSelected(SharedRoute.Home)
         actions.mediaActions.onMediaItemAction(playlist.playlistActionRequest(NaviampPlaylistMediaCommand.Select))
     }
     // Fork: si la radio que tienes abierta crece, se recarga en pantalla (sin salir y volver a entrar).

@@ -688,6 +688,7 @@ class NaviampCoreMediaTransactions(
                     ).normalized(),
                 ), result.queue, sourceId)
                 onStarted()
+                if (app.naviamp.domain.settings.ForkRadioPlaylists.status.value == 1) app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 0
                 recordRadioDiagnostics(diagnostics?.takeUnless { it.outcome == app.naviamp.domain.radio.RadioBuildOutcome.Empty })
                 return true
             }
@@ -706,6 +707,10 @@ class NaviampCoreMediaTransactions(
     }
 
     private fun recordRadioDiagnostics(result: app.naviamp.domain.radio.RadioBuildDiagnostics?) {
+        // Nazmo (v49): si la radio que pidió el botón no sale, el botón enseña una ✕.
+        if (result != null && app.naviamp.domain.settings.ForkRadioPlaylists.status.value == 1) {
+            app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 2
+        }
         stateStore.update { state ->
             val diagnostics = result?.whileOffline(state.shell.connectionSettings.connection.offline)
             state.copy(
@@ -743,6 +748,8 @@ class NaviampCoreMediaTransactions(
             app.naviamp.domain.settings.ForkRadioSessions.currentPlaylist.value = playlistId
             // Abrir la playlist de la radio en pantalla (sin cortar la reproducción).
             app.naviamp.domain.settings.ForkRadioPlaylists.requestOpen(name)
+        }.onFailure {
+            if (app.naviamp.domain.settings.ForkRadioPlaylists.status.value == 1) app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 2
         }
     }
 

@@ -3,6 +3,12 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 49 (v2.13.1-nz.049)
+- Arreglado: al quedarse sin batería o desconectar los cascos, la música ya no sigue por el altavoz del móvil.
+- Botón de radio del reproductor: circulito de carga mientras se crea (y ✕ si falla); Atrás desde la radio vuelve a Inicio.
+- Deslizar canciones en la cola y en las listas: más suave, más redondeado y con el texto más legible.
+- Más color de acento en Buscar y Biblioteca.
+
 ## Nazmo 48 (v2.13.1-nz.048)
 - Arreglado: la notificación y los controles de los cascos podían desaparecer hasta volver a abrir la app.
 - Ajustes más ordenados: cada apartado en su página, "Comprobar actualizaciones" a mano bajo el buscador.

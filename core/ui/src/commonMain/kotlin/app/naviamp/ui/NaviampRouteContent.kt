@@ -1743,13 +1743,7 @@ fun NaviampSearchContent(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                 ) {
-                    Text(
-                        "Búsquedas recientes",
-                        color = colors.primaryText,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp,
-                        modifier = Modifier.weight(1f),
-                    )
+                    ForkAccentSectionHeader("Búsquedas recientes", colors, Modifier.weight(1f))
                     Text(
                         "Borrar",
                         color = colors.accent,
@@ -1774,13 +1768,13 @@ fun NaviampSearchContent(
                             }
                             .padding(horizontal = 8.dp, vertical = 10.dp),
                     ) {
-                        Icon(NaviampIcons.Search, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+                        Icon(NaviampIcons.Search, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
                         Text(recent, color = colors.primaryText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             if (results.tracks.isNotEmpty()) {
-                SectionHeader(stringResource(Res.string.search_tracks_section), colors)
+                ForkAccentSectionHeader(stringResource(Res.string.search_tracks_section), colors)
                 results.tracks.forEach { track ->
                     TrackRow(
                         track = track,
@@ -1797,11 +1791,11 @@ fun NaviampSearchContent(
                 }
             }
             if (results.artists.isNotEmpty()) {
-                SectionHeader(stringResource(Res.string.search_artists), colors)
+                ForkAccentSectionHeader(stringResource(Res.string.search_artists), colors)
                 results.artists.forEach { artist -> sharedMediaRow(artist, SharedMediaItemKind.Artist) }
             }
             if (results.albums.isNotEmpty()) {
-                SectionHeader(stringResource(Res.string.search_albums), colors)
+                ForkAccentSectionHeader(stringResource(Res.string.search_albums), colors)
                 results.albums.forEach { album -> sharedMediaRow(album, SharedMediaItemKind.Album) }
             }
         }
@@ -1953,7 +1947,7 @@ fun NaviampLibraryContent(
                 }
             }) {
                 Icon(NaviampIcons.Search, contentDescription = stringResource(Res.string.library_return_to_search),
-                    tint = colors.primaryText)
+                    tint = colors.accent)
             }
             NaviampRowOverflowMenu(
                 colors = colors,

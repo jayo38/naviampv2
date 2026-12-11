@@ -136,7 +136,7 @@
     <string name="settings_category_audio_cache_subtitle">Vorabladen und Wiedergabe-Cache</string>
     <string name="settings_category_debugging_title">Fehlersuche</string>
     <string name="settings_category_debugging_subtitle">Diagnose und lokale Daten</string>
-    <string name="settings_category_about_title">Über Naviamp</string>
+    <string name="settings_category_about_title">Über Nazmo</string>
     <string name="settings_category_about_subtitle">Version, Bibliotheken, Änderungsprotokoll</string>
     <string name="common_unknown">Unbekannt</string>
     <string name="common_back">Zurück</string>

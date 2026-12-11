@@ -1543,9 +1543,8 @@ private fun NowPlayingDetails(
                             modifier = Modifier.size(30.dp),
                         )
                     }
-                    NaviampTransportIconButton(
+                    ForkRadioButton(
                         enabled = nowPlaying.canStartRadio,
-                        icon = NaviampTransportIcons.Radio,
                         contentDescription = stringResource(Res.string.tv_start_radio),
                         colors = colors,
                         buttonSize = 44.dp,
@@ -1734,13 +1733,13 @@ private fun NowPlayingDetails(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.align(Alignment.Center).width(transportClusterWidth),
                 ) {
-                    NaviampTransportIconButton(
+                    // v49: Radio y Cola un pelín más grandes (iguales entre sí).
+                    ForkRadioButton(
                         enabled = nowPlaying.canStartRadio,
-                        icon = NaviampTransportIcons.Radio,
                         contentDescription = stringResource(Res.string.tv_start_radio),
                         colors = colors,
-                        buttonSize = secondaryTransportButtonSize,
-                        iconSize = secondaryTransportIconSize,
+                        buttonSize = secondaryTransportButtonSize + 2.dp,
+                        iconSize = secondaryTransportIconSize + 2.dp,
                         onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.StartRadio) },
                     )
                     NaviampTransportIconButton(
@@ -1749,8 +1748,8 @@ private fun NowPlayingDetails(
                         contentDescription = stringResource(Res.string.player_queue),
                         colors = colors,
                         selected = ForkUi.queueSheetOpen,
-                        buttonSize = secondaryTransportButtonSize,
-                        iconSize = secondaryTransportIconSize,
+                        buttonSize = secondaryTransportButtonSize + 2.dp,
+                        iconSize = secondaryTransportIconSize + 2.dp,
                         onClick = { ForkUi.queueSheetOpen = !ForkUi.queueSheetOpen },
                     )
                 }
@@ -1759,9 +1758,8 @@ private fun NowPlayingDetails(
                     horizontalArrangement = Arrangement.spacedBy(naviampTouchTargetGap(bottomActionButtonSize)),
                     modifier = Modifier.align(Alignment.CenterStart),
                 ) {
-                    NaviampTransportIconButton(
+                    ForkRadioButton(
                         enabled = nowPlaying.canStartRadio,
-                        icon = NaviampTransportIcons.Radio,
                         contentDescription = stringResource(Res.string.tv_start_radio),
                         colors = colors,
                         buttonSize = bottomActionButtonSize,
@@ -3870,6 +3868,7 @@ private fun NowPlayingItemList(
                         else onAction(nowPlayingItemActionRequest(item, NowPlayingItemAction.AddToPlaylist))
                     },
                     onAction = onAction,
+                    onPlay = { onClick(item) },
                 ),
                 swipeLeft = nowPlayingSwipeActionVisual(
                     if (!canAddToPlaylist && swipeLeftAction == TrackSwipeAction.AddToPlaylist) TrackSwipeAction.None else swipeLeftAction,
@@ -3881,6 +3880,7 @@ private fun NowPlayingItemList(
                         else onAction(nowPlayingItemActionRequest(item, NowPlayingItemAction.AddToPlaylist))
                     },
                     onAction = onAction,
+                    onPlay = { onClick(item) },
                 ),
             ) { swipeModifier ->
                 val artworkSize = if (compactRows) 28.dp else 32.dp
@@ -3891,7 +3891,7 @@ private fun NowPlayingItemList(
                     horizontalArrangement = Arrangement.spacedBy(rowSpacing),
                     modifier = swipeModifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(5.dp))
+                        .clip(RoundedCornerShape(12.dp))
                         .background(if (selected) Color.White.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.10f))
                         .clickable { onClick(item) }
                         .padding(horizontal = 6.dp, vertical = rowVerticalPadding),
@@ -4042,10 +4042,11 @@ internal fun nowPlayingSwipeActionVisual(
     canToggleFavorite: Boolean,
     onAddToPlaylist: () -> Unit,
     onAction: (NowPlayingItemActionRequest) -> Unit,
+    onPlay: (() -> Unit)? = null,
 ): TrackSwipeActionVisual? = when (action) {
-    TrackSwipeAction.None,
-    TrackSwipeAction.Play,
-    -> null
+    TrackSwipeAction.None -> null
+    // Nazmo (v49): "Reproducir" también enseña su fondo verde al deslizar.
+    TrackSwipeAction.Play -> onPlay?.let { play -> swipeVisual(Res.string.transport_play, NaviampTransportIcons.Play, onTriggered = play) }
     TrackSwipeAction.PlayNext -> swipeVisual(Res.string.tv_play_next, NaviampIcons.Queue) {
         onAction(nowPlayingItemActionRequest(item, NowPlayingItemAction.PlayNext))
     }
@@ -4155,6 +4156,54 @@ fun NaviampTransportIconButton(
                 modifier = Modifier.requiredSize(iconSize),
             )
         }
+    }
+}
+
+/**
+ * Nazmo (v49): botón de radio del reproductor. Al pulsarlo sale un circulito que gira (color de acento)
+ * mientras se crea la radio y no admite más pulsaciones; si falla, una ✕ roja 2 s. Nunca se queda
+ * atascado: a los 30 s vuelve solo. Estado en ForkRadioPlaylists.status.
+ */
+@Composable
+internal fun ForkRadioButton(
+    enabled: Boolean,
+    contentDescription: String,
+    colors: NaviampColors,
+    buttonSize: Dp,
+    iconSize: Dp,
+    onClick: () -> Unit,
+) {
+    val status by app.naviamp.domain.settings.ForkRadioPlaylists.status.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(status) {
+        when (status) {
+            1 -> { kotlinx.coroutines.delay(30_000L); if (app.naviamp.domain.settings.ForkRadioPlaylists.status.value == 1) app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 0 }
+            2 -> { kotlinx.coroutines.delay(2_000L); if (app.naviamp.domain.settings.ForkRadioPlaylists.status.value == 2) app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 0 }
+            else -> Unit
+        }
+    }
+    when (status) {
+        1 -> Box(contentAlignment = Alignment.Center, modifier = Modifier.requiredSize(buttonSize)) {
+            androidx.compose.material3.CircularProgressIndicator(
+                color = colors.accent,
+                strokeWidth = 2.5.dp,
+                modifier = Modifier.requiredSize(iconSize),
+            )
+        }
+        2 -> Box(contentAlignment = Alignment.Center, modifier = Modifier.requiredSize(buttonSize)) {
+            Icon(NaviampIcons.Close, contentDescription = contentDescription, tint = Color(0xFFE53935), modifier = Modifier.requiredSize(iconSize))
+        }
+        else -> NaviampTransportIconButton(
+            enabled = enabled,
+            icon = NaviampTransportIcons.Radio,
+            contentDescription = contentDescription,
+            colors = colors,
+            buttonSize = buttonSize,
+            iconSize = iconSize,
+            onClick = {
+                app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 1
+                onClick()
+            },
+        )
     }
 }
 
@@ -4358,6 +4407,8 @@ private fun ForkQueueSheet(
     viewportHeight: Dp,
     onDismiss: () -> Unit,
 ) {
+    // v49: la cola nueva desliza igual que la de antes (acciones de Ajustes → Deslizar → Cola).
+    val forkSwipe = LocalTrackSwipeSettings.current
     androidx.compose.ui.window.Dialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
@@ -4437,6 +4488,8 @@ private fun ForkQueueSheet(
                     ),
                     onAction = actions.onQueueItemAction,
                     canToggleFavorite = nowPlaying.canFavorite,
+                    swipeRightAction = forkSwipe.queueRight,
+                    swipeLeftAction = forkSwipe.queueLeft,
                     queueContext = true,
                     modifier = Modifier.weight(1f).padding(bottom = 8.dp),
                 )
