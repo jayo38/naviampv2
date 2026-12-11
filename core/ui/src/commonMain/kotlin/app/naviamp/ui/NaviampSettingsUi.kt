@@ -2680,6 +2680,10 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 40" to listOf(
+            "Windows: versión portable en un solo archivo .exe, sin instalar ni descomprimir.",
+            "Las actualizaciones del móvil se publican antes.",
+        ),
         "Nazmo 39" to listOf(
             "Ajustes más claros: cada opción en su globo, iconos de colores y letra más grande.",
             "Buscador en Ajustes: escribe lo que buscas y te lleva directo a la opción.",

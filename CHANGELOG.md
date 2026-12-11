@@ -3,6 +3,10 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 40 (v2.13.1-nz.040)
+- Windows: versión portable en un solo archivo .exe (`Nazmo-portable-windows-x64.exe`), sin instalar ni descomprimir.
+- Las actualizaciones del móvil se publican antes.
+
 ## Nazmo 39 (v2.13.1-nz.039)
 - Ajustes más claros: cada opción en su globo, iconos de colores y letra más grande.
 - Buscador en Ajustes: escribe lo que buscas y te lleva directo a la opción.
