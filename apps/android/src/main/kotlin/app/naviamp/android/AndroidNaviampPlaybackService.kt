@@ -261,6 +261,17 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             .build()
 
     private var lastHeadsetToggleAt = 0L
+    private var headsetPresses = 0
+    private val headsetPressHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val headsetPressRunnable = Runnable {
+        val presses = headsetPresses
+        headsetPresses = 0
+        when {
+            presses >= 3 -> bridge?.previous()
+            presses == 2 -> bridge?.next()
+            else -> headsetToggle()
+        }
+    }
 
     /**
      * Nazmo: play/pausa de cascos como interruptor. Si suena → pausa; si no → reanuda. Una pulsación puede
@@ -302,7 +313,14 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
                     if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                         attachBridge()
                         if (bridge == null) return false
-                        headsetToggle()
+                        if (event.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || event.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+                            // v42: cascos de un botón: 1 = play/pausa, 2 = siguiente, 3 = anterior.
+                            headsetPresses++
+                            headsetPressHandler.removeCallbacks(headsetPressRunnable)
+                            headsetPressHandler.postDelayed(headsetPressRunnable, 400L)
+                        } else {
+                            headsetToggle()
+                        }
                     }
                     return true
                 }

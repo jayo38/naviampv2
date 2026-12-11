@@ -91,6 +91,19 @@ object ForkUi {
     }
     var settingsSubBack by mutableStateOf<(() -> Unit)?>(null)
     var settingsCategoryOpen by mutableStateOf(false)
+    /** v42: en Ajustes el minirreproductor se oculta, salvo en la pantalla que ajusta su transparencia (vista previa). */
+    var settingsMiniPreview by mutableStateOf(false)
+    private var miniOpacityState by mutableStateOf(-1f)
+    /** v42: opacidad del minirreproductor (0.3..1), guardada en ForkPrefs. */
+    var miniOpacity: Float
+        get() {
+            if (miniOpacityState < 0f) miniOpacityState = app.naviamp.domain.settings.ForkPrefs.read("mini_opacity")?.toFloatOrNull()?.coerceIn(0.3f, 1f) ?: 1f
+            return miniOpacityState
+        }
+        set(value) {
+            miniOpacityState = value.coerceIn(0.3f, 1f)
+            app.naviamp.domain.settings.ForkPrefs.write("mini_opacity", miniOpacityState.toString())
+        }
     /** v31: fila cuyo menú está abierto (por mantener pulsado o ⋮): se resalta en gris claro. */
     var menuOpenKey by mutableStateOf<String?>(null)
     fun requestLongPressMenu(trackId: String) {

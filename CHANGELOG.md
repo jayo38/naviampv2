@@ -3,6 +3,12 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 42 (v2.13.1-nz.042)
+- Al actualizar la app se ve una barra con lo que lleva descargado.
+- Transparencia del minirreproductor, con vista previa en Ajustes.
+- Ajustes empieza siempre desde arriba y ya no tapa nada el minirreproductor.
+- Cascos de un botón: doble pulsación = siguiente, triple = anterior.
+
 ## Nazmo 41 (v2.13.1-nz.041)
 - Elige el color de la app (acento): verde, azul, morado, rosa… en Ajustes → Fondo.
 - Fondo: colores rápidos, y el tono ya cambia aunque partas del negro.

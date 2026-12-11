@@ -10,6 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import app.naviamp.domain.network.KtorSharedHttpClient
 import app.naviamp.domain.network.SharedHttpClient
 import app.naviamp.domain.settings.ApplicationUpdateChannel
@@ -88,19 +92,47 @@ fun ForkUpdateDialog() {
             onDismissRequest = { ForkUpdate.dialogOpen = false },
             title = { Text("Hay una versión nueva de Nazmo", fontSize = 20.sp) },
             text = {
-                Text(
-                    "${update.name}\n\nTienes la ${ForkUpdate.currentVersion}. ¿Quieres actualizar ahora?",
-                    fontSize = 17.sp,
-                )
+                val forkProgress = ForkUpdate.progress
+                if (forkProgress == null) {
+                    Text(
+                        "${update.name}\n\nTienes la ${ForkUpdate.currentVersion}. ¿Quieres actualizar ahora?",
+                        fontSize = 17.sp,
+                    )
+                } else {
+                    // v42: barra de progreso de la descarga, para ver que avanza.
+                    androidx.compose.foundation.layout.Column(
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
+                    ) {
+                        Text(
+                            if (forkProgress in 0..100) "Descargando… $forkProgress %" else "Descargando…",
+                            fontSize = 18.sp,
+                        )
+                        if (forkProgress in 0..100) {
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { forkProgress / 100f },
+                                color = NaviampColors.Dark.accent,
+                                modifier = Modifier.fillMaxWidth().height(10.dp),
+                            )
+                        } else {
+                            androidx.compose.material3.LinearProgressIndicator(
+                                color = NaviampColors.Dark.accent,
+                                modifier = Modifier.fillMaxWidth().height(10.dp),
+                            )
+                        }
+                        Text("Puedes ocultar este aviso: la descarga sigue.", fontSize = 14.sp)
+                    }
+                }
             },
             confirmButton = {
-                TextButton(onClick = { ForkUpdate.install(update, forkDesktop) { uriHandler.openUri(it) } }) {
-                    Text("Actualizar", fontSize = 18.sp)
+                if (ForkUpdate.progress == null) {
+                    TextButton(onClick = { ForkUpdate.install(update, forkDesktop) { uriHandler.openUri(it) } }) {
+                        Text("Actualizar", fontSize = 18.sp)
+                    }
                 }
             },
             dismissButton = {
                 TextButton(onClick = { ForkUpdate.dialogOpen = false }) {
-                    Text("Más tarde", fontSize = 18.sp)
+                    Text(if (ForkUpdate.progress == null) "Más tarde" else "Ocultar", fontSize = 18.sp)
                 }
             },
         )

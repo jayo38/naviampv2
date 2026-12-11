@@ -20,6 +20,8 @@ object ForkUpdate {
     /** Texto de estado: "Buscando…", "Descargando… 40 %", "Ya tienes la última versión"… */
     var status by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
+    /** v42: progreso de la descarga (0..100, -1 = sin saber cuánto, null = no descargando) para la barra del aviso. */
+    var progress by mutableStateOf<Int?>(null)
 
     /**
      * Lo pone la app de Android: descarga el APK de [url] y abre el instalador.
@@ -57,13 +59,17 @@ object ForkUpdate {
         val installer = androidInstaller
         val apk = update.apkUrl
         if (!isDesktop && installer != null && apk != null) {
-            dialogOpen = false
+            // v42: el aviso sigue abierto con una barra de progreso (se puede ocultar; la descarga sigue).
             busy = true
+            progress = -1
             status = "Descargando la versión nueva…"
             installer(apk, { pct ->
+                progress = if (pct in 0..100) pct else -1
                 status = if (pct in 0..100) "Descargando la versión nueva… $pct %" else "Descargando la versión nueva…"
             }) { error ->
                 busy = false
+                progress = null
+                if (error == null) dialogOpen = false
                 status = error?.let { "No se pudo descargar: $it" } ?: "Descargada. Pulsa Instalar en la ventana de Android."
             }
             return

@@ -337,7 +337,15 @@ fun NaviampSharedSettingsContent(
     categoryRequest: NaviampSettingsCategory? = null,
     onCategoryRequestShown: () -> Unit = {},
 ) {
-    var selectedCategory by rememberSaveable { mutableStateOf<NaviampSettingsCategory?>(null) }
+    // v42: al salir de Ajustes y volver a entrar, se empieza desde la lista principal (remember, no rememberSaveable).
+    var selectedCategory by remember { mutableStateOf<NaviampSettingsCategory?>(null) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            ForkUi.settingsSubTitle = null
+            ForkUi.settingsCategoryOpen = false
+            ForkUi.settingsMiniPreview = false
+        }
+    }
     LaunchedEffect(categoryRequest) {
         if (categoryRequest != null) {
             selectedCategory = categoryRequest
@@ -2374,7 +2382,21 @@ private fun NowPlayingDisplaySettings(
             onCheckedChange = { enabled -> update { it.copy(showVolumeBar = enabled) } },
         )
     }
+    // v42: transparencia del minirreproductor, con vista previa (aquí sí se ve el minirreproductor).
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        ForkUi.settingsMiniPreview = true
+        onDispose { ForkUi.settingsMiniPreview = false }
+    }
     CompactBackgroundSlider(
+        label = "Transparencia del minirreproductor",
+        value = ((1f - ForkUi.miniOpacity) * 100f),
+        valueRange = 0f..70f,
+        valueText = "${((1f - ForkUi.miniOpacity) * 100f).roundToInt()} %",
+        colors = colors,
+        onValueChange = { pct -> ForkUi.miniOpacity = 1f - pct / 100f },
+    )
+    // La opacidad de la vista dividida solo tiene efecto en pantallas anchas (PC): en el móvil no se enseña.
+    if (ForkUi.wideLayout) CompactBackgroundSlider(
         label = stringResource(Res.string.settings_now_playing_split_background_opacity),
         value = settings.splitPaneBackgroundOpacityPercent.toFloat(),
         valueRange = 0f..100f,
@@ -2736,6 +2758,12 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 42" to listOf(
+            "Al actualizar se ve una barra con lo que lleva descargado.",
+            "Ajustes vuelve a empezar desde arriba al entrar, y sin minirreproductor.",
+            "Transparencia del minirreproductor (Ajustes → Experiencia → Reproductor), con vista previa.",
+            "Cascos de un botón: doble pulsación = siguiente, triple = anterior.",
+        ),
         "Nazmo 41" to listOf(
             "Elige el color de la app (acento): verde, azul, morado, rosa… en Ajustes → Fondo.",
             "Fondo: colores rápidos, y el tono ya cambia aunque partas del negro.",
@@ -6280,7 +6308,7 @@ private fun forkNorm(s: String): String = s.lowercase().map {
 
 /** v39: palabras extra para encontrar cada pantalla aunque no se escriba su nombre exacto. */
 private fun forkExtraWords(jump: String): String = when (jump) {
-    "Player" -> "reproductor botones anterior siguiente cola pantalla player queue"
+    "Player" -> "reproductor botones anterior siguiente cola pantalla minirreproductor transparencia opacidad player queue"
     "Radio" -> "radio mix canciones parecidas similares"
     "Lyrics" -> "letra letras lyrics karaoke"
     "Font" -> "fuente letra tipo tamaño texto font"

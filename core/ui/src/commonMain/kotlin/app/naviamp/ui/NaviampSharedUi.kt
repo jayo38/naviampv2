@@ -464,7 +464,9 @@ private fun NaviampSharedAppShellContent(
                                             .union(androidx.compose.foundation.layout.WindowInsets.ime),
                                     ),
                             ) {
-                            if (canShowNowPlaying && !editingConnection && !restoringConnection && nowPlaying != null) {
+                            // v42: en Ajustes no sale (salvo para ver cómo queda su transparencia).
+                            if (canShowNowPlaying && !editingConnection && !restoringConnection && nowPlaying != null &&
+                                (selectedRoute != SharedRoute.Settings || ForkUi.settingsMiniPreview)) {
                                 run {
                                     NaviampMiniNowPlaying(
                                         nowPlaying = nowPlaying,
@@ -1444,7 +1446,7 @@ fun NaviampMiniNowPlaying(
             .fillMaxWidth()
             .padding(horizontal = 8.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(forkTint)
+            .background(forkTint.copy(alpha = ForkUi.miniOpacity))
             .padding(start = 7.dp, end = 2.dp, top = 7.dp, bottom = 7.dp),
     ) {
         Row(
