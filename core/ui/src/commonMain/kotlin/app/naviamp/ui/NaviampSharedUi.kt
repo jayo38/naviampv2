@@ -220,7 +220,14 @@ private fun NaviampSharedAppShellContent(
     val selectedDownloadLocationId = cache.selectedDownloadLocationId
     val selectedAudioCacheLocationId = cache.selectedAudioCacheLocationId
     val forkAccent = naviampColorFromHex(interfaceSettings.accentColorHex) ?: ForkTheme.Default
-    androidx.compose.runtime.SideEffect { if (ForkTheme.accentState.value != forkAccent) ForkTheme.accentState.value = forkAccent }
+    val forkBgLight = interfaceSettings.appBackgroundStyle == app.naviamp.domain.settings.AppBackgroundStyle.SingleColor &&
+        (naviampColorFromHex(interfaceSettings.singleColorHex)?.let { 0.2126f * it.red + 0.7152f * it.green + 0.0722f * it.blue > 0.45f } ?: false)
+    androidx.compose.runtime.SideEffect {
+        if (ForkTheme.accentState.value != forkAccent) ForkTheme.accentState.value = forkAccent
+        if (ForkTheme.backgroundLight.value != forkBgLight) ForkTheme.backgroundLight.value = forkBgLight
+        val hc = app.naviamp.domain.settings.ForkPrefs.read("high_contrast") == "1"
+        if (ForkTheme.highContrast.value != hc) ForkTheme.highContrast.value = hc
+    }
     val colors = NaviampColors.Dark
     NaviampFontSizeScope(
         fontSize = interfaceSettings.generalFontSize,

@@ -1,6 +1,8 @@
 package app.naviamp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.width
@@ -327,8 +329,10 @@ private fun ArtistDetailContent(
     val forkGreen = NaviampColors.Dark.accent
     val forkPopularAlbumTitles = detail.popularTracks.map { it.meta }.toSet()
     // "Álbumes populares": primero los que tienen canciones populares; luego el resto.
-    val forkAlbums = displayedAlbums.sortedByDescending { album -> forkPopularAlbumTitles.any { it.isNotBlank() && it.contains(album.title) } }
     val forkLatest = detail.albums.filter { it.releaseYear != null }.maxByOrNull { it.releaseYear ?: 0 }
+    // v44: el más reciente va el primero; el resto, por importancia (los que tienen canciones populares delante).
+    val forkAlbums = displayedAlbums.sortedByDescending { album -> forkPopularAlbumTitles.any { it.isNotBlank() && it.contains(album.title) } }
+        .let { sorted -> forkLatest?.let { latest -> listOfNotNull(sorted.firstOrNull { it.id == latest.id }) + sorted.filter { it.id != latest.id } } ?: sorted }
     val forkMenuItems = buildList {
         add(NaviampRowMenuItem(stringResource(Res.string.misc2_start_artist_radio), NaviampTransportIcons.Radio, onArtistRadio, detail.albums.isNotEmpty()))
         add(NaviampRowMenuItem(
@@ -484,27 +488,6 @@ private fun ArtistDetailContent(
                         Icon(NaviampIcons.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(24.dp))
                     }
                 }
-                // 2. Lo último: su álbum o single más reciente.
-                forkLatest?.let { latest ->
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        ForkArtistSectionTitle("Lo último", colors)
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable { onAlbumSelected(latest) }
-                                .padding(4.dp),
-                        ) {
-                            NaviampCoverArt(latest.coverArtUrl, colors, 84.dp, 6.dp, fallbackUrl = latest.fallbackCoverArtUrl, mediaKind = SharedMediaItemKind.Album)
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                Text(naviampMediaText(latest.title), color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                Text(listOfNotNull(latest.releaseYear?.toString(), latest.trackCount?.let { "$it canciones" }).joinToString(" · "), color = colors.secondaryText, fontSize = 13.sp)
-                            }
-                        }
-                    }
-                }
                 // 3. Populares: 6 filas; la 6.ª, difuminada bajo "Ver más".
                 if (detail.popularTracksVisible && (detail.popularTracks.isNotEmpty() || detail.popularTracksStatus != null)) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -554,6 +537,22 @@ private fun ArtistDetailContent(
                                             .padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
                                 }
+                            }
+                        }
+                        // v44: abierto → "Ver menos" para volver a recogerlo.
+                        if (forkPopularAll && detail.popularTracks.size > 5) {
+                            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                                Text(
+                                    "Ver menos",
+                                    color = colors.primaryText,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(999.dp))
+                                        .clickable { forkPopularAll = false }
+                                        .border(1.dp, colors.secondaryText.copy(alpha = 0.6f), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                                )
                             }
                         }
                     }
@@ -804,18 +803,57 @@ private fun ArtistDetailContent(
     }
 
     if (forkAboutOpen) {
-        NaviampAlertDialog(
+        // v44: "Acerca de" es una pantalla completa (como una playlist), no un aviso emergente.
+        androidx.compose.ui.window.Dialog(
             onDismissRequest = { forkAboutOpen = false },
-            title = { Text(naviampMediaText(detail.artist.title), fontSize = 20.sp) },
-            text = {
-                Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF121212))
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                BoxWithConstraints(Modifier.fillMaxWidth().height(320.dp)) {
+                    NaviampCoverArt(
+                        detail.artist.coverArtUrl,
+                        colors,
+                        maxWidth,
+                        0.dp,
+                        fallbackUrl = detail.artist.fallbackCoverArtUrl,
+                        mediaKind = SharedMediaItemKind.Artist,
+                    )
+                    Box(
+                        Modifier.fillMaxSize().background(
+                            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Transparent, Color(0xFF121212))),
+                        ),
+                    )
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .windowInsetsPadding(androidx.compose.foundation.layout.WindowInsets.statusBars)
+                            .padding(12.dp)
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.Black.copy(alpha = 0.45f))
+                            .clickable { forkAboutOpen = false },
+                    ) {
+                        Icon(NaviampIcons.Back, contentDescription = "Atrás", tint = Color.White, modifier = Modifier.size(26.dp))
+                    }
+                    Text(
+                        naviampMediaText(detail.artist.title),
+                        color = Color.White,
+                        fontSize = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 10.dp),
+                    )
+                }
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 8.dp)) {
                     NaviampProviderDescription(detail.biography, detail.artist.id + "#about", colors)
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { forkAboutOpen = false }) { Text("Cerrar", fontSize = 17.sp) }
-            },
-        )
+                Spacer(Modifier.height(48.dp))
+            }
+        }
     }
 
     if (addArtistToPlaylistOpen) {

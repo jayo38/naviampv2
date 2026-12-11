@@ -1802,6 +1802,10 @@ enum class SharedPlaylistSortMode(val label: String, val labelResource: StringRe
 internal object ForkTheme {
     val Default = Color(0xFF1DB954)
     val accentState = androidx.compose.runtime.mutableStateOf(Default)
+    /** v44: el fondo es claro → los globos se oscurecen en vez de aclararse. */
+    val backgroundLight = androidx.compose.runtime.mutableStateOf(false)
+    /** v44: modo "Alto contraste" (Ajustes → Fondo y colores): globos oscuros con reborde blanco. */
+    val highContrast = androidx.compose.runtime.mutableStateOf(false)
 
     /** Texto/icono encima del acento: negro si el acento es claro, blanco si es oscuro. */
     fun onAccent(accent: Color): Color =

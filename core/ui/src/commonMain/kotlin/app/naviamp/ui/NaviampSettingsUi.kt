@@ -1432,6 +1432,19 @@ private fun AppBackgroundSettings(
         )
     }
 
+    // Nazmo (v44): modo alto contraste.
+    var forkHc by remember { mutableStateOf(ForkTheme.highContrast.value) }
+    SettingsCheckboxRow(
+        colors = colors,
+        checked = forkHc,
+        label = "Alto contraste",
+        subtitle = "Opciones en globos oscuros con borde blanco, para que se lean bien con cualquier color de fondo.",
+    ) {
+        forkHc = it
+        ForkTheme.highContrast.value = it
+        app.naviamp.domain.settings.ForkPrefs.write("high_contrast", if (it) "1" else "0")
+    }
+
     // Nazmo (v41): color de acento (botones, ❤, canción que suena…). Verde por defecto.
     SettingsSectionTitle("Color de acento", colors)
     Text(
@@ -2779,6 +2792,11 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 44" to listOf(
+            "Fondo de cualquier color, sin límites; nuevo modo Alto contraste.",
+            "Playlists: en el ⋮, Me gusta a todas sus canciones (o quitarlo).",
+            "Artista: sin Lo último (el álbum más nuevo va el primero), Ver menos en Populares y Acerca de a pantalla completa.",
+        ),
         "Nazmo 43" to listOf(
             "Ajustes ordenados por temas: Sonido, Reproductor, Aspecto, Descargas…",
             "Nuevo: Cascos y Bluetooth (doble pulsación, pausar al desconectar, reanudar al conectar).",
@@ -6305,12 +6323,20 @@ internal fun ForkValueChip(text: String, colors: NaviampColors, enabled: Boolean
 }
 
 /** v39: "globo" de Ajustes: cada opción en su tarjeta redondeada y separada (como los Ajustes del móvil). */
-internal fun Modifier.forkGlobe(): Modifier = this
-    .padding(horizontal = 10.dp, vertical = 3.dp)
-    .fillMaxWidth()
-    .clip(RoundedCornerShape(16.dp))
-    .background(Color.White.copy(alpha = 0.075f))
-    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
+internal fun Modifier.forkGlobe(): Modifier {
+    // v44: con fondo claro o "Alto contraste", el globo se oscurece (y en alto contraste lleva reborde blanco).
+    val dark = ForkTheme.highContrast.value || ForkTheme.backgroundLight.value
+    return this
+        .padding(horizontal = 10.dp, vertical = 3.dp)
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(16.dp))
+        .background(if (dark) Color.Black.copy(alpha = if (ForkTheme.highContrast.value) 0.72f else 0.5f) else Color.White.copy(alpha = 0.075f))
+        .border(
+            if (ForkTheme.highContrast.value) 2.dp else 1.dp,
+            if (ForkTheme.highContrast.value) Color.White else Color.White.copy(alpha = 0.10f),
+            RoundedCornerShape(16.dp),
+        )
+}
 
 private class ForkSettingsHit(
     val category: NaviampSettingsCategory,

@@ -1,5 +1,7 @@
 package app.naviamp.ui
 
+import kotlinx.coroutines.launch
+
 import app.naviamp.ui.generated.resources.Res
 import app.naviamp.ui.generated.resources.*
 import androidx.compose.foundation.background
@@ -776,11 +778,31 @@ private fun PlaylistDetailContent(
                 // Fork (Nazmo): Play grande (verde, icono negro) y Aleatorio a la derecha; el resto en el ⋮.
                 val forkCanPlay = if (offline != null) offline.availableCount > 0 else detail.tracks.isNotEmpty()
                 val forkCanShuffle = if (offline != null) offline.availableCount > 1 else detail.tracks.size > 1
+                // v44: "Me gusta" a todas las canciones de la playlist (o quitarlo), desde el ⋮.
+                val forkAllLiked = detail.tracks.isNotEmpty() && detail.tracks.all { it.favoriteActive }
+                var forkLikeOverride by remember(detail.playlist.id, forkAllLiked) { mutableStateOf<Boolean?>(null) }
+                val forkLikedNow = forkLikeOverride ?: forkAllLiked
+                val forkLikeScope = androidx.compose.runtime.rememberCoroutineScope()
+                val forkLikeItem = NaviampRowMenuItem(
+                    if (forkLikedNow) "Quitar de Me gusta (todas)" else "Me gusta a todas las canciones",
+                    if (forkLikedNow) NaviampTransportIcons.Heart else NaviampTransportIcons.HeartFilled,
+                    {
+                        val target = !forkLikedNow
+                        forkLikeOverride = target
+                        val ids = detail.tracks.filter { it.canToggleFavorite && it.favoriteActive != target }.map { it.id }
+                        forkLikeScope.launch {
+                            val provider = app.naviamp.domain.settings.ForkCloud.provider ?: return@launch
+                            ids.forEach { id -> runCatching { provider.setTrackFavorite(app.naviamp.domain.TrackId(id), target) } }
+                        }
+                    },
+                    forkCanPlay,
+                )
                 val forkMenuItems = if (offline != null) listOf(
                     NaviampRowMenuItem(stringResource(Res.string.playlists_add_to_queue), NaviampIcons.Queue, onAddPlaylistToQueue, forkCanPlay),
                 ) else buildList {
                     add(NaviampRowMenuItem(stringResource(Res.string.playlists_add_to_queue), NaviampIcons.Queue, onAddPlaylistToQueue, forkCanPlay))
                     add(NaviampRowMenuItem(stringResource(Res.string.playlists_download), NaviampIcons.Downloads, onDownloadPlaylist, forkCanPlay))
+                    add(forkLikeItem)
                     if (!detail.playlist.isSmartPlaylist) {
                         add(NaviampRowMenuItem(stringResource(Res.string.playlists_add_to_playlist), NaviampIcons.Playlist, { addToPlaylistOpen = true }, forkCanPlay))
                     }
