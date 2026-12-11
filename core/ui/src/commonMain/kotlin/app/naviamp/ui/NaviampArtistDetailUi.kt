@@ -1,6 +1,11 @@
 package app.naviamp.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -309,265 +314,294 @@ private fun ArtistDetailContent(
         }
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            NaviampTooltip(stringResource(Res.string.common_back), colors) {
-                IconButton(onClick = onBack, modifier = Modifier.size(32.dp)) {
-                    Icon(
-                        NaviampIcons.Back,
-                        contentDescription = stringResource(Res.string.common_back),
-                        tint = colors.primaryText,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-            Text(
-                naviampMediaText(detail.artist.title),
-                color = colors.primaryText,
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Row(
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth(),
+    // v35 (Nazmo): página de artista rediseñada, estilo Spotify. Orden: cabecera → Lo último → Populares →
+    // Álbumes populares → Artistas similares → Apariciones en → Acerca de.
+    val forkArtistArt = detail.artist.coverArtUrl ?: detail.artist.fallbackCoverArtUrl
+    val forkHeaderColors = rememberNaviampCoverArtPlayerColors(forkArtistArt, colors)
+    var forkPopularAll by remember(detail.artist.id) { mutableStateOf(false) }
+    var forkAboutOpen by remember(detail.artist.id) { mutableStateOf(false) }
+    LaunchedEffect(detail.artist.id) {
+        // Los artistas similares se cargan solos (antes había que pulsar un botón).
+        if (!detail.similarArtistsExpanded) onFindSimilarArtists()
+    }
+    val forkGreen = Color(0xFF1DB954)
+    val forkPopularAlbumTitles = detail.popularTracks.map { it.meta }.toSet()
+    // "Álbumes populares": primero los que tienen canciones populares; luego el resto.
+    val forkAlbums = displayedAlbums.sortedByDescending { album -> forkPopularAlbumTitles.any { it.isNotBlank() && it.contains(album.title) } }
+    val forkLatest = detail.albums.filter { it.releaseYear != null }.maxByOrNull { it.releaseYear ?: 0 }
+    val forkMenuItems = buildList {
+        add(NaviampRowMenuItem(stringResource(Res.string.misc2_start_artist_radio), NaviampTransportIcons.Radio, onArtistRadio, detail.albums.isNotEmpty()))
+        add(NaviampRowMenuItem(
+            if (keptDownloaded) stringResource(Res.string.download_stop_keeping_collection) else "Descargar todo el artista",
+            NaviampIcons.Downloads, onKeepDownloaded, detail.albums.isNotEmpty() || keptDownloaded,
+        ))
+        add(NaviampRowMenuItem(stringResource(Res.string.misc2_add_artist_to_queue), NaviampIcons.Queue, onArtistAddToQueue, detail.albums.isNotEmpty()))
+        add(NaviampRowMenuItem(stringResource(Res.string.misc2_add_artist_to_playlist), NaviampIcons.Playlist, { addArtistToPlaylistOpen = true }, detail.albums.isNotEmpty()))
+        add(NaviampRowMenuItem(stringResource(Res.string.misc2_play_artist_catalog), NaviampTransportIcons.Play, { onArtistPlay(displayedAlbums) }, displayedAlbums.isNotEmpty()))
+        onFindInAurral?.let { add(NaviampRowMenuItem(stringResource(Res.string.discovery_find_in_aurral), NaviampIcons.Search, it)) }
+    }
+    val forkCanPlay = detail.popularTracks.isNotEmpty() || displayedAlbums.isNotEmpty()
+    val forkProgress = (scrollState.value / 520f).coerceIn(0f, 1f)
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState).padding(bottom = ForkUi.bottomOverlay + 16.dp),
         ) {
-            Box(
-                modifier = Modifier.clickable(
-                    enabled = detail.artist.coverArtUrl != null || detail.artist.fallbackCoverArtUrl != null,
-                    onClick = { artistImageOpen = true },
-                ),
-            ) {
-                NaviampCoverArt(
-                    detail.artist.coverArtUrl,
-                    colors,
-                    96.dp,
-                    48.dp,
-                    fallbackUrl = detail.artist.fallbackCoverArtUrl,
-                    mediaKind = SharedMediaItemKind.Artist,
-                )
-            }
+            // 1. Cabecera: fondo con el color de la foto, foto grande que se encoge al bajar, nombre y ❤.
             Column(
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(forkHeaderColors.backgroundStart, forkHeaderColors.backgroundMid.copy(alpha = 0.55f), Color.Transparent),
+                        ),
+                    )
+                    .padding(top = 52.dp, start = 16.dp, end = 16.dp),
             ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer {
+                            val shrink = 1f - 0.35f * forkProgress
+                            scaleX = shrink; scaleY = shrink; alpha = 1f - forkProgress
+                        },
+                ) {
+                    Box(
+                        modifier = Modifier.clickable(enabled = forkArtistArt != null, onClick = { artistImageOpen = true }),
+                    ) {
+                        NaviampCoverArt(
+                            detail.artist.coverArtUrl,
+                            colors,
+                            210.dp,
+                            105.dp,
+                            fallbackUrl = detail.artist.fallbackCoverArtUrl,
+                            mediaKind = SharedMediaItemKind.Artist,
+                        )
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
                 Text(
                     naviampMediaText(detail.artist.title),
                     color = colors.primaryText,
-                    fontSize = 14.sp,
+                    fontSize = 32.sp,
+                    lineHeight = 36.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    pluralStringResource(Res.plurals.tv_release_count, detail.albums.size, detail.albums.size),
-                    color = colors.secondaryText,
-                    fontSize = 13.sp,
-                )
-                NaviampResponsiveActionRow(
-                    colors = colors,
-                    actions = listOfNotNull(
-                        NaviampDetailAction(stringResource(Res.string.misc2_play_artist_catalog), NaviampTransportIcons.Play, { onArtistPlay(displayedAlbums) }, displayedAlbums.isNotEmpty()),
-                        NaviampDetailAction(stringResource(Res.string.misc2_start_artist_radio), NaviampTransportIcons.Radio, onArtistRadio, detail.albums.isNotEmpty()),
-                        NaviampDetailAction(
-                            stringResource(if (keptDownloaded) Res.string.download_stop_keeping_collection else Res.string.download_keep_collection),
-                            NaviampIcons.Downloads, onKeepDownloaded, detail.albums.isNotEmpty() || keptDownloaded,
-                            selected = keptDownloaded,
-                        ),
-                        NaviampDetailAction(
-                            stringResource(if (detail.artist.favoriteActive) Res.string.action_remove_artist_favorite else Res.string.action_favorite_artist),
-                            if (detail.artist.favoriteActive) NaviampTransportIcons.HeartFilled else NaviampTransportIcons.Heart,
-                            onArtistFavoriteToggled,
-                            detail.artist.canFavorite,
-                            selected = detail.artist.favoriteActive,
-                        ),
-                        NaviampDetailAction(
-                            stringResource(if (similarArtistsVisible) Res.string.misc2_hide_similar_artists else Res.string.misc2_find_similar_artists),
-                            NaviampIcons.Artist,
-                            onFindSimilarArtists,
-                            selected = similarArtistsVisible,
-                        ),
-                        NaviampDetailAction(stringResource(Res.string.misc2_add_artist_to_queue), NaviampIcons.Queue, onArtistAddToQueue, detail.albums.isNotEmpty()),
-                        NaviampDetailAction(stringResource(Res.string.misc2_add_artist_to_playlist), NaviampIcons.Playlist, { addArtistToPlaylistOpen = true }, detail.albums.isNotEmpty()),
-                        NaviampDetailAction(stringResource(Res.string.misc2_shuffle_artist_catalog), NaviampTransportIcons.Shuffle, { onArtistShuffle(displayedAlbums) }, displayedAlbums.isNotEmpty()),
-                        onFindInAurral?.let { NaviampDetailAction(stringResource(Res.string.discovery_find_in_aurral), NaviampIcons.Search, it) },
-                    ),
-                )
-            }
-        }
-        Column(
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(scrollState).padding(bottom = ForkUi.bottomOverlay),
-        ) {
-            NaviampProviderDescription(detail.biography, detail.artist.id, colors)
-            if (similarArtistsVisible) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(Res.string.discovery_similar_artists).uppercase(),
-                        color = colors.primaryText,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp,
-                    )
-                    MiniPlayerIconButton(colors, true, NaviampIcons.Artist, stringResource(Res.string.misc2_hide_similar_artists), onFindSimilarArtists)
-                }
-                detail.similarArtistsStatus?.let {
-                    Text(it.resolve(), color = colors.secondaryText, fontSize = 11.sp)
-                }
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    detail.similarArtists.forEach { artist ->
-                        SimilarArtistRow(
-                            artist = artist,
-                            colors = colors,
-                            onSimilarArtistSelected = onSimilarArtistSelected,
-                            onSimilarArtistExternalSelected = onSimilarArtistExternalSelected,
-                        )
-                    }
-                }
-            }
-            if (detail.popularTracksVisible && (detail.popularTracks.isNotEmpty() || detail.popularTracksStatus != null)) {
-                Text(
-                    stringResource(Res.string.artist_top_tracks).uppercase(),
-                    color = colors.primaryText,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (detail.popularTracks.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            MiniPlayerIconButton(colors, true, NaviampTransportIcons.Play, stringResource(Res.string.misc2_play_popular_tracks), onPopularPlay)
-                            MiniPlayerIconButton(colors, true, NaviampTransportIcons.Radio, stringResource(Res.string.misc2_start_popular_tracks_radio), onPopularRadio)
-                            MiniPlayerIconButton(colors, true, NaviampIcons.Queue, stringResource(Res.string.misc2_add_popular_tracks_to_queue), onPopularAddToQueue)
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    if (detail.artist.canFavorite) {
+                        IconButton(onClick = onArtistFavoriteToggled, modifier = Modifier.size(40.dp)) {
+                            Icon(
+                                if (detail.artist.favoriteActive) NaviampTransportIcons.HeartFilled else NaviampTransportIcons.Heart,
+                                contentDescription = stringResource(if (detail.artist.favoriteActive) Res.string.action_remove_artist_favorite else Res.string.action_favorite_artist),
+                                tint = if (detail.artist.favoriteActive) forkGreen else colors.secondaryText,
+                                modifier = Modifier.size(26.dp),
+                            )
                         }
                     }
-                    detail.popularTracksStatus?.let { status ->
-                        Text(status.resolve(), color = colors.secondaryText, fontSize = 11.sp)
+                    Text(
+                        pluralStringResource(Res.plurals.tv_release_count, detail.albums.size, detail.albums.size),
+                        color = colors.secondaryText,
+                        fontSize = 14.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    // Aleatorio y Play grandes, como en las playlists: reproducen las canciones populares.
+                    IconButton(onClick = { onArtistShuffle(displayedAlbums) }, enabled = displayedAlbums.isNotEmpty(), modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            NaviampTransportIcons.Shuffle,
+                            contentDescription = stringResource(Res.string.misc2_shuffle_artist_catalog),
+                            tint = colors.primaryText,
+                            modifier = Modifier.size(28.dp),
+                        )
                     }
-                    detail.popularTracks.forEach { track ->
-                        TrackRow(
-                            track,
-                            colors,
-                            onTrackAction = onPopularTrackAction,
-                            canSelect = true,
-                            canStartRadio = false,
-                            canAddToQueue = true,
-                            canDownload = true,
-                            canAddToPlaylist = true,
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(58.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (forkCanPlay) forkGreen else colors.mutedText)
+                            .clickable(enabled = forkCanPlay) {
+                                if (detail.popularTracks.isNotEmpty()) onPopularPlay() else onArtistPlay(displayedAlbums)
+                            },
+                    ) {
+                        Icon(
+                            NaviampTransportIcons.Play,
+                            contentDescription = stringResource(Res.string.misc2_play_popular_tracks),
+                            tint = Color.Black,
+                            modifier = Modifier.size(32.dp),
                         )
                     }
                 }
             }
-            Text(
-                stringResource(Res.string.artist_discography).uppercase(),
-                color = colors.primaryText,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            if (detail.albums.isEmpty()) {
-                Text(stringResource(Res.string.artist_no_primary_releases), color = colors.secondaryText, fontSize = 13.sp)
-            } else {
-                visibleAlbumSections.forEach { section ->
-                    Text(
-                        albumReleaseSectionLabel(section.releaseSection).uppercase(),
-                        color = colors.primaryText,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    if (albumCollectionLayout == AlbumCollectionLayout.Grid) {
-                        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                            val tileSize = artistAlbumGridTileSize(maxWidth)
-                            FlowRow(
-                                horizontalArrangement = Arrangement.spacedBy(ArtistAlbumGridSpacing),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                                modifier = Modifier.fillMaxWidth(),
-                            ) {
-                                section.albums.forEach { album ->
-                                    SharedAlbumGridTile(
-                                        item = album,
-                                        colors = colors,
-                                        onClick = { onAlbumSelected(album) },
-                                        menuItems = albumMenuItems(album),
-                                        onFavoriteToggled = { selected ->
-                                            onAlbumAction(
-                                                NaviampArtistAlbumActionRequest(
-                                                    selected,
-                                                    NaviampArtistAlbumCommand.ToggleFavorite,
-                                                ),
-                                            )
-                                        },
-                                        tileSize = tileSize,
+            Column(
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            ) {
+                // 2. Lo último: su álbum o single más reciente.
+                forkLatest?.let { latest ->
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ForkArtistSectionTitle("Lo último", colors)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onAlbumSelected(latest) }
+                                .padding(4.dp),
+                        ) {
+                            NaviampCoverArt(latest.coverArtUrl, colors, 84.dp, 6.dp, fallbackUrl = latest.fallbackCoverArtUrl, mediaKind = SharedMediaItemKind.Album)
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(naviampMediaText(latest.title), color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text(listOfNotNull(latest.releaseYear?.toString(), latest.trackCount?.let { "$it canciones" }).joinToString(" · "), color = colors.secondaryText, fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+                // 3. Populares: 6 filas; la 6.ª, difuminada bajo "Ver más".
+                if (detail.popularTracksVisible && (detail.popularTracks.isNotEmpty() || detail.popularTracksStatus != null)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        ForkArtistSectionTitle(stringResource(Res.string.artist_top_tracks), colors)
+                        detail.popularTracksStatus?.let { status ->
+                            Text(status.resolve(), color = colors.secondaryText, fontSize = 12.sp)
+                        }
+                        val collapsed = !forkPopularAll && detail.popularTracks.size > 5
+                        Box(Modifier.fillMaxWidth()) {
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                (if (collapsed) detail.popularTracks.take(6) else detail.popularTracks).forEach { track ->
+                                    TrackRow(
+                                        track,
+                                        colors,
+                                        onTrackAction = onPopularTrackAction,
+                                        canSelect = true,
+                                        canStartRadio = true,
+                                        canAddToQueue = true,
+                                        canDownload = true,
+                                        canAddToPlaylist = true,
+                                        verticalPadding = 5.dp,
+                                    )
+                                }
+                            }
+                            if (collapsed) {
+                                Box(
+                                    contentAlignment = Alignment.BottomCenter,
+                                    modifier = Modifier
+                                        .align(Alignment.BottomCenter)
+                                        .fillMaxWidth()
+                                        .height(64.dp)
+                                        .background(
+                                            androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                listOf(Color.Transparent, colors.background.copy(alpha = 0.92f), colors.background),
+                                            ),
+                                        )
+                                        .clickable { forkPopularAll = true },
+                                ) {
+                                    Text(
+                                        "Ver más",
+                                        color = colors.primaryText,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        modifier = Modifier
+                                            .padding(bottom = 6.dp)
+                                            .border(1.dp, colors.secondaryText.copy(alpha = 0.6f), RoundedCornerShape(999.dp))
+                                            .padding(horizontal = 16.dp, vertical = 6.dp),
                                     )
                                 }
                             }
                         }
+                    }
+                }
+                // 4. Álbumes populares: carrusel grande.
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ForkArtistSectionTitle("Álbumes populares", colors)
+                    if (detail.albums.isEmpty()) {
+                        Text(stringResource(Res.string.artist_no_primary_releases), color = colors.secondaryText, fontSize = 13.sp)
                     } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            section.albums.forEach { album ->
-                                SharedMediaRow(
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        ) {
+                            forkAlbums.forEach { album ->
+                                SharedAlbumGridTile(
                                     item = album,
-                                    mediaKind = SharedMediaItemKind.Album,
                                     colors = colors,
                                     onClick = { onAlbumSelected(album) },
                                     menuItems = albumMenuItems(album),
                                     onFavoriteToggled = onAlbumFavoriteToggled,
+                                    tileSize = 180.dp,
                                 )
                             }
                         }
                     }
                 }
-            }
-            if (detail.playlistsVisible) {
-                ArtistPlaylistsSection(detail.playlists, colors, onPlaylistSelected, onPlaylistsRefresh, artistPlaylistLayout)
-            }
-            if (detail.appearanceLoadFailed) {
-                Text(stringResource(Res.string.artist_appearances_failed), color = colors.secondaryText)
-            }
-            if (detail.appearancesTruncated) {
-                Text(stringResource(Res.string.artist_appearances_truncated), color = colors.secondaryText)
-            }
-            if (detail.appearanceAlbums.isNotEmpty() || detail.appearanceTracks.isNotEmpty()) {
-                val visibleAppearances = appearanceState.visibleCount
-                Text(
-                    stringResource(Res.string.artist_appears_on).uppercase(),
-                    color = colors.primaryText,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    if (detail.appearanceAlbums.isNotEmpty()) {
-                        Text(
-                            stringResource(Res.string.artist_appearance_albums).uppercase(),
-                            color = colors.secondaryText,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.testTag("artist_appearance_albums_heading"),
-                        )
-                        ArtistSectionMediaCollection(
-                            items = detail.appearanceAlbums.take(visibleAppearances),
-                            layout = artistAppearanceAlbumLayout,
-                            mediaKind = SharedMediaItemKind.Album,
-                            colors = colors,
-                            onSelected = onAlbumSelected,
-                            menuItems = albumMenuItems,
-                            onFavoriteToggled = onAlbumFavoriteToggled,
-                            modifier = Modifier.testTag("artist_appearance_albums"),
-                        )
+                if (detail.playlistsVisible && detail.playlists.items.isNotEmpty()) {
+                    ArtistPlaylistsSection(detail.playlists, colors, onPlaylistSelected, onPlaylistsRefresh, artistPlaylistLayout)
+                }
+                // 5. Artistas similares: fotos redondas en carrusel.
+                if (detail.similarArtists.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ForkArtistSectionTitle(stringResource(Res.string.discovery_similar_artists), colors)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        ) {
+                            detail.similarArtists.forEach { similar ->
+                                val external = similar.externalUrl
+                                val local = similar.localArtistId != null
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    modifier = Modifier
+                                        .width(120.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable(enabled = local || external != null) {
+                                            if (local) onSimilarArtistSelected(similar) else if (external != null) onSimilarArtistExternalSelected(external)
+                                        }
+                                        .padding(4.dp),
+                                ) {
+                                    NaviampCoverArt(similar.imageUrl, colors, 112.dp, 56.dp, mediaKind = SharedMediaItemKind.Artist)
+                                    Text(
+                                        naviampMediaText(similar.title),
+                                        color = if (local) colors.primaryText else colors.secondaryText,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
                     }
-                    if (detail.appearanceTracks.isNotEmpty()) {
-                        Text(
-                            stringResource(Res.string.artist_appearance_tracks).uppercase(),
-                            color = colors.secondaryText,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.testTag("artist_appearance_tracks_heading"),
-                        )
+                }
+                // 6. Apariciones en: otros álbumes y recopilatorios.
+                if (detail.appearanceAlbums.isNotEmpty() || detail.appearanceTracks.isNotEmpty()) {
+                    val visibleAppearances = appearanceState.visibleCount
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ForkArtistSectionTitle(stringResource(Res.string.artist_appears_on), colors)
+                        if (detail.appearanceAlbums.isNotEmpty()) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("artist_appearance_albums"),
+                            ) {
+                                detail.appearanceAlbums.forEach { album ->
+                                    SharedAlbumGridTile(
+                                        item = album,
+                                        colors = colors,
+                                        onClick = { onAlbumSelected(album) },
+                                        menuItems = albumMenuItems(album),
+                                        onFavoriteToggled = onAlbumFavoriteToggled,
+                                        tileSize = 150.dp,
+                                    )
+                                }
+                            }
+                        }
                         detail.appearanceTracks.take(visibleAppearances).forEach { track ->
                             TrackRow(
                                 track,
@@ -578,18 +612,113 @@ private fun ArtistDetailContent(
                                 canAddToQueue = true,
                                 canDownload = true,
                                 canAddToPlaylist = true,
-                                horizontalPadding = 8.dp,
                             )
                         }
+                        if (detail.appearanceTracks.size > visibleAppearances) {
+                            TextButton(onClick = appearanceState::showMore) {
+                                Text(stringResource(Res.string.artist_appearances_load_more))
+                            }
+                        }
                     }
-                    if (detail.appearanceTracks.size > visibleAppearances || detail.appearanceAlbums.size > visibleAppearances) {
-                        TextButton(onClick = appearanceState::showMore) {
-                            Text(stringResource(Res.string.artist_appearances_load_more))
+                }
+                if (detail.appearanceLoadFailed) {
+                    Text(stringResource(Res.string.artist_appearances_failed), color = colors.secondaryText)
+                }
+                // 7. Acerca de: tarjeta con la foto de fondo y el comienzo de la biografía.
+                val forkBio = remember(detail.biography) {
+                    detail.biography?.normalizedProviderDescription()?.toProviderRichText()?.text?.takeIf { it.isNotBlank() }
+                }
+                if (forkBio != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ForkArtistSectionTitle("Acerca de", colors)
+                        BoxWithConstraints(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(230.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(16.dp))
+                                .clickable { forkAboutOpen = true },
+                        ) {
+                            NaviampCoverArt(
+                                detail.artist.coverArtUrl,
+                                colors,
+                                maxWidth,
+                                0.dp,
+                                fallbackUrl = detail.artist.fallbackCoverArtUrl,
+                                mediaKind = SharedMediaItemKind.Artist,
+                            )
+                            Box(
+                                Modifier.fillMaxSize().background(
+                                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        listOf(Color.Black.copy(alpha = 0.1f), Color.Black.copy(alpha = 0.85f)),
+                                    ),
+                                ),
+                            )
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.align(Alignment.BottomStart).padding(14.dp),
+                            ) {
+                                Text(naviampMediaText(detail.artist.title), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                Text(forkBio, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                            }
                         }
                     }
                 }
             }
         }
+        // Barra de arriba: atrás y ⋮ en círculos translúcidos; al bajar aparece el nombre con el color de la foto.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(forkHeaderColors.backgroundStart.copy(alpha = forkProgress * 0.95f))
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color.Black.copy(alpha = 0.35f))
+                    .clickable(onClick = onBack),
+            ) {
+                Icon(NaviampIcons.Back, contentDescription = stringResource(Res.string.common_back), tint = Color.White, modifier = Modifier.size(22.dp))
+            }
+            Text(
+                naviampMediaText(detail.artist.title),
+                color = colors.primaryText.copy(alpha = forkProgress),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(Color.Black.copy(alpha = 0.35f)),
+            ) {
+                NaviampRowOverflowMenu(colors = colors, items = forkMenuItems, buttonSize = 40.dp, iconSize = 24.dp)
+            }
+        }
+    }
+
+    if (forkAboutOpen) {
+        NaviampAlertDialog(
+            onDismissRequest = { forkAboutOpen = false },
+            title = { Text(naviampMediaText(detail.artist.title), fontSize = 20.sp) },
+            text = {
+                Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+                    NaviampProviderDescription(detail.biography, detail.artist.id + "#about", colors)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { forkAboutOpen = false }) { Text("Cerrar", fontSize = 17.sp) }
+            },
+        )
     }
 
     if (addArtistToPlaylistOpen) {
@@ -646,6 +775,11 @@ private fun ArtistDetailContent(
             onDismissRequest = { artistImageOpen = false },
         )
     }
+}
+
+@Composable
+private fun ForkArtistSectionTitle(title: String, colors: NaviampColors) {
+    Text(title, color = colors.primaryText, fontSize = 21.sp, fontWeight = FontWeight.Bold)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

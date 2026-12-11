@@ -3,6 +3,13 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 35 (v2.13.1-nz.035)
+- Página de artista nueva, estilo Spotify: foto grande con el color del artista de fondo, Play y Aleatorio grandes,
+  ❤ bajo el nombre y el resto de opciones en el ⋮ de arriba a la derecha.
+- Secciones: Lo último, Populares (6 y "Ver más"), Álbumes populares en carrusel, Artistas similares (fotos redondas),
+  Apariciones en y tarjeta "Acerca de" con la biografía.
+- La foto se encoge al bajar y arriba aparece el nombre.
+
 ## Nazmo 34 (v2.13.1-nz.034)
 - El repositorio lleva ahora el código completo de Nazmo (Naviamp 2.13.1 de goosepod + cambios de Nazmo).
 - Ajustes: al volver atrás, cada pantalla recuerda por dónde ibas.
