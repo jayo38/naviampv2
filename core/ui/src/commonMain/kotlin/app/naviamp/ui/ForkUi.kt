@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.sp
 import app.naviamp.domain.settings.ForkPrefs
 
@@ -93,6 +94,39 @@ object ForkUi {
     var settingsCategoryOpen by mutableStateOf(false)
     /** v42: en Ajustes el minirreproductor se oculta, salvo en la pantalla que ajusta su transparencia (vista previa). */
     var settingsMiniPreview by mutableStateOf(false)
+    private var navOpacityState by mutableStateOf(-1f)
+    /** v46: opacidad del fondo de la barra de abajo (0.3..1). */
+    var navOpacity: Float
+        get() {
+            if (navOpacityState < 0f) navOpacityState = app.naviamp.domain.settings.ForkPrefs.read("nav_opacity")?.toFloatOrNull()?.coerceIn(0.3f, 1f) ?: 1f
+            return navOpacityState
+        }
+        set(value) {
+            navOpacityState = value.coerceIn(0.3f, 1f)
+            app.naviamp.domain.settings.ForkPrefs.write("nav_opacity", navOpacityState.toString())
+        }
+    private var shortcutsState by mutableStateOf<Boolean?>(null)
+    /** v46: accesos Descargas/Biblioteca/Radio arriba en Ajustes (activados por defecto). */
+    var settingsShortcuts: Boolean
+        get() {
+            if (shortcutsState == null) shortcutsState = app.naviamp.domain.settings.ForkPrefs.read("settings_shortcuts") != "0"
+            return shortcutsState != false
+        }
+        set(value) {
+            shortcutsState = value
+            app.naviamp.domain.settings.ForkPrefs.write("settings_shortcuts", if (value) "1" else "0")
+        }
+    private var navRadioState by mutableStateOf<Boolean?>(null)
+    /** v46: pestaña Radio en la barra de abajo (desactivada por defecto). */
+    var navRadio: Boolean
+        get() {
+            if (navRadioState == null) navRadioState = app.naviamp.domain.settings.ForkPrefs.read("nav_radio") == "1"
+            return navRadioState == true
+        }
+        set(value) {
+            navRadioState = value
+            app.naviamp.domain.settings.ForkPrefs.write("nav_radio", if (value) "1" else "0")
+        }
     private var miniOpacityState by mutableStateOf(-1f)
     /** v42: opacidad del minirreproductor (0.3..1), guardada en ForkPrefs. */
     var miniOpacity: Float
@@ -625,5 +659,51 @@ internal fun ForkPlaylistContextMenu(
                 detail(NaviampPlaylistDetailCommand.Delete)
             },
         )
+    }
+}
+
+/**
+ * v46 (Nazmo): indicación de pulsación de TODA la app. Nada de ripple ni flash: una gota grisácea suave que aparece
+ * donde tocas, crece un poco y se desvanece enseguida.
+ */
+internal object ForkSoftIndication : androidx.compose.foundation.IndicationNodeFactory {
+    override fun create(interactionSource: androidx.compose.foundation.interaction.InteractionSource): androidx.compose.ui.node.DelegatableNode =
+        ForkSoftIndicationNode(interactionSource)
+    override fun equals(other: Any?): Boolean = other === this
+    override fun hashCode(): Int = 4646
+}
+
+private class ForkSoftIndicationNode(
+    private val source: androidx.compose.foundation.interaction.InteractionSource,
+) : androidx.compose.ui.Modifier.Node(), androidx.compose.ui.node.DrawModifierNode {
+    private val alpha = androidx.compose.animation.core.Animatable(0f)
+    private val grow = androidx.compose.animation.core.Animatable(0.6f)
+    private var center: androidx.compose.ui.geometry.Offset? = null
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            source.interactions.collect { interaction ->
+                when (interaction) {
+                    is androidx.compose.foundation.interaction.PressInteraction.Press -> {
+                        center = interaction.pressPosition
+                        launch { grow.snapTo(0.6f); grow.animateTo(1f, androidx.compose.animation.core.tween(220)) }
+                        launch { alpha.animateTo(0.22f, androidx.compose.animation.core.tween(70)) }
+                    }
+                    is androidx.compose.foundation.interaction.PressInteraction.Release,
+                    is androidx.compose.foundation.interaction.PressInteraction.Cancel -> {
+                        launch { alpha.animateTo(0f, androidx.compose.animation.core.tween(260)) }
+                    }
+                }
+            }
+        }
+    }
+
+    override fun androidx.compose.ui.graphics.drawscope.ContentDrawScope.draw() {
+        drawContent()
+        val a = alpha.value
+        if (a <= 0f) return
+        val c = center ?: androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
+        val radius = minOf(36.dp.toPx(), maxOf(size.width, size.height) * 0.6f) * grow.value
+        drawCircle(androidx.compose.ui.graphics.Color(0xFF9E9E9E).copy(alpha = a), radius = radius, center = c)
     }
 }

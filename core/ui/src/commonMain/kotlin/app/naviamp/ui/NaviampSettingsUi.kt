@@ -378,10 +378,11 @@ fun NaviampSharedSettingsContent(
             val back = depth(forkScreenKey) < depth(old)
             if (back) forkScrollMemory.remove(old)
             forkPrevKey = forkScreenKey
-            forkSlide.snapTo(if (back) -0.3f else 1f)
+            // v46: más suave (280 ms, frena al final) y la nueva empieza un poco desplazada, no fuera de pantalla.
+            forkSlide.snapTo(if (back) -0.25f else 0.45f)
             androidx.compose.runtime.withFrameNanos { }
             contentScrollState.scrollTo(forkScrollMemory[forkScreenKey] ?: 0)
-            forkSlide.animateTo(0f, androidx.compose.animation.core.tween(durationMillis = 200))
+            forkSlide.animateTo(0f, androidx.compose.animation.core.tween(durationMillis = 280, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
         }
         androidx.compose.runtime.snapshotFlow { contentScrollState.value }.collect { forkScrollMemory[forkScreenKey] = it }
     }
@@ -423,7 +424,7 @@ fun NaviampSharedSettingsContent(
                 .weight(1f)
                 .fillMaxWidth()
                 .onGloballyPositioned { contentViewport = it.boundsInRoot() }
-                .graphicsLayer { translationX = forkSlide.value * size.width }
+                .graphicsLayer { translationX = forkSlide.value * size.width; alpha = 1f - kotlin.math.abs(forkSlide.value) * 1.2f }
                 .verticalScroll(contentScrollState).padding(bottom = ForkUi.bottomOverlay + 32.dp),
         ) {
         ForkUi.settingsSubTitle?.let { ForkUi.settingsSubtitles[it] }?.takeIf { it.isNotBlank() }?.let { forkExplain ->
@@ -2428,6 +2429,35 @@ private fun NowPlayingDisplaySettings(
         colors = colors,
         onValueChange = { pct -> ForkUi.miniOpacity = 1f - pct / 100f },
     )
+    // v46: barra de abajo (se ve aquí mismo mientras la ajustas).
+    CompactBackgroundSlider(
+        label = "Transparencia de la barra de abajo",
+        value = ((1f - ForkUi.navOpacity) * 100f),
+        valueRange = 0f..70f,
+        valueText = "${((1f - ForkUi.navOpacity) * 100f).roundToInt()} %",
+        colors = colors,
+        onValueChange = { pct -> ForkUi.navOpacity = 1f - pct / 100f },
+    )
+    var forkNavRadio by remember { mutableStateOf(ForkUi.navRadio) }
+    SettingsCheckboxRow(
+        colors = colors,
+        checked = forkNavRadio,
+        label = "Radio en la barra de abajo",
+        subtitle = "Añade una pestaña Radio entre Biblioteca y Ajustes.",
+    ) {
+        forkNavRadio = it
+        ForkUi.navRadio = it
+    }
+    var forkShortcuts by remember { mutableStateOf(ForkUi.settingsShortcuts) }
+    SettingsCheckboxRow(
+        colors = colors,
+        checked = forkShortcuts,
+        label = "Accesos arriba en Ajustes",
+        subtitle = "Descargas, Biblioteca y Radio en la parte de arriba de Ajustes.",
+    ) {
+        forkShortcuts = it
+        ForkUi.settingsShortcuts = it
+    }
     // La opacidad de la vista dividida solo tiene efecto en pantallas anchas (PC): en el móvil no se enseña.
     if (ForkUi.wideLayout) CompactBackgroundSlider(
         label = stringResource(Res.string.settings_now_playing_split_background_opacity),
@@ -2792,6 +2822,12 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 46" to listOf(
+            "Al pulsar ya no salen destellos: solo una gota gris suave.",
+            "Ajustes: transición más suave.",
+            "Barra de abajo: transparencia ajustable y pestaña Radio opcional (Ajustes → Reproductor).",
+            "Icono nuevo de Nazmo en la notificación y en la pantalla de bloqueo.",
+        ),
         "Nazmo 44" to listOf(
             "Fondo de cualquier color, sin límites; nuevo modo Alto contraste.",
             "Playlists: en el ⋮, Me gusta a todas sus canciones (o quitarlo).",

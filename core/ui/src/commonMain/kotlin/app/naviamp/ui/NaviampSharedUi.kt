@@ -309,6 +309,12 @@ private fun NaviampSharedAppShellContent(
         colorScheme = colorScheme,
         typography = rememberNaviampTypography(interfaceSettings),
     ) {
+    // v46 (Nazmo): NUNCA ripple ni flash; al pulsar, una gota grisácea suave y breve (ForkSoftIndication).
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+    CompositionLocalProvider(
+        androidx.compose.foundation.LocalIndication provides ForkSoftIndication,
+        androidx.compose.material3.LocalRippleConfiguration provides null,
+    ) {
         uiState.playlistMembership?.let { membership ->
             NaviampFontSizeScope(interfaceSettings.nowPlayingFontSize, interfaceSettings.generalFontSize) {
                 TrackPlaylistMembershipDialog(
@@ -450,9 +456,9 @@ private fun NaviampSharedAppShellContent(
                                     .background(
                                         androidx.compose.ui.graphics.Brush.verticalGradient(
                                             0f to Color.Transparent,
-                                            0.3f to Color.Black.copy(alpha = 0.55f),
-                                            0.65f to Color.Black.copy(alpha = 0.88f),
-                                            1f to Color.Black,
+                                            0.3f to Color.Black.copy(alpha = 0.55f * ForkUi.navOpacity),
+                                            0.65f to Color.Black.copy(alpha = 0.88f * ForkUi.navOpacity),
+                                            1f to Color.Black.copy(alpha = ForkUi.navOpacity),
                                         ),
                                     )
                                     // Bloquea los toques: nada de pulsar lo que hay debajo de la barra.
@@ -550,6 +556,7 @@ private fun NaviampSharedAppShellContent(
         NaviampCollectionDownloadDialogs(downloads, downloadsActions, colors)
     }
 
+    }
     }
 }
 }
@@ -856,7 +863,16 @@ internal fun ConnectedContent(
         selectedRoute == SharedRoute.Settings -> routeStateHolder.SaveableStateProvider(SharedRoute.Settings.name) {
           Column(modifier = Modifier.fillMaxSize()) {
             // v31: los accesos solo en la portada de Ajustes, no dentro de cada apartado.
-            if (!ForkUi.settingsCategoryOpen) ForkSettingsShortcuts(colors) { route -> actions.navigationActions.onRouteSelected(route) }
+            // v46: el banner Descargas/Biblioteca/Radio entra y sale con suavidad (antes daba un salto) y se puede quitar.
+            androidx.compose.animation.AnimatedVisibility(
+                visible = !ForkUi.settingsCategoryOpen && ForkUi.settingsShortcuts,
+                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) +
+                    androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(280)),
+                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)) +
+                    androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(260)),
+            ) {
+                ForkSettingsShortcuts(colors) { route -> actions.navigationActions.onRouteSelected(route) }
+            }
             NaviampSettingsContent(
                 colors = colors,
                 desktopShortcutPlatform = uiState.capabilities.desktopShortcutPlatform,

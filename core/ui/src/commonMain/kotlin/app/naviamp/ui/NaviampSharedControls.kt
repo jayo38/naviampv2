@@ -489,8 +489,7 @@ internal fun sharedBottomNavigationRoutes(supportsDownloads: Boolean): List<Shar
         SharedRoute.Home,
         SharedRoute.Search,
         SharedRoute.Playlists,
-        SharedRoute.Settings,
-    )
+    ) + (if (ForkUi.navRadio) listOf(SharedRoute.Radio) else emptyList()) + SharedRoute.Settings
 
 @Composable
 fun NaviampDropdownMenu(
