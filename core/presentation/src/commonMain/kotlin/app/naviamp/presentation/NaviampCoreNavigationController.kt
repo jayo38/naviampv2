@@ -98,7 +98,12 @@ class NaviampCoreNavigationController(
         stateStore.updateShell { it.copy(shellChrome = it.shellChrome.copy(selectedRoute = route)) }
     }
 
+    // Fork: recordar desde dónde se abrió la lista para volver allí con Atrás.
+    private var forkPlaylistOrigin: NaviampRoute? = null
+
     fun openPlaylistDetail() {
+        val forkCurrent = navigation.state.value.route
+        if (forkCurrent != NaviampRoute.PlaylistDetail) forkPlaylistOrigin = forkCurrent
         navigation.recordPlaylistDetailOpened()
         navigation.navigate(NaviampRoute.PlaylistDetail)
         publishDetailRoute()
@@ -191,8 +196,14 @@ class NaviampCoreNavigationController(
     }
 
     private fun closePlaylist() {
+        val forkOrigin = forkPlaylistOrigin.also { forkPlaylistOrigin = null }
         val fallback = if (stateStore.state.value.shell.home.collectionPage != null) {
             NaviampRoute.Home
+        } else if (forkOrigin != null && forkOrigin in setOf(
+                NaviampRoute.Home, NaviampRoute.Playlists, NaviampRoute.Library, NaviampRoute.Search,
+                NaviampRoute.Downloads, NaviampRoute.Radio, NaviampRoute.Settings,
+            )) {
+            forkOrigin
         } else {
             NaviampRoute.Playlists
         }

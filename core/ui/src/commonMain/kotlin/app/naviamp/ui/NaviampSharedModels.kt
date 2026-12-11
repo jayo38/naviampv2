@@ -42,14 +42,16 @@ data class NaviampColors(
 ) {
     companion object {
         val Dark = NaviampColors(
-            background = Color(0xFF101114),
+            background = Color(0xFF121212),
             primaryText = Color.White,
-            secondaryText = Color(0xFFB9BDC7),
-            mutedText = Color(0xFF8F96A3),
-            border = Color(0xFF59606D),
-            accent = Color(0xFF315D9E),
-            onAccent = Color.White,
-            albumArtPlaceholder = Color(0xFF43536B),
+            secondaryText = Color(0xFFB3B3B3),
+            mutedText = Color(0xFF7A7A7A),
+            border = Color(0xFF282828),
+            accent = Color(0xFF1DB954),
+            onAccent = Color.Black,
+            controlSurface = Color(0xFF181818),
+            albumArtPlaceholder = Color(0xFF282828),
+            favorite = Color(0xFF1DB954),
         )
 
         val Light = NaviampColors(
@@ -582,7 +584,7 @@ data class SharedPlaylistDetailUi(
 data class NaviampPlaylistsScreenUi(
     val playlists: List<SharedMediaItemUi> = emptyList(),
     val recentPlaylistIds: List<String> = emptyList(),
-    val sortMode: SharedPlaylistSortMode = SharedPlaylistSortMode.Alphabetical,
+    val sortMode: SharedPlaylistSortMode = SharedPlaylistSortMode.RecentlyPlayed,
     val status: NaviampLabel? = null,
     val refreshing: Boolean = false,
     val availableLibraries: List<ConnectionFormMusicFolder> = emptyList(),

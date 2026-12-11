@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -52,12 +53,15 @@ import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.collectAsState
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -88,6 +92,30 @@ fun SharedHome(
     discoveryContent: (@Composable () -> Unit)? = null,
 ) {
     val slots = home.homeScreenSlots(discoveryContent != null)
+    ForkRadioPickerDialog(colors) { radio -> actions.onRecentRadioSelected(radio) }
+    // Fork (Nazmo): "Añadir a playlist" desde el ⋮ de una canción de Inicio.
+    ForkUi.homeAddToPlaylist?.let { (item, track) ->
+        AddToPlaylistDialog(
+            title = track.title,
+            colors = colors,
+            playlists = ForkUi.playlistChoices,
+            status = null,
+            onDismissRequest = { ForkUi.homeAddToPlaylist = null },
+            onAddToExisting = { choice ->
+                ForkUi.homeAddToPlaylist = null
+                dispatchHomeTrackRequest(item, SharedTrackRowActionRequest(track, SharedTrackRowAction.AddToPlaylist, playlistChoice = choice), actions)
+            },
+            onCreateAndAdd = { name ->
+                ForkUi.homeAddToPlaylist = null
+                dispatchHomeTrackRequest(item, SharedTrackRowActionRequest(track, SharedTrackRowAction.CreatePlaylistAndAdd, playlistName = name), actions)
+            },
+        )
+    }
+    // Fork (Nazmo): sin servidor, Inicio es el mismo pero solo con lo descargado.
+    if (ForkUi.offline) {
+        ForkOfflineHome(colors) { item -> dispatchHomeCollectionItem(item, actions, mediaActions) }
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (slots.isEmpty()) {
             PlaceholderTile(stringResource(Res.string.home_empty), colors)
@@ -121,13 +149,24 @@ private fun HomeCollectionSection(
     onItemSelected: (SharedHomeCollectionItemUi) -> Unit,
 ) {
     val sectionTitle = section.localizedTitle()
-    val homeSection = section.copy(items = section.items.take(section.homeItemLimit ?: section.items.size))
+    // v31: sin lo quitado con "Quitar de esta sección".
+    ForkUi.recentVersion
+    val forkVisible = section.items.filterNot { app.naviamp.domain.settings.ForkCloud.isHiddenInSection(section.id, it.mediaItem.id) }
+    val homeSection = section.copy(items = forkVisible.take(section.homeItemLimit ?: forkVisible.size))
     if (homeSection.favoriteArtistSort != null) {
         FavoriteArtistStatus(homeSection, colors)
         if (homeSection.items.isEmpty()) return
     } else if (homeSection.items.isEmpty()) return
+    if (section.id == app.naviamp.domain.settings.HomeSectionIds.RecentPlaylists) {
+        // Fork (Nazmo): sin título encima de la rejilla; se abre con el chip "Recientes" de arriba.
+        HomeRecentCompactGrid(forkRecentItems(section.items).take(8), colors, onItemSelected)
+        return
+    }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when (homeSection.homeLayout) {
+            // Fork (Nazmo): los carruseles normales (mixes, emisoras…) van grandes, como en Spotify
+            // (caben 1,5 en el móvil); las listas como "Reproducido recientemente" pasan a ser un
+            // carrusel pequeño, para no arrastrarlas sin querer al bajar por Inicio.
             HomeSectionLayout.Carousel -> HomeCollectionCarousel(
                 section = homeSection,
                 colors = colors,
@@ -135,15 +174,16 @@ private fun HomeCollectionSection(
                 mediaActions = mediaActions,
                 onTitleSelected = onTitleSelected,
                 onItemSelected = onItemSelected,
+                cardWidth = 230.dp,
             )
-            HomeSectionLayout.List -> {
-                HomeCollectionSectionTitle(sectionTitle, colors, onTitleSelected)
-                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    homeSection.items.forEach { item ->
-                        HomeCollectionItemListRow(item, colors, actions, mediaActions)
-                    }
-                }
-            }
+            HomeSectionLayout.List -> HomeCollectionCarousel(
+                section = homeSection,
+                colors = colors,
+                actions = actions,
+                mediaActions = mediaActions,
+                onTitleSelected = onTitleSelected,
+                onItemSelected = onItemSelected,
+            )
             HomeSectionLayout.Grid -> {
                 HomeCollectionSectionTitle(sectionTitle, colors, onTitleSelected)
                 FlowRow(
@@ -157,9 +197,218 @@ private fun HomeCollectionSection(
                             colors = colors,
                             width = HomeCollectionHomeGridCardWidth,
                             onClick = { onItemSelected(item) },
-                            menuItems = homeCollectionMenuItems(item, actions, mediaActions, includeFavorite = true),
+                            menuItems = homeCollectionMenuItems(item, actions, mediaActions, includeFavorite = true, sectionId = section.id),
                         )
                     }
+                }
+            }
+        }
+    }
+}
+
+// Fork (Nazmo): icono de actualizar dibujado a mano, con trazo grueso.
+@Composable
+private fun ForkRefreshIcon(color: Color, iconSize: androidx.compose.ui.unit.Dp) {
+    androidx.compose.foundation.Canvas(Modifier.size(iconSize)) {
+        val w = size.width
+        val stroke = w * 0.12f
+        val inset = stroke / 2f + w * 0.12f
+        val arcSize = androidx.compose.ui.geometry.Size(w - inset * 2f, w - inset * 2f)
+        val start = -60f
+        val sweep = 290f
+        drawArc(
+            color = color,
+            startAngle = start,
+            sweepAngle = sweep,
+            useCenter = false,
+            topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+            size = arcSize,
+            style = androidx.compose.ui.graphics.drawscope.Stroke(
+                width = stroke,
+                cap = androidx.compose.ui.graphics.StrokeCap.Round,
+            ),
+        )
+        val radius = arcSize.width / 2f
+        val cx = w / 2f
+        val cy = size.height / 2f
+        val end = (start + sweep).toDouble() * kotlin.math.PI / 180.0
+        val ex = cx + radius * kotlin.math.cos(end).toFloat()
+        val ey = cy + radius * kotlin.math.sin(end).toFloat()
+        // Dirección de avance (sentido horario) y radial en el extremo del arco.
+        val tx = -kotlin.math.sin(end).toFloat()
+        val ty = kotlin.math.cos(end).toFloat()
+        val nx = kotlin.math.cos(end).toFloat()
+        val ny = kotlin.math.sin(end).toFloat()
+        val a = stroke * 1.5f
+        val head = androidx.compose.ui.graphics.Path().apply {
+            moveTo(ex + tx * a, ey + ty * a)
+            lineTo(ex + nx * a, ey + ny * a)
+            lineTo(ex - nx * a, ey - ny * a)
+            close()
+        }
+        drawPath(head, color)
+    }
+}
+
+// Fork (Nazmo): Inicio sin conexión. Mismo aspecto, pero solo playlists descargadas, por último uso.
+@Composable
+private fun ForkOfflineHome(
+    colors: NaviampColors,
+    onItemSelected: (SharedHomeCollectionItemUi) -> Unit,
+) {
+    // Al quedarse sin servidor, recargar la lista para que salgan las copias descargadas.
+    LaunchedEffect(Unit) { ForkUi.refreshPlaylists() }
+    val items = forkRecentItems(emptyList())
+    // v29: también las canciones sueltas descargadas (antes solo contaban las playlists enteras).
+    val songs = ForkUi.downloaded.values.toList()
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (items.isEmpty() && songs.isEmpty()) {
+            Text(
+                text = "Todavía no hay nada descargado. Descarga canciones o playlists con ⋮ → Descargar para oírlas sin conexión.",
+                color = colors.secondaryText,
+                fontSize = 15.sp,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        if (items.isNotEmpty()) HomeRecentCompactGrid(items, colors, onItemSelected)
+        if (songs.isNotEmpty()) {
+            Text(
+                text = "Canciones descargadas",
+                color = colors.primaryText,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 10.dp, bottom = 2.dp),
+            )
+            songs.forEach { download ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { ForkUi.playDownload(download) }
+                        .padding(vertical = 3.dp),
+                ) {
+                    NaviampCoverArt(download.track.coverArtUrl, colors, 48.dp, 4.dp, mediaKind = SharedMediaItemKind.Track)
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            naviampMediaText(download.track.title),
+                            color = if (download.track.id == ForkUi.nowPlayingId) colors.accent else colors.primaryText,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            naviampMediaText(download.track.subtitle),
+                            color = colors.secondaryText,
+                            fontSize = 12.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+// Fork: "Recientes" = playlists (radios incluidas) por último uso, también desde otros dispositivos.
+// Sin conexión, solo las descargadas (las demás se ocultan, no se borran del historial).
+@Composable
+private fun forkRecentItems(fallback: List<SharedHomeCollectionItemUi>): List<SharedHomeCollectionItemUi> {
+    ForkUi.recentVersion
+    val forkDeletedVersion by app.naviamp.domain.settings.ForkCloud.deletedVersion.collectAsState()
+    LaunchedEffect(forkDeletedVersion) { if (forkDeletedVersion > 0) ForkUi.refreshPlaylists() }
+    if (ForkUi.offline) {
+        val stamps = app.naviamp.domain.settings.ForkRecentUse.stamps
+        return ForkUi.allPlaylists
+            .filter { (it.offlineAvailability?.availableCount ?: 0) > 0 }
+            .sortedByDescending { stamps[app.naviamp.domain.settings.ForkRecentUse.playlistKey(it.id)] ?: 0L }
+            .filterNot { it.title == app.naviamp.domain.settings.ForkCloud.PlaylistName }
+            .map { pl ->
+                SharedHomeCollectionItemUi(
+                    mediaItem = pl,
+                    mediaKind = SharedMediaItemKind.Playlist,
+                    action = SharedHomeCollectionItemAction.OpenPlaylist,
+                )
+            }
+    }
+    val stamps = app.naviamp.domain.settings.ForkRecentUse.stamps
+    val fromPlaylists = ForkUi.allPlaylists
+        .mapNotNull { pl -> stamps[app.naviamp.domain.settings.ForkRecentUse.playlistKey(pl.id)]?.let { pl to it } }
+        .sortedByDescending { it.second }
+        .map { (pl, _) ->
+            SharedHomeCollectionItemUi(
+                mediaItem = pl,
+                mediaKind = SharedMediaItemKind.Playlist,
+                action = SharedHomeCollectionItemAction.OpenPlaylist,
+            )
+        }
+    return fromPlaylists.ifEmpty { fallback }
+        .filterNot { it.mediaItem.title == app.naviamp.domain.settings.ForkCloud.PlaylistName }
+        .filterNot { app.naviamp.domain.settings.ForkCloud.isHiddenFromRecent(it.mediaItem.id) }
+        // v25: las radios borradas por la limpieza automática desaparecen también de Recientes.
+        .filterNot { app.naviamp.domain.settings.ForkCloud.isDeleted(it.mediaItem.id) }
+}
+
+// Fork: rejilla compacta estilo Spotify (2 columnas x 4 filas).
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun HomeRecentCompactGrid(
+    items: List<SharedHomeCollectionItemUi>,
+    colors: NaviampColors,
+    onItemSelected: (SharedHomeCollectionItemUi) -> Unit,
+) {
+    if (items.isEmpty()) return
+    val forkPlaying by app.naviamp.domain.settings.ForkRadioSessions.currentPlaylist.collectAsState()
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        // v25: más aire arriba, para que la barrita de "actualizando" quede en el hueco y no encima.
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp),
+    ) {
+        items.chunked(2).forEach { pair ->
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                pair.forEach { item ->
+                    // Fork: mantener pulsado (móvil) o clic derecho (PC) abre el menú de la playlist.
+                    var forkMenu by remember { mutableStateOf(false) }
+                    Box(Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(6.dp))
+                            // Fork: casillas algo más grises (como Spotify) para que se vea dónde acaba cada una.
+                            .background(Color.White.copy(alpha = 0.10f))
+                            .forkMenuHighlight(null, forkMenu)
+                            .forkSecondaryClick { forkMenu = true }
+                            .combinedClickable(
+                                onClick = { onItemSelected(item) },
+                                onLongClick = { forkMenu = true },
+                            ),
+                    ) {
+                        if (item.mediaItem.title == app.naviamp.domain.settings.ForkCloud.LikedName) ForkLikedArt(56.dp)
+                        else HomeCollectionArtwork(item, colors, 56.dp)
+                        Text(
+                            text = naviampMediaText(item.displayTitle()),
+                            // Fork: la que está sonando, en verde.
+                            color = if (item.mediaItem.id == forkPlaying) colors.accent else colors.primaryText,
+                            fontSize = 13.sp,
+                            lineHeight = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                        )
+                    }
+                    ForkPlaylistContextMenu(item.mediaItem, colors, forkMenu, recent = true) { forkMenu = false }
+                    }
+                }
+                if (pair.size == 1) {
+                    Box(modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -179,8 +428,13 @@ private fun FavoriteArtistStatus(section: SharedHomeCollectionSectionUi, colors:
     status?.let { Text(stringResource(it), color = colors.secondaryText) }
 }
 
+// Fork: títulos estilo Spotify ("Reproducido recientemente" en vez de MAYÚSCULAS).
 @Composable
-internal fun SharedHomeCollectionSectionUi.localizedTitle(): String = when (titleResource) {
+internal fun SharedHomeCollectionSectionUi.localizedTitle(): String =
+    forkUpperLocalizedTitle().lowercase().replaceFirstChar { it.uppercase() }
+
+@Composable
+private fun SharedHomeCollectionSectionUi.forkUpperLocalizedTitle(): String = when (titleResource) {
     SharedHomeCollectionTitleResource.FavoriteArtists -> stringResource(Res.string.home_favorite_artists)
     null -> when {
         id == app.naviamp.domain.settings.HomeSectionIds.GenreSpotlight && titleArgument != null ->
@@ -200,13 +454,14 @@ private fun HomeCollectionCarousel(
     mediaActions: NaviampMediaActions,
     onTitleSelected: () -> Unit,
     onItemSelected: (SharedHomeCollectionItemUi) -> Unit,
+    cardWidth: androidx.compose.ui.unit.Dp = HomeCollectionCarouselCardWidth,
 ) {
     val sectionTitle = section.localizedTitle()
     val scrollState = rememberScrollState()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val itemStride = with(density) { HomeCollectionCarouselItemStride.roundToPx() }
-    val itemWidth = with(density) { HomeCollectionCarouselCardWidth.roundToPx() }
+    val itemStride = with(density) { (cardWidth + HomeCollectionCarouselSpacing).roundToPx() }
+    val itemWidth = with(density) { cardWidth.roundToPx() }
     val television = LocalNaviampApplicationSurface.current == NaviampApplicationSurface.Television
     var focusedItemIndex by remember(section.id) { mutableStateOf<Int?>(null) }
     LaunchedEffect(television, focusedItemIndex) {
@@ -271,7 +526,7 @@ private fun HomeCollectionCarousel(
         )
     }
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val trailingSpace = (maxWidth - HomeCollectionCarouselCardWidth).coerceAtLeast(0.dp)
+        val trailingSpace = (maxWidth - cardWidth).coerceAtLeast(0.dp)
         Row(
             horizontalArrangement = Arrangement.spacedBy(HomeCollectionCarouselSpacing),
             modifier = Modifier
@@ -282,11 +537,11 @@ private fun HomeCollectionCarousel(
                 HomeCollectionGridCard(
                     item = item,
                     colors = colors,
-                    width = HomeCollectionCarouselCardWidth,
+                    width = cardWidth,
                     televisionFocus = television,
                     onFocused = { focusedItemIndex = index },
                     onClick = { onItemSelected(item) },
-                    menuItems = homeCollectionMenuItems(item, actions, mediaActions, includeFavorite = true),
+                    menuItems = homeCollectionMenuItems(item, actions, mediaActions, includeFavorite = true, sectionId = section.id),
                 )
             }
         }
@@ -351,7 +606,7 @@ private fun HomeCollectionSectionTitle(
         Icon(
             imageVector = NaviampIcons.ChevronRight,
             contentDescription = null,
-            tint = colors.secondaryText,
+            tint = colors.accent,
             modifier = Modifier.size(18.dp),
         )
     }
@@ -391,6 +646,8 @@ internal fun HomeCollectionGridCard(
     onFocused: () -> Unit = {},
 ) {
     var focused by remember(item.mediaItem.id) { mutableStateOf(false) }
+    val forkCardHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val forkCardMenuKey = remember { ForkUi.newMenuKey() }
     // The card encloses the artwork, so its top corners must not override the image policy.
     val shape = RoundedCornerShape(minOf(7.dp,
         resolvedMediaArtworkCornerRadius(item.mediaKind, width, 7.dp)))
@@ -412,15 +669,27 @@ internal fun HomeCollectionGridCard(
                     Modifier
                 },
             )
-            .clickable(onClick = onClick)
+            .forkMenuHighlight(forkCardMenuKey)
+            // Fork (Nazmo): mantener pulsado abre el mismo menú que los ⋮.
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = if (menuItems.isNotEmpty()) {
+                    {
+                        forkCardHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                        ForkUi.requestLongPressMenu(forkCardMenuKey)
+                    }
+                } else null,
+            )
             .padding(bottom = 4.dp),
     ) {
         Box {
             HomeCollectionArtwork(item, colors, width)
+            ForkUi.downloadProgressFor(item.mediaItem.title)?.let { ForkDownloadRing(it, width) }
             NaviampRowOverflowMenu(
                 colors = colors,
                 items = menuItems,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp),
+                openForTrackId = forkCardMenuKey,
             )
         }
         Text(
@@ -553,7 +822,18 @@ internal fun dispatchHomeCollectionItem(
             )
         SharedHomeCollectionItemAction.OpenPlaylist ->
             mediaActions.onMediaItemAction(item.mediaItem.playlistActionRequest(NaviampPlaylistMediaCommand.Select))
-        SharedHomeCollectionItemAction.SelectRecentRadio -> actions.onRecentRadioSelected(item.mediaItem)
+        SharedHomeCollectionItemAction.SelectRecentRadio -> {
+            val forkPlaylist = ForkUi.playlistsByTitle[app.naviamp.domain.settings.ForkRadioPlaylists.playlistName(item.mediaItem.title)]
+            if (forkPlaylist != null) {
+                // Fork: la radio guardada en el servidor se abre como una playlist.
+                mediaActions.onMediaItemAction(forkPlaylist.playlistActionRequest(NaviampPlaylistMediaCommand.Select))
+            } else if (app.naviamp.domain.settings.ForkRadioSessions.tracks[item.mediaItem.id].isNullOrEmpty()) {
+                actions.onRecentRadioSelected(item.mediaItem)
+            } else {
+                ForkUi.radioPicker = item.mediaItem
+                ForkUi.refreshPlaylists() // la próxima vez ya se abrirá como playlist
+            }
+        }
         SharedHomeCollectionItemAction.SelectInternetRadio -> actions.onInternetRadioStationSelected(item.mediaItem)
         SharedHomeCollectionItemAction.SelectStation -> item.station?.let(actions.onStationSelected)
         SharedHomeCollectionItemAction.SelectMixBuilder -> item.mixBuilder?.let(actions.onMixBuilderSelected)
@@ -578,6 +858,7 @@ private fun homeCollectionMenuItems(
     actions: NaviampHomeActions,
     mediaActions: NaviampMediaActions,
     includeFavorite: Boolean = false,
+    sectionId: String? = null,
 ): List<NaviampRowMenuItem> {
     val shuffleMix = stringResource(Res.string.home_menu_shuffle_mix)
     val view = stringResource(Res.string.home_menu_view)
@@ -585,7 +866,20 @@ private fun homeCollectionMenuItems(
     val favorite = stringResource(Res.string.tv_favorite)
     val removeFavorite = stringResource(Res.string.action_remove_favorite)
     val unfavorite = stringResource(Res.string.playlist_item_unfavorite)
+    val forkAddToPlaylist = stringResource(Res.string.playlist_item_add_to_playlist)
+    val forkPlayNext = stringResource(Res.string.action_play_immediately_next)
+    val forkAddToQueue = stringResource(Res.string.playlist_item_add_queue)
+    val forkDownload = stringResource(Res.string.playlist_item_download)
+    val forkGoAlbum = stringResource(Res.string.playlist_item_go_album)
+    val forkGoArtist = stringResource(Res.string.playlist_item_go_artist)
     return buildList {
+    // v31: "Quitar de esta sección" en todas las secciones de Inicio.
+    if (sectionId != null) add(NaviampRowMenuItem("Quitar de esta sección", NaviampIcons.Close, {
+        @OptIn(kotlin.time.ExperimentalTime::class)
+        val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+        app.naviamp.domain.settings.ForkCloud.hideInSection(sectionId, item.mediaItem.id, now)
+        ForkUi.recentVersion += 1
+    }))
     if (item.artwork == SharedHomeCollectionArtwork.NavibeatGenerated) {
         add(NaviampRowMenuItem(shuffleMix, NaviampTransportIcons.Shuffle, {
             mediaActions.onMediaItemAction(
@@ -603,6 +897,13 @@ private fun homeCollectionMenuItems(
     }
     when (item.mediaKind) {
         SharedMediaItemKind.Album -> {
+            // Fork (Nazmo): opciones mínimas también en los álbumes.
+            add(NaviampRowMenuItem(forkAddToQueue, NaviampIcons.Queue, {
+                mediaActions.onMediaItemAction(item.mediaItem.albumActionRequest(NaviampArtistAlbumCommand.AddToQueue))
+            }))
+            add(NaviampRowMenuItem(forkDownload, NaviampIcons.Downloads, {
+                mediaActions.onMediaItemAction(item.mediaItem.albumActionRequest(NaviampArtistAlbumCommand.Download))
+            }))
             add(NaviampRowMenuItem(startRadio, NaviampTransportIcons.Radio, {
                 mediaActions.onMediaItemAction(
                     item.mediaItem.albumActionRequest(NaviampArtistAlbumCommand.StartRadio),
@@ -621,8 +922,29 @@ private fun homeCollectionMenuItems(
             }
         }
         SharedMediaItemKind.Track -> item.track?.let { track ->
+            // Fork (Nazmo): menú de canción completo, como el de las playlists.
+            add(NaviampRowMenuItem(forkAddToPlaylist, NaviampIcons.Playlist, {
+                ForkUi.homeAddToPlaylist = item to track
+            }))
+            add(NaviampRowMenuItem(forkPlayNext, NaviampIcons.Queue, {
+                dispatchHomeTrackAction(item, track, SharedTrackRowAction.PlayNextTrack, actions)
+            }))
+            add(NaviampRowMenuItem(forkAddToQueue, NaviampIcons.Queue, {
+                dispatchHomeTrackAction(item, track, SharedTrackRowAction.AddToQueue, actions)
+            }))
             add(NaviampRowMenuItem(startRadio, NaviampTransportIcons.Radio, {
                 dispatchHomeTrackAction(item, track, SharedTrackRowAction.StartRadio, actions)
+            }))
+            val forkSaved = ForkUi.downloaded[track.id]
+            if (forkSaved != null) add(NaviampRowMenuItem("Borrar descarga", NaviampIcons.Trash, { ForkUi.removeDownload(forkSaved) }))
+            else add(NaviampRowMenuItem(forkDownload, NaviampIcons.Downloads, {
+                dispatchHomeTrackAction(item, track, SharedTrackRowAction.Download, actions)
+            }))
+            if (track.hasAlbum) add(NaviampRowMenuItem(forkGoAlbum, NaviampIcons.Album, {
+                dispatchHomeTrackAction(item, track, SharedTrackRowAction.GoToAlbum, actions)
+            }))
+            if (track.hasArtist) add(NaviampRowMenuItem(forkGoArtist, NaviampIcons.Artist, {
+                dispatchHomeTrackAction(item, track, SharedTrackRowAction.GoToArtist, actions)
             }))
             if (includeFavorite && track.canToggleFavorite) {
                 add(NaviampRowMenuItem(
@@ -631,6 +953,21 @@ private fun homeCollectionMenuItems(
                     { dispatchHomeTrackAction(item, track, SharedTrackRowAction.ToggleFavorite, actions) },
                 ))
             }
+        }
+        SharedMediaItemKind.Playlist -> {
+            // Fork (Nazmo): playlists de Inicio: cola y descarga.
+            add(NaviampRowMenuItem(forkAddToQueue, NaviampIcons.Queue, {
+                mediaActions.onMediaItemAction(
+                    item.mediaItem.playlistActionRequest(NaviampPlaylistMediaCommand.Detail(NaviampPlaylistDetailCommand.AddToQueue)),
+                )
+            }))
+            add(NaviampRowMenuItem(forkDownload, NaviampIcons.Downloads, {
+                mediaActions.onMediaItemAction(
+                    item.mediaItem.playlistActionRequest(
+                        NaviampPlaylistMediaCommand.Detail(NaviampPlaylistDetailCommand.Download(KeepDownloadedActionValue)),
+                    ),
+                )
+            }))
         }
         else -> Unit
     }
@@ -642,19 +979,35 @@ private fun dispatchHomeTrackAction(
     track: SharedTrackRowUi,
     action: SharedTrackRowAction,
     actions: NaviampHomeActions,
+) = dispatchHomeTrackRequest(item, SharedTrackRowActionRequest(track, action), actions)
+
+private fun dispatchHomeTrackRequest(
+    item: SharedHomeCollectionItemUi,
+    request: SharedTrackRowActionRequest,
+    actions: NaviampHomeActions,
 ) {
     when (item.action) {
         SharedHomeCollectionItemAction.SelectRecentTrack ->
-            actions.onRecentlyPlayedTrackAction(SharedTrackRowActionRequest(track, action))
+            actions.onRecentlyPlayedTrackAction(request)
         SharedHomeCollectionItemAction.SelectSonicTrack ->
             actions.onSonicDiscoveryTrackAction(
                 SharedHomeDiscoveryTrackActionRequest(
                     rowId = item.discoveryRowId.orEmpty(),
-                    track = track,
-                    action = action,
+                    track = request.track,
+                    action = request.action,
                 ),
             )
-        else -> Unit
+        // Fork (Nazmo): canciones de otras secciones de Inicio: mismo trato que las recientes.
+        else -> actions.onRecentlyPlayedTrackAction(request)
+    }
+}
+
+// v31: la página completa de una sección tampoco enseña lo quitado de ella.
+@Composable
+private fun forkPageItems(page: SharedHomeCollectionPageUi): List<SharedHomeCollectionItemUi> {
+    ForkUi.recentVersion
+    return page.section.items.filterNot {
+        app.naviamp.domain.settings.ForkCloud.isHiddenInSection(page.section.id, it.mediaItem.id)
     }
 }
 
@@ -672,7 +1025,7 @@ private fun SharedHomeCollectionPage(
     ) {
         when (page.layout) {
             HomeSectionPageLayout.List -> Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                page.section.items.forEach { item ->
+                forkPageItems(page).forEach { item ->
                     HomeCollectionItemListRow(item, colors, actions, mediaActions)
                 }
             }
@@ -686,13 +1039,13 @@ private fun SharedHomeCollectionPage(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    page.section.items.forEach { item ->
+                    forkPageItems(page).forEach { item ->
                         HomeCollectionGridCard(
                             item = item,
                             colors = colors,
                             width = tileWidth,
                             onClick = { dispatchHomeCollectionItem(item, actions, mediaActions) },
-                            menuItems = homeCollectionMenuItems(item, actions, mediaActions, includeFavorite = true),
+                            menuItems = homeCollectionMenuItems(item, actions, mediaActions, includeFavorite = true, sectionId = page.section.id),
                         )
                     }
                 }
@@ -1000,7 +1353,7 @@ fun SharedHomeRoute(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()
-                    .verticalScroll(collectionScrollState),
+                    .verticalScroll(collectionScrollState).padding(bottom = ForkUi.bottomOverlay),
             ) {
                 SharedHomeCollectionPage(
                     page = page,
@@ -1015,38 +1368,74 @@ fun SharedHomeRoute(
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth(),
+            // v28: barra algo más alta.
+            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = 4.dp),
         ) {
             NaviampPageTitle(
                 title = stringResource(Res.string.home_music_title),
                 colors = colors,
-                modifier = Modifier.weight(1f),
             )
-            NaviampRowOverflowMenu(
-                colors = colors,
-                items = listOf(NaviampRowMenuItem(stringResource(Res.string.library_refresh), NaviampIcons.Refresh, actions.onRefresh)),
+            // Fork (Nazmo): chip "Recientes" junto a "Inicio" (estilo Spotify) que abre la página completa.
+            if (!ForkUi.offline) Text(
+                text = "Recientes",
+                color = colors.primaryText,
+                fontSize = 13.sp,
+                maxLines = 1,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .padding(start = 10.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .clickable { actions.onCollectionSelected(app.naviamp.domain.settings.HomeSectionIds.RecentPlaylists) }
+                    .padding(horizontal = 11.dp, vertical = 5.dp),
+            ) else Text(
+                // v29: chip pequeño de una línea, en el sitio de "Recientes".
+                text = "Sin conexión",
+                color = colors.primaryText,
+                fontSize = 13.sp,
+                maxLines = 1,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .padding(start = 10.dp)
+                    .clip(RoundedCornerShape(50))
+                    .background(Color(0xFFB3261E).copy(alpha = 0.45f))
+                    .padding(horizontal = 11.dp, vertical = 5.dp),
             )
+            Box(Modifier.weight(1f))
+            IconButton(onClick = { ForkUi.downloadsFromHome = true; ForkUi.navigate(SharedRoute.Downloads) }) {
+                Icon(
+                    SharedRoute.Downloads.icon,
+                    contentDescription = stringResource(SharedRoute.Downloads.label),
+                    tint = colors.accent,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            // Fork (Nazmo): "Actualizar": botón propio; mientras actualiza, el icono gira (sin barra de carga).
+            IconButton(onClick = actions.onRefresh) {
+                val forkSpin = androidx.compose.animation.core.rememberInfiniteTransition(label = "refresh")
+                val forkAngle by forkSpin.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 360f,
+                    animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                        androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+                    ),
+                    label = "refreshAngle",
+                )
+                Box(Modifier.graphicsLayer { rotationZ = if (home.refreshing) forkAngle else 0f }) {
+                    ForkRefreshIcon(Color.White, 26.dp)
+                }
+            }
         }
         PullToRefreshBox(
             isRefreshing = home.refreshing,
             onRefresh = actions.onRefresh,
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            indicator = {
-                if (home.refreshing) {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .align(Alignment.TopCenter),
-                        color = colors.primaryText,
-                        trackColor = colors.mutedText.copy(alpha = 0.25f),
-                    )
-                }
-            },
+            indicator = {},
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState),
+                    .verticalScroll(scrollState).padding(bottom = ForkUi.bottomOverlay),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     SharedHome(
@@ -1331,7 +1720,7 @@ fun NaviampSearchContent(
         )
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
         ) {
             screen.status?.takeUnless { it == SearchStatus.Searching }?.let { status ->
                 Text(status.label().resolve(), color = colors.secondaryText, fontSize = 12.sp)
@@ -1341,13 +1730,54 @@ fun NaviampSearchContent(
             } else if (query.isNotBlank() && results.isEmpty && screen.status == null) {
                 Text(stringResource(Res.string.search_no_matches), color = colors.secondaryText, fontSize = 12.sp)
             }
-            if (results.artists.isNotEmpty()) {
-                SectionHeader(stringResource(Res.string.search_artists), colors)
-                results.artists.forEach { artist -> sharedMediaRow(artist, SharedMediaItemKind.Artist) }
+            // Fork: búsquedas recientes.
+            var forkRecentSearches by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(ForkRecentSearches.load()) }
+            androidx.compose.runtime.LaunchedEffect(query, results.isEmpty) {
+                if (query.isNotBlank() && !results.isEmpty) {
+                    kotlinx.coroutines.delay(1500)
+                    forkRecentSearches = ForkRecentSearches.add(query)
+                }
             }
-            if (results.albums.isNotEmpty()) {
-                SectionHeader(stringResource(Res.string.search_albums), colors)
-                results.albums.forEach { album -> sharedMediaRow(album, SharedMediaItemKind.Album) }
+            if (query.isBlank() && forkRecentSearches.isNotEmpty()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                ) {
+                    Text(
+                        "Búsquedas recientes",
+                        color = colors.primaryText,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "Borrar",
+                        color = colors.accent,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable { forkRecentSearches = ForkRecentSearches.clear() }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                    )
+                }
+                forkRecentSearches.forEach { recent ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable {
+                                actions.onQueryChanged(recent)
+                                actions.onSearch()
+                            }
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                    ) {
+                        Icon(NaviampIcons.Search, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+                        Text(recent, color = colors.primaryText, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
             }
             if (results.tracks.isNotEmpty()) {
                 SectionHeader(stringResource(Res.string.search_tracks_section), colors)
@@ -1366,6 +1796,14 @@ fun NaviampSearchContent(
                     )
                 }
             }
+            if (results.artists.isNotEmpty()) {
+                SectionHeader(stringResource(Res.string.search_artists), colors)
+                results.artists.forEach { artist -> sharedMediaRow(artist, SharedMediaItemKind.Artist) }
+            }
+            if (results.albums.isNotEmpty()) {
+                SectionHeader(stringResource(Res.string.search_albums), colors)
+                results.albums.forEach { album -> sharedMediaRow(album, SharedMediaItemKind.Album) }
+            }
         }
     }
 }
@@ -1381,6 +1819,7 @@ internal fun MediaListContent(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = ForkUi.bottomOverlay),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
@@ -1675,7 +2114,8 @@ fun NaviampLibraryContent(
             LazyColumn(
                 state = activeListState,
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = ForkUi.bottomOverlay),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
             if (filteredItems.isEmpty() && filteredTracks.isEmpty() &&
                 !syncStatus.isSyncing && !catalog.searching && catalog.pendingJump == null) {
@@ -1928,6 +2368,12 @@ fun NaviampDownloadsContent(
                 colors = colors,
                 items = listOf(
                     NaviampRowMenuItem(stringResource(Res.string.library_refresh), NaviampIcons.Refresh, actions.onRefresh),
+                    // v28: acceso directo a los ajustes de descargas (Atrás vuelve aquí).
+                    NaviampRowMenuItem("Ajustes de descargas", NaviampIcons.Settings, {
+                        ForkUi.settingsBackToDownloads = true
+                        ForkUi.pendingSettingsCategory = NaviampSettingsCategory.Downloads
+                        ForkUi.navigate(SharedRoute.Settings)
+                    }),
                     NaviampRowMenuItem(
                         stringResource(if (screen.keepFavoritesDownloaded) Res.string.downloads_stop_keeping_favorites else Res.string.downloads_keep_favorites),
                         NaviampTransportIcons.Heart,
@@ -1939,7 +2385,8 @@ fun NaviampDownloadsContent(
         }
         LazyColumn(
             modifier = Modifier.weight(1f).fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = ForkUi.bottomOverlay),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
         item {
             Row(
@@ -2003,23 +2450,22 @@ fun NaviampDownloadsContent(
                 swipeLeft = downloadedTrackSwipeActionVisual(swipeSettings.downloadsLeft, download, handleDownloadAction),
             ) { swipeModifier ->
                 Row(
+                    // v29: fila compacta, como las de canciones (carátula, título y una línea de detalles).
                     modifier = swipeModifier
-                        .background(Color.Black.copy(alpha = 0.12f), RoundedCornerShape(5.dp))
                         .clickable {
                             handleDownloadAction(DownloadedTrackActionRequest(download, DownloadedTrackAction.Select))
                         }
-                        .padding(horizontal = 6.dp, vertical = 6.dp),
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    NaviampCoverArt(download.track.coverArtUrl, colors, 42.dp, 4.dp, mediaKind = SharedMediaItemKind.Track)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(naviampMediaText(download.track.title), color = colors.primaryText, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(naviampMediaText(download.track.subtitle), color = colors.secondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    NaviampCoverArt(download.track.coverArtUrl, colors, 48.dp, 4.dp, mediaKind = SharedMediaItemKind.Track)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+                        Text(naviampMediaText(download.track.title), color = if (download.track.id == ForkUi.nowPlayingId) colors.accent else colors.primaryText, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(
-                            listOf(download.track.meta, download.qualityLabel, download.sizeBytes.storageBytesLabel()).filter { it.isNotBlank() }.joinToString(" · "),
-                            color = colors.mutedText,
-                            fontSize = 10.sp,
+                            listOf(naviampMediaText(download.track.subtitle), download.qualityLabel, download.sizeBytes.storageBytesLabel()).filter { it.isNotBlank() }.joinToString(" · "),
+                            color = colors.secondaryText,
+                            fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

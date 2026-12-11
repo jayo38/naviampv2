@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -18,6 +19,7 @@ import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -116,9 +118,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.DpOffset
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -138,6 +138,9 @@ import org.jetbrains.compose.resources.stringResource
 import app.naviamp.ui.generated.resources.Res
 import app.naviamp.ui.generated.resources.*
 import kotlin.math.roundToInt
+import androidx.compose.ui.zIndex
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.ui.unit.IntOffset
 
 enum class NaviampRepeatMode {
     Off,
@@ -367,7 +370,7 @@ fun NaviampNowPlayingPanel(
         val wide = maxWidth >= 780.dp && panelLayout != NaviampPlayerPanelLayout.Standalone
         val filled = useFilledNowPlayingArtwork(displaySettings.fillArtworkArea,
             nowPlaying.visualizerVisible && nowPlaying.visualizerAvailable,
-            nowPlaying.lyricsVisible && !nowPlaying.isLive, wide, panelLayout)
+            nowPlaying.lyricsVisible && !nowPlaying.isLive && wide, wide, panelLayout)
         NaviampNowPlayingPanelContent(
             nowPlaying, playbackProgress, colors, actions, displaySettings,
             Modifier.fillMaxSize().then(if (filled) Modifier else
@@ -473,9 +476,7 @@ private fun NaviampNowPlayingPanelContent(
                             compactSizing = maxWidth < 380.dp,
                             matchVolumeToTransportWidth = true,
                             modifier = Modifier.fillMaxWidth().heightIn(max = viewportMaxHeight)
-                                .verticalScroll(rememberScrollState())
-                                // The bottom actions sit close to the edge; safe-area insets are added separately.
-                                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp),
+                                .verticalScroll(rememberScrollState()).padding(16.dp),
                         )
                     }
                 }
@@ -485,68 +486,117 @@ private fun NaviampNowPlayingPanelContent(
                     modifier = Modifier.fillMaxWidth().height(sidePanelHeight).padding(horizontal = 14.dp))
             }
         } else if (wideLayout && panelLayout == NaviampPlayerPanelLayout.Full) {
-            val largeArtSize = minOf(
-                maxWidth * 0.385f - NowPlayingArtShadowMargin * 2,
-                maxHeight - FullNowPlayingControlsReserve,
-            ).coerceAtLeast(210.dp)
-            val largeTypographyScale = fullNowPlayingTypographyScale(largeArtSize)
-            val artCenter = with(LocalDensity.current) { (largeArtSize / 2 + NowPlayingArtShadowMargin).roundToPx() }
-            Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(0.82f)
-                        .alignBy { artCenter }
-                        .testTag("full-art-controls").verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.End,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.testTag("full-album-art")) {
-                            NowPlayingArtSurface(
-                                nowPlaying = progressStableNowPlaying, playbackProgress = playbackProgress,
-                                coverArtUrl = nowPlaying.coverArtUrl, colors = colors, size = largeArtSize,
-                                cornerRadius = 12.dp, visualizerVisible = nowPlaying.visualizerVisible,
-                                visualizerAvailable = nowPlaying.visualizerAvailable,
-                                visualizerBandsProvider = visualizerBandsProvider, selectedVisualizer = selectedVisualizer,
-                                visualizerColors = visualizerColors, visualizerActive = nowPlaying.isPlaying,
-                                tempoBpm = nowPlaying.bpm,
-                                onToggleVisualizer = { actions.display(NowPlayingDisplayAction.ToggleVisualizer) },
-                                onVisualizerSelected = actions::selectVisualizer,
-                                onVisualizerSwiped = actions::cycleVisualizer,
-                            )
-                        }
-                        NowPlayingDetails(
-                            nowPlaying, playbackProgress, colors, visualizerColors, actions, selectedVisualizer,
-                            displaySettings, openPlaylistMembership, { saveQueueDialogOpen = true },
-                            mobileLayout = true, showProgress = false, showIdentity = false,
-                            showCollapse = false,
-                            showWindowFullscreen = true,
-                            matchVolumeToTransportWidth = true,
-                            modifier = Modifier.width(largeArtSize),
-                        )
-                    }
+            // Fork: reproductor grande estilo Spotify. En el centro solo la carátula y el título
+            // (o solo la letra); abajo, una barra con todo: valoración | transporte + progreso | botones + volumen.
+            val forkTint = visualizerColors.backgroundMid
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            listOf(forkTint.mix(Color.Black, 0.30f), forkTint.mix(Color.Black, 0.62f), colors.background),
+                        ),
+                    ),
+            ) {
+                BoxWithConstraints(
+                    Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp, vertical = 20.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
                     if (nowPlaying.lyricsVisible) {
                         LyricsPanel(nowPlaying, playbackProgress, colors,
                             onSeek = actions::seek, onOffsetChanged = actions::changeLyricsOffset,
                             onDisplayTimingSelected = actions::selectLyricsDisplayTiming,
                             modifier = Modifier
-                                .weight(1.18f)
-                                .alignBy { artCenter }
                                 .fillMaxHeight()
-                                .padding(start = 12.dp, end = 24.dp, bottom = 24.dp)
+                                .widthIn(max = 920.dp)
+                                .fillMaxWidth()
                                 .testTag("full-lyrics"),
                             largePresentation = true)
-                    } else NowPlayingDetails(
+                    } else {
+                        val forkArtSize = minOf(maxHeight - 92.dp - ForkTopBarHeight, maxWidth * 0.6f).coerceAtLeast(160.dp)
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(14.dp),
+                        ) {
+                            ForkPcTopName(nowPlaying, colors)
+                            Box(Modifier.testTag("full-album-art")) {
+                                NowPlayingArtSurface(
+                                    nowPlaying = progressStableNowPlaying, playbackProgress = playbackProgress,
+                                    coverArtUrl = nowPlaying.coverArtUrl, colors = colors, size = forkArtSize,
+                                    cornerRadius = 10.dp, visualizerVisible = nowPlaying.visualizerVisible,
+                                    visualizerAvailable = nowPlaying.visualizerAvailable,
+                                    visualizerBandsProvider = visualizerBandsProvider, selectedVisualizer = selectedVisualizer,
+                                    visualizerColors = visualizerColors, visualizerActive = nowPlaying.isPlaying,
+                                    tempoBpm = nowPlaying.bpm,
+                                    onToggleVisualizer = { actions.display(NowPlayingDisplayAction.ToggleVisualizer) },
+                                    onVisualizerSelected = actions::selectVisualizer,
+                                    onVisualizerSwiped = actions::cycleVisualizer,
+                                )
+                            }
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                                modifier = Modifier.widthIn(max = forkArtSize + 240.dp).testTag("full-track-info"),
+                            ) {
+                                Text(
+                                    naviampMediaText(nowPlaying.displayTitle()),
+                                    color = colors.primaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                                )
+                                Text(
+                                    naviampMediaText(nowPlaying.displaySubtitle()),
+                                    color = colors.secondaryText, fontSize = 16.sp,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                                    modifier = Modifier.clickable(enabled = !nowPlaying.isLive) {
+                                        actions.currentTrack(NowPlayingCurrentTrackAction.GoToArtist)
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.Black.copy(alpha = 0.28f))
+                        .padding(horizontal = 20.dp, vertical = 10.dp)
+                        .testTag("full-art-controls"),
+                ) {
+                    NowPlayingDetails(
+                        nowPlaying, playbackProgress, colors, visualizerColors, actions, selectedVisualizer,
+                        displaySettings, openPlaylistMembership, { saveQueueDialogOpen = true },
+                        showProgress = false, showIdentity = false, showCollapse = false,
+                        forkPart = 1,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.weight(1.6f),
+                    ) {
+                        NowPlayingDetails(
                             nowPlaying, playbackProgress, colors, visualizerColors, actions, selectedVisualizer,
                             displaySettings, openPlaylistMembership, { saveQueueDialogOpen = true },
-                            mobileLayout = true, showProgress = false, largePresentation = true, showControls = false,
-                        largePresentationScale = largeTypographyScale,
-                        modifier = Modifier.weight(1.18f).alignBy { it.measuredHeight / 2 }
-                            .verticalScroll(rememberScrollState())
-                            .padding(start = 12.dp, end = 24.dp)
-                            .testTag("full-track-info"),
+                            mobileLayout = true, showProgress = false, showIdentity = false, showCollapse = false,
+                            forkPart = 2,
+                        )
+                        Box(Modifier.widthIn(max = 720.dp)) {
+                            NowPlayingProgressRow(nowPlaying, playbackProgress,
+                                nowPlaying.canSeek && !nowPlaying.isLive, colors, colors,
+                                12.sp, 46.dp, actions::seek, thinLine = true)
+                        }
+                    }
+                    NowPlayingDetails(
+                        nowPlaying, playbackProgress, colors, visualizerColors, actions, selectedVisualizer,
+                        displaySettings, openPlaylistMembership, { saveQueueDialogOpen = true },
+                        showProgress = false, showIdentity = false, showCollapse = false,
+                        showWindowFullscreen = false,
+                        forkPart = 3,
+                        modifier = Modifier.weight(1f),
                     )
                 }
-                NowPlayingProgressRow(nowPlaying, playbackProgress,
-                    nowPlaying.canSeek && !nowPlaying.isLive, colors, colors.copy(accent = visualizerColors.accent),
-                    16.sp, 64.dp, actions::seek)
             }
         } else if (wideLayout) {
             Row(
@@ -629,6 +679,27 @@ private fun NaviampNowPlayingPanelContent(
                     scrollToPlayer()
                 },
             )
+            val forkTopBar = panelLayout != NaviampPlayerPanelLayout.Standalone
+            val forkTopBarContent: @Composable () -> Unit = {
+                ForkPlayerTopBar(
+                    nowPlaying = nowPlaying,
+                    colors = colors,
+                    onCollapse = { actions.display(NowPlayingDisplayAction.Collapse) },
+                ) {
+                    NowPlayingDetails(
+                        nowPlaying, playbackProgress, colors, visualizerColors, actions, selectedVisualizer,
+                        displaySettings, openPlaylistMembership, { saveQueueDialogOpen = true },
+                        mobileLayout = true, showProgress = false, showIdentity = false, showCollapse = false,
+                        forkPart = 4,
+                    )
+                }
+            }
+            // Fork (Nazmo): en el móvil la letra se ve deslizando hacia abajo; se carga siempre.
+            LaunchedEffect(nowPlaying.id, nowPlaying.lyricsVisible) {
+                if (forkTopBar && !ForkUi.wideLayout && !nowPlaying.lyricsVisible && !nowPlaying.isLive && nowPlaying.id.isNotBlank()) {
+                    actions.display(NowPlayingDisplayAction.ToggleLyrics)
+                }
+            }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = if (compactStackLayout) Arrangement.spacedBy(3.dp) else Arrangement.Top,
@@ -648,32 +719,25 @@ private fun NaviampNowPlayingPanelContent(
                             .height(viewportHeight)
                             .padding(horizontal = 14.dp),
                     ) {
-                        if (nowPlaying.lyricsVisible && !showStationList) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(compactMediaSlotHeight),
-                            ) {
-                                LyricsPanel(
-                                    nowPlaying = nowPlaying,
-                                    playbackProgress = playbackProgress,
-                                    colors = colors,
-                                    onSeek = actions::seek,
-                                    onOffsetChanged = actions::changeLyricsOffset,
-                                    onDisplayTimingSelected = actions::selectLyricsDisplayTiming,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(artSize),
-                                )
-                            }
-                        } else {
+                        if (forkTopBar) forkTopBarContent() else ForkPcTopName(nowPlaying, colors)
+                        // Fork (Nazmo): en el reproductor pequeño del PC, el botón Letra cambia la carátula por la letra.
+                        if (!forkTopBar && nowPlaying.lyricsVisible && !showStationList) {
+                            LyricsPanel(
+                                nowPlaying = nowPlaying,
+                                playbackProgress = playbackProgress,
+                                colors = colors,
+                                onSeek = actions::seek,
+                                onOffsetChanged = actions::changeLyricsOffset,
+                                onDisplayTimingSelected = actions::selectLyricsDisplayTiming,
+                                modifier = Modifier.fillMaxWidth().height(artSize - ForkTopBarHeight),
+                            )
+                        } else run {
                             NowPlayingArtSurface(
                                 nowPlaying = if (nowPlaying.visualizerVisible) nowPlaying else progressStableNowPlaying,
                                 playbackProgress = playbackProgress,
                                 coverArtUrl = nowPlaying.coverArtUrl,
                                 colors = colors,
-                                size = artSize,
+                                size = (artSize - ForkTopBarHeight - NowPlayingArtShadowMargin).coerceAtLeast(120.dp),
                                 cornerRadius = 8.dp,
                                 visualizerVisible = nowPlaying.visualizerVisible,
                                 visualizerAvailable = nowPlaying.visualizerAvailable,
@@ -698,6 +762,7 @@ private fun NaviampNowPlayingPanelContent(
                             onOpenPlaylistDialog = openPlaylistMembership,
                             onOpenSaveQueueDialog = { saveQueueDialogOpen = true },
                             compactLayout = true,
+                            forkTopBar = forkTopBar,
                             showCollapse = panelLayout != NaviampPlayerPanelLayout.Standalone,
                             showWindowFullscreen = panelLayout != NaviampPlayerPanelLayout.Standalone,
                             matchVolumeToTransportWidth = panelLayout == NaviampPlayerPanelLayout.Standalone,
@@ -707,34 +772,27 @@ private fun NaviampNowPlayingPanelContent(
                                 .weight(1f),
                         )
                     }
-                } else {
+                } else if (forkTopBar) {
+                    // Fork (Nazmo, v30): móvil. Barra arriba, controles abajo y la carátula centrada (y más grande)
+                    // en todo el hueco que queda entre los dos.
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(viewportHeight / 2)
+                            .height(viewportHeight)
                             .padding(horizontal = 14.dp),
                     ) {
-                        if (nowPlaying.lyricsVisible && !showStationList) {
-                            LyricsPanel(
-                                nowPlaying = nowPlaying,
-                                playbackProgress = playbackProgress,
-                            colors = colors,
-                            onSeek = actions::seek,
-                            onOffsetChanged = actions::changeLyricsOffset,
-                            onDisplayTimingSelected = actions::selectLyricsDisplayTiming,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(artSize),
-                            )
-                        } else {
+                        forkTopBarContent()
+                        BoxWithConstraints(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                        ) {
                             NowPlayingArtSurface(
                                 nowPlaying = if (nowPlaying.visualizerVisible) nowPlaying else progressStableNowPlaying,
                                 playbackProgress = playbackProgress,
                                 coverArtUrl = nowPlaying.coverArtUrl,
                                 colors = colors,
-                                size = artSize,
+                                size = (minOf(maxWidth * 0.92f, maxHeight) - NowPlayingArtShadowMargin).coerceAtLeast(120.dp),
                                 cornerRadius = 8.dp,
                                 visualizerVisible = nowPlaying.visualizerVisible,
                                 visualizerAvailable = nowPlaying.visualizerAvailable,
@@ -748,7 +806,75 @@ private fun NaviampNowPlayingPanelContent(
                                 onVisualizerSwiped = actions::cycleVisualizer,
                             )
                         }
+                        NowPlayingDetails(
+                            nowPlaying = nowPlaying,
+                            playbackProgress = playbackProgress,
+                            colors = colors,
+                            playerColors = visualizerColors,
+                            actions = actions,
+                            selectedVisualizer = selectedVisualizer,
+                            displaySettings = displaySettings,
+                            onOpenPlaylistDialog = openPlaylistMembership,
+                            onOpenSaveQueueDialog = { saveQueueDialogOpen = true },
+                            mobileLayout = true,
+                            forkTopBar = forkTopBar,
+                            compactSizing = compactWidthSizing,
+                            showCollapse = panelLayout != NaviampPlayerPanelLayout.Standalone,
+                            showWindowFullscreen = panelLayout != NaviampPlayerPanelLayout.Standalone,
+                            matchVolumeToTransportWidth = panelLayout == NaviampPlayerPanelLayout.Standalone,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
+                } else {
+                    // v31: PC. Nombre arriba, controles abajo y la carátula centrada (y lo más grande posible) en el
+                    // hueco que queda entre los dos, como en el móvil.
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(viewportHeight)
+                            .padding(horizontal = 14.dp),
+                    ) {
+                        // Fork (Nazmo): barra superior estilo Spotify (⌄ · de dónde suena · ⋮); en el PC, solo el nombre.
+                        if (forkTopBar) forkTopBarContent() else ForkPcTopName(nowPlaying, colors)
+                        BoxWithConstraints(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxWidth().weight(1f),
+                        ) {
+                        val forkPcArt = (minOf(maxWidth * 0.92f, maxHeight) - NowPlayingArtShadowMargin).coerceAtLeast(120.dp)
+                        // Fork (Nazmo): en el móvil arriba siempre la carátula (la letra está más abajo, deslizando).
+                        // En el reproductor pequeño del PC, el botón Letra cambia la carátula por la letra.
+                        if (!forkTopBar && nowPlaying.lyricsVisible && !showStationList) {
+                            LyricsPanel(
+                                nowPlaying = nowPlaying,
+                                playbackProgress = playbackProgress,
+                                colors = colors,
+                                onSeek = actions::seek,
+                                onOffsetChanged = actions::changeLyricsOffset,
+                                onDisplayTimingSelected = actions::selectLyricsDisplayTiming,
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        } else {
+                            NowPlayingArtSurface(
+                                nowPlaying = if (nowPlaying.visualizerVisible) nowPlaying else progressStableNowPlaying,
+                                playbackProgress = playbackProgress,
+                                coverArtUrl = nowPlaying.coverArtUrl,
+                                colors = colors,
+                                size = forkPcArt,
+                                cornerRadius = 8.dp,
+                                visualizerVisible = nowPlaying.visualizerVisible,
+                                visualizerAvailable = nowPlaying.visualizerAvailable,
+                                visualizerBandsProvider = visualizerBandsProvider,
+                                selectedVisualizer = selectedVisualizer,
+                                visualizerColors = visualizerColors,
+                                visualizerActive = nowPlaying.isPlaying,
+                                tempoBpm = nowPlaying.bpm,
+                                onToggleVisualizer = { actions.display(NowPlayingDisplayAction.ToggleVisualizer) },
+                                onVisualizerSelected = actions::selectVisualizer,
+                                onVisualizerSwiped = actions::cycleVisualizer,
+                            )
+                        }
+                        }
                     NowPlayingDetails(
                         nowPlaying = nowPlaying,
                         playbackProgress = playbackProgress,
@@ -760,17 +886,17 @@ private fun NaviampNowPlayingPanelContent(
                         onOpenPlaylistDialog = openPlaylistMembership,
                         onOpenSaveQueueDialog = { saveQueueDialogOpen = true },
                         mobileLayout = true,
+                        forkTopBar = forkTopBar,
                         compactSizing = compactWidthSizing,
                         showCollapse = panelLayout != NaviampPlayerPanelLayout.Standalone,
                         showWindowFullscreen = panelLayout != NaviampPlayerPanelLayout.Standalone,
                         matchVolumeToTransportWidth = panelLayout == NaviampPlayerPanelLayout.Standalone,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(viewportHeight / 2)
-                            .padding(horizontal = 14.dp),
+                        modifier = Modifier.fillMaxWidth(),
                     )
+                    }
                 }
-                if (panelLayout != NaviampPlayerPanelLayout.Standalone) NowPlayingSidePanel(
+                // Fork (Nazmo): debajo del reproductor, la letra (como Spotify). La cola va en su botón.
+                if (panelLayout != NaviampPlayerPanelLayout.Standalone && showStationList) NowPlayingSidePanel(
                     nowPlaying = progressStableNowPlaying,
                     playbackProgress = playbackProgress,
                     colors = colors,
@@ -784,6 +910,44 @@ private fun NaviampNowPlayingPanelContent(
                         .height(sidePanelHeight)
                         .padding(horizontal = 14.dp),
                 )
+                if (panelLayout != NaviampPlayerPanelLayout.Standalone && !showStationList && nowPlaying.lyricsAvailable) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(visualizerColors.backgroundMid.mix(Color.Black, 0.35f))
+                            .padding(14.dp),
+                    ) {
+                        // Fork (Nazmo): el globo del desfase va al lado del título, no encima de la letra.
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Text("Letra", color = colors.primaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            if (nowPlaying.lyricsLines.any { it.startMillis != null }) {
+                                LyricsOffsetControls(
+                                    offsetMillis = nowPlaying.lyricsOffsetMillis,
+                                    enabled = true,
+                                    colors = colors,
+                                    onOffsetChanged = actions::changeLyricsOffset,
+                                )
+                            }
+                        }
+                        LyricsPanel(
+                            nowPlaying = nowPlaying,
+                            playbackProgress = playbackProgress,
+                            colors = colors,
+                            onSeek = actions::seek,
+                            onOffsetChanged = actions::changeLyricsOffset,
+                            onDisplayTimingSelected = actions::selectLyricsDisplayTiming,
+                            showOffsetControls = false,
+                            modifier = Modifier.fillMaxWidth().height((viewportHeight * 0.62f).coerceAtLeast(320.dp)),
+                        )
+                    }
+                }
+            }
+            // Fork (Nazmo): ventana inferior con la cola (solo lo que viene después).
+            if (ForkUi.queueSheetOpen) {
+                ForkQueueSheet(nowPlaying, colors, itemActions, viewportHeight) { ForkUi.queueSheetOpen = false }
             }
         }
     }
@@ -937,6 +1101,10 @@ private fun NowPlayingDetails(
     showControls: Boolean = true,
     matchVolumeToTransportWidth: Boolean = false,
     filledArtworkLayout: Boolean = false,
+    /** Fork: 0 = todo; 1 = valoración + calidad; 2 = transporte; 3 = volumen + botones; 4 = solo el ⋮. */
+    forkPart: Int = 0,
+    /** Fork (Nazmo): móvil con barra superior (⌄ · nombre · ⋮): abajo solo quedan Radio y Cola. */
+    forkTopBar: Boolean = false,
 ) {
     var actionMenuExpanded by remember { mutableStateOf(false) }
     var visualizerMenuExpanded by remember { mutableStateOf(false) }
@@ -952,24 +1120,25 @@ private fun NowPlayingDetails(
     val pinBottomActions = !mobileLayout && height != Dp.Unspecified
     val showVolume = !compactLayout || height == Dp.Unspecified || height >= 250.dp
     val showRating = !compactLayout || height == Dp.Unspecified || height >= 150.dp
-    val showAudioInfo = displaySettings.showAudioInfo && (!compactLayout || height == Dp.Unspecified || height >= 150.dp)
+    // Fork (Nazmo): la etiqueta de calidad (FLAC 44.1/16…) no se enseña en el reproductor; está en ⋮ → Detalles.
+    val showAudioInfo = false
     val showTrackIdentity = showIdentity && (!compactLayout || height == Dp.Unspecified || height >= 135.dp)
     val volumeVisible = displaySettings.showVolumeBar && nowPlaying.canChangeVolume && showVolume
     val compactMetadataRow = compactLayout && !mobileLayout
-    val controlColors = colors.copy(accent = playerColors.accent)
+    val controlColors = colors // Fork: verde Spotify en vez del color de la carátula
     val useLargeSizing = mobileLayout && !compactSizing
     val effectiveLargePresentationScale = largePresentationScale.coerceIn(1f, FullNowPlayingTypographyMaxScale)
     val titleFontSize = if (largePresentation) {
         (26f * effectiveLargePresentationScale).roundToInt()
-    } else if (useLargeSizing) 19 else 15
+    } else if (forkTopBar) 23 else if (useLargeSizing) 19 else 15
     val titleTextHeight = if (largePresentation) {
         with(LocalDensity.current) { (36f * effectiveLargePresentationScale).sp.toDp() }
     } else if (filledArtworkLayout) {
         with(LocalDensity.current) { (titleFontSize + 4).sp.toDp() }
-    } else if (useLargeSizing) 23.dp else 18.dp
+    } else if (forkTopBar) 29.dp else if (useLargeSizing) 23.dp else 18.dp
     val metadataFontSize = if (largePresentation) {
         (18f * effectiveLargePresentationScale).roundToInt()
-    } else if (useLargeSizing) 16 else 13
+    } else if (forkTopBar) 17 else if (useLargeSizing) 16 else 13
     val largeIdentitySpacing = 8.dp * effectiveLargePresentationScale
     // Leave room for descenders and honor the user's font scale. Converting the
     // font size's raw numeric value directly to dp clips glyphs such as g, p,
@@ -983,16 +1152,202 @@ private fun NowPlayingDetails(
     val scrubberTimeFontSize = if (useLargeSizing) 14.sp else 11.sp
     val scrubberTimeWidth = (if (useLargeSizing) 52.dp else 42.dp) *
         (if (filledArtworkLayout) LocalDensity.current.fontScale.coerceAtLeast(1f) else 1f)
-    val secondaryTransportButtonSize = if (useLargeSizing) 36.dp else 28.dp
-    val secondaryTransportIconSize = if (useLargeSizing) 21.dp else 16.dp
-    val transportButtonSize = if (useLargeSizing) 42.dp else 34.dp
-    val transportIconSize = if (useLargeSizing) 25.dp else 20.dp
-    val prominentTransportButtonSize = if (useLargeSizing) 56.dp else 44.dp
-    val prominentTransportIconSize = if (useLargeSizing) 30.dp else 24.dp
+    val secondaryTransportButtonSize = if (forkTopBar) 48.dp else if (useLargeSizing) 36.dp else 28.dp
+    val secondaryTransportIconSize = if (forkTopBar) 28.dp else if (useLargeSizing) 21.dp else 16.dp
+    val transportButtonSize = if (forkTopBar) 60.dp else if (useLargeSizing) 42.dp else 34.dp
+    val transportIconSize = if (forkTopBar) 40.dp else if (useLargeSizing) 25.dp else 20.dp
+    val prominentTransportButtonSize = if (forkTopBar) 80.dp else if (useLargeSizing) 56.dp else 44.dp
+    val prominentTransportIconSize = if (forkTopBar) 44.dp else if (useLargeSizing) 30.dp else 24.dp
     // Shuffle and repeat sit next to the smaller previous/next buttons; keep their touch areas apart.
     val transportGap = maxOf(8.dp, naviampTouchTargetGap((secondaryTransportButtonSize + transportButtonSize) / 2))
     val transportClusterWidth = secondaryTransportButtonSize * 2 +
         transportButtonSize * 2 + prominentTransportButtonSize + transportGap * 4
+
+    // Fork (Nazmo): el ⋮ del reproductor (en el móvil va arriba; en el PC, abajo a la derecha).
+    val forkWindowController = LocalNaviampWindowController.current
+    val forkFullscreenInMenu = showWindowFullscreen && forkWindowController != null && !naviampWindowShowsFullscreenIcon()
+    val forkMenuButton: @Composable () -> Unit = {
+    val windowController = forkWindowController
+    val fullscreenInMenu = forkFullscreenInMenu
+    val bottomActionButtonSize = if (forkPart == 4 || forkPart == 3) 44.dp else 33.dp
+    val bottomActionIconSize = if (forkPart == 4 || forkPart == 3) 26.dp else 20.dp
+    Box(modifier = Modifier.requiredSize(bottomActionButtonSize), contentAlignment = Alignment.Center) {
+        NaviampTransportIconButton(
+            enabled = nowPlayingActionMenuEnabled(nowPlaying) || fullscreenInMenu,
+            icon = NaviampTransportIcons.MoreVertical,
+            contentDescription = stringResource(if (nowPlaying.isLive) Res.string.stream_actions else Res.string.tv_track_actions_title),
+            colors = colors,
+            buttonSize = bottomActionButtonSize,
+            iconSize = bottomActionIconSize,
+            onClick = { actionMenuExpanded = if (actionMenuExpanded) false else !ForkUi.menuJustDismissed() },
+        )
+        NaviampDropdownMenu(
+            expanded = actionMenuExpanded,
+            onDismissRequest = { actionMenuExpanded = false },
+            offset = DpOffset(0.dp, 6.dp),
+        ) {
+            if (fullscreenInMenu) {
+                val fullscreen = windowController?.state?.placement == NaviampWindowPlacement.Fullscreen
+                NaviampDropdownMenuItem(
+                    label = stringResource(if (fullscreen) Res.string.window_exit_fullscreen else Res.string.window_enter_fullscreen),
+                    icon = if (fullscreen) NaviampIcons.ExitFullscreen else NaviampIcons.Fullscreen,
+                    onClick = {
+                        actionMenuExpanded = false
+                        windowController?.toggle()
+                    },
+                )
+            }
+            if (nowPlaying.outputPickerAvailable()) {
+                NaviampDropdownMenuItem(
+                    label = stringResource(nowPlaying.outputPickerLabel()),
+                    icon = NaviampTransportIcons.Cast,
+                    onClick = {
+                        actionMenuExpanded = false
+                        actions.onCastPicker()
+                    },
+                )
+            }
+            nowPlaying.remoteOutputDeviceName?.let { deviceName ->
+                NaviampDropdownMenuItem(
+                    label = stringResource(Res.string.tv_stop_controlling_named, deviceName),
+                    onClick = {
+                        actionMenuExpanded = false
+                        actions.onRemoteOutputAction()
+                    },
+                )
+            }
+            if (nowPlaying.isLive && nowPlaying.aurralSourceId != null && nowPlaying.aurralRadioMetadata != null) {
+                NaviampDropdownMenuItem(label = stringResource(Res.string.discovery_find_in_aurral),
+                    icon = NaviampIcons.Search, onClick = {
+                        actionMenuExpanded = false
+                        actions.onFindInAurral(nowPlaying.aurralSourceId, nowPlaying.id, nowPlaying.aurralRadioMetadata)
+                    })
+            }
+            nowPlayingTrackMenuActions(
+                canStartRadio = nowPlaying.canStartRadio,
+                visualizerAvailable = nowPlaying.visualizerAvailable,
+                isLive = nowPlaying.isLive,
+                hasDetails = nowPlaying.detailSections.isNotEmpty() || nowPlaying.streamDetailSections.isNotEmpty(),
+                detailsLabel = stringResource(if (nowPlaying.isLive) Res.string.stream_details else Res.string.playlist_item_details),
+                canAddToPlaylist = nowPlaying.canAddToPlaylist && nowPlaying.canEditPlaylistMembership,
+                canSaveQueueAsPlaylist = nowPlaying.canSaveQueueAsPlaylist,
+                canEmptyQueue = nowPlaying.upNext.isNotEmpty(),
+                sleepTimerLabel = nowPlaying.sleepTimer.label.resolve(),
+                canPlaySomethingNew = actions.onPlaySomethingNew != null,
+            ).forEach { action ->
+                NaviampDropdownMenuItem(
+                    label = action.label.resolve(),
+                    icon = action.icon,
+                    enabled = action.enabled,
+                    onClick = {
+                        actionMenuExpanded = false
+                        when (action.action) {
+                            NaviampAction.StartTrackRadio ->
+                                actions.currentTrack(NowPlayingCurrentTrackAction.StartRadio)
+                            NaviampAction.PlaySomethingNew -> actions.onPlaySomethingNew?.invoke()
+                            NaviampAction.ChangeVisualizer -> visualizerMenuExpanded = true
+                            NaviampAction.DownloadTrack ->
+                                actions.currentTrack(NowPlayingCurrentTrackAction.Download)
+                            NaviampAction.TrackDetails -> trackDetailsOpen = true
+                            NaviampAction.GoToAlbum ->
+                                actions.currentTrack(NowPlayingCurrentTrackAction.GoToAlbum)
+                            NaviampAction.GoToArtist ->
+                                actions.currentTrack(NowPlayingCurrentTrackAction.GoToArtist)
+                            NaviampAction.AddToPlaylist -> {
+                                if (nowPlaying.useInlinePlaylistPicker) {
+                                    onOpenPlaylistDialog(
+                                        NaviampNowPlayingItemUi(
+                                            id = nowPlaying.id,
+                                            title = nowPlaying.title,
+                                            subtitle = nowPlaying.subtitle,
+                                            coverArtUrl = nowPlaying.coverArtUrl,
+                                        ),
+                                    )
+                                } else {
+                                    actions.currentTrack(NowPlayingCurrentTrackAction.AddToPlaylist)
+                                }
+                            }
+                            NaviampAction.SaveQueueAsPlaylist -> onOpenSaveQueueDialog()
+                            NaviampAction.EmptyQueue -> emptyQueueDialogOpen = true
+                            NaviampAction.SleepTimer -> sleepTimerDialogOpen = true
+                            else -> Unit
+                        }
+                    },
+                )
+            }
+            if (!nowPlaying.isLive) NaviampDropdownMenuItem(
+                label = "DJ de radio",
+                icon = NaviampIcons.Turntable,
+                selected = nowPlaying.activeRadioDjId != null,
+                onClick = {
+                    actionMenuExpanded = false
+                    radioDjMenuExpanded = true
+                },
+            )
+        }
+        NaviampDropdownMenu(
+            expanded = visualizerMenuExpanded,
+            onDismissRequest = { visualizerMenuExpanded = false },
+            offset = DpOffset(0.dp, 6.dp),
+        ) {
+            VisualizerDropdownMenuItems(
+                selectedVisualizer = selectedVisualizer,
+                onVisualizerSelected = {
+                    visualizerMenuExpanded = false
+                    actions.selectVisualizer(it)
+                },
+            )
+        }
+        NaviampDropdownMenu(
+            expanded = radioDjMenuExpanded,
+            onDismissRequest = { radioDjMenuExpanded = false },
+            offset = DpOffset(0.dp, 6.dp),
+        ) {
+            NaviampDropdownMenuItem(
+                label = stringResource(Res.string.ui2_default_radio),
+                icon = NaviampIcons.Turntable,
+                enabled = true,
+                selected = nowPlaying.activeRadioDjId == null,
+                onClick = {
+                    radioDjMenuExpanded = false
+                    actions.selectRadioDj(null)
+                },
+            )
+            if (nowPlaying.radioDjs.isEmpty()) {
+                NaviampDropdownMenuItem(
+                    label = stringResource(Res.string.ui2_no_djs_saved),
+                    icon = NaviampIcons.Turntable,
+                    enabled = false,
+                    onClick = {},
+                )
+            } else {
+                nowPlaying.radioDjs.forEach { dj ->
+                    val selected = dj.id == nowPlaying.activeRadioDjId
+                    NaviampDropdownMenuItem(
+                        label = dj.name,
+                        icon = NaviampIcons.Turntable,
+                        enabled = true,
+                        selected = selected,
+                        onClick = {
+                            radioDjMenuExpanded = false
+                            actions.selectRadioDj(if (selected) null else dj.id)
+                        },
+                    )
+                }
+            }
+            HorizontalDivider()
+            NaviampDropdownMenuItem(
+                label = stringResource(Res.string.settings_radio_create_dj),
+                icon = NaviampIcons.Plus,
+                enabled = true,
+                onClick = {
+                    radioDjMenuExpanded = false
+                    actions.onCreateRadioDj()
+                },
+            )
+        }
+    }
+    }
 
     LaunchedEffect(nowPlaying.volumePercent) {
         if (!isChangingVolume) {
@@ -1000,9 +1355,14 @@ private fun NowPlayingDetails(
         }
     }
 
+    // v31: el PC también lleva el título a la izquierda con el corazón al lado y la barra debajo (como el móvil).
+    val forkSpot = forkTopBar || forkPart == 0
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = if (filledArtworkLayout) {
+        // Fork (Nazmo): en el móvil todo junto abajo (sin el hueco grande entre el play y Radio/Cola).
+        verticalArrangement = if (forkTopBar) {
+            Arrangement.spacedBy(14.dp, Alignment.Bottom)
+        } else if (filledArtworkLayout) {
             Arrangement.spacedBy(if (compactLayout) 8.dp else 12.dp)
         } else if ((mobileLayout && !compactLayout) || pinBottomActions) {
             Arrangement.SpaceBetween
@@ -1017,7 +1377,8 @@ private fun NowPlayingDetails(
             },
         ),
     ) {
-        nowPlaying.selectedRemotePlaybackOutputName()?.let { deviceName ->
+        if (forkPart == 4) { forkMenuButton(); return@Column }
+        nowPlaying.selectedRemotePlaybackOutputName()?.takeIf { forkPart == 0 || forkPart == 2 }?.let { deviceName ->
             Text(
                 text = stringResource(Res.string.now_playing_playback_device, deviceName),
                 color = colors.onAccent,
@@ -1032,7 +1393,7 @@ private fun NowPlayingDetails(
                     .padding(horizontal = if (useLargeSizing) 14.dp else 11.dp, vertical = 5.dp),
             )
         }
-        if (showProgress) NowPlayingProgressRow(
+        if (showProgress && !forkSpot) NowPlayingProgressRow(
             nowPlaying = nowPlaying,
             playbackProgress = playbackProgress,
             canSeek = canSeek,
@@ -1042,19 +1403,19 @@ private fun NowPlayingDetails(
             timeWidth = scrubberTimeWidth,
             onSeek = actions::seek,
         )
-        if (showTrackIdentity) {
+        if (showTrackIdentity) Box(Modifier.fillMaxWidth()) {
                 Column(
-                    horizontalAlignment = if (largePresentation) Alignment.Start else Alignment.CenterHorizontally,
+                    horizontalAlignment = if (largePresentation || forkSpot) Alignment.Start else Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(
                         if (largePresentation) largeIdentitySpacing else if (filledArtworkLayout) 6.dp else if (mobileLayout) 2.dp else 1.dp,
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = if (mobileLayout) 1.dp else 0.dp),
+                        .padding(bottom = if (mobileLayout) 1.dp else 0.dp, end = if (forkSpot) 56.dp else 0.dp),
                 ) {
                     NowPlayingIdentityText(
                         text = nowPlaying.displayTitle(),
-                        alignStart = largePresentation,
+                        alignStart = largePresentation || forkSpot,
                         color = colors.primaryText,
                         fontSize = titleFontSize,
                         height = titleTextHeight,
@@ -1065,7 +1426,7 @@ private fun NowPlayingDetails(
                     if (!nowPlaying.isLive && nowPlaying.artistCredits.isNotEmpty()) {
                         NowPlayingArtistCreditsLine(
                             credits = nowPlaying.artistCredits,
-                            alignStart = largePresentation,
+                            alignStart = largePresentation || forkSpot,
                             colors = colors,
                             fontSize = metadataFontSize,
                             marqueeEnabled = displaySettings.scrollArtistName,
@@ -1079,7 +1440,7 @@ private fun NowPlayingDetails(
                     } else {
                         NowPlayingIdentityText(
                             text = nowPlaying.displaySubtitle(),
-                            alignStart = largePresentation,
+                            alignStart = largePresentation || forkSpot,
                             color = colors.secondaryText,
                             fontSize = metadataFontSize,
                             height = metadataTextHeight,
@@ -1099,9 +1460,9 @@ private fun NowPlayingDetails(
                         nowPlaying.albumTitle.isNotBlank() -> nowPlaying.albumTitle
                         else -> nowPlaying.albumLine.ifBlank { nowPlaying.displayStateLabel() }
                     }
-                    NowPlayingIdentityText(
+                    if (!forkSpot) NowPlayingIdentityText(
                         text = albumText,
-                        alignStart = largePresentation,
+                        alignStart = largePresentation || forkSpot,
                         color = colors.secondaryText.copy(alpha = 0.84f),
                         fontSize = metadataFontSize,
                         height = metadataTextHeight,
@@ -1112,7 +1473,7 @@ private fun NowPlayingDetails(
                             onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.GoToAlbum) },
                         ),
                     )
-                    nowPlaying.queueContext?.takeIf { displaySettings.showPlaybackSource }?.let { context ->
+                    nowPlaying.queueContext?.takeIf { displaySettings.showPlaybackSource && !forkSpot }?.let { context ->
                         Text(
                             text = nowPlayingQueueContextLabel(context),
                             color = colors.secondaryText,
@@ -1124,10 +1485,88 @@ private fun NowPlayingDetails(
                         )
                     }
                 }
+                if (forkSpot && !nowPlaying.isLive && nowPlaying.canFavorite) {
+                    // Fork (Nazmo): corazón grande al lado del título (mantener pulsado = añadir a playlist).
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .size(52.dp)
+                            .clip(RoundedCornerShape(26.dp))
+                            .combinedClickable(
+                                onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.ToggleFavorite) },
+                                onLongClick = { actions.currentTrack(NowPlayingCurrentTrackAction.AddToPlaylist) },
+                            ),
+                    ) {
+                        Icon(
+                            if (nowPlaying.favoriteActive) NaviampTransportIcons.HeartFilled else NaviampTransportIcons.Heart,
+                            contentDescription = stringResource(Res.string.tv_favorite),
+                            tint = if (nowPlaying.favoriteActive) colors.accent else colors.primaryText,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
         }
+        if (showProgress && forkSpot) NowPlayingProgressRow(
+            nowPlaying = nowPlaying,
+            playbackProgress = playbackProgress,
+            canSeek = canSeek,
+            colors = colors,
+            controlColors = controlColors,
+            timeFontSize = scrubberTimeFontSize,
+            timeWidth = scrubberTimeWidth,
+            onSeek = actions::seek,
+        )
 
         if (showControls) {
-            if (filledArtworkLayout && (showRating || showAudioInfo)) {
+            if (forkPart == 1) {
+                // Fork (Nazmo): barra del PC ampliado. Izquierda: corazón + Radio + Cola (derecha: Letra + Volumen + ⋮).
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (!nowPlaying.isLive && nowPlaying.canFavorite) Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(RoundedCornerShape(24.dp))
+                            .combinedClickable(
+                                onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.ToggleFavorite) },
+                                onLongClick = { actions.currentTrack(NowPlayingCurrentTrackAction.AddToPlaylist) },
+                            ),
+                    ) {
+                        Icon(
+                            if (nowPlaying.favoriteActive) NaviampTransportIcons.HeartFilled else NaviampTransportIcons.Heart,
+                            contentDescription = stringResource(Res.string.tv_favorite),
+                            tint = if (nowPlaying.favoriteActive) colors.accent else colors.primaryText,
+                            modifier = Modifier.size(30.dp),
+                        )
+                    }
+                    NaviampTransportIconButton(
+                        enabled = nowPlaying.canStartRadio,
+                        icon = NaviampTransportIcons.Radio,
+                        contentDescription = stringResource(Res.string.tv_start_radio),
+                        colors = colors,
+                        buttonSize = 44.dp,
+                        iconSize = 26.dp,
+                        onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.StartRadio) },
+                    )
+                    val forkPcToggleQueue = ForkUi.toggleQueue
+                    if (forkPcToggleQueue != null) NaviampTransportIconButton(
+                        enabled = true,
+                        icon = NaviampIcons.Queue,
+                        contentDescription = stringResource(Res.string.player_queue),
+                        colors = colors,
+                        selected = ForkUi.queueOpen,
+                        buttonSize = 44.dp,
+                        iconSize = 26.dp,
+                        onClick = forkPcToggleQueue,
+                    )
+                }
+            } else if ((forkPart != 0 && forkPart != 1) || forkSpot) {
+                // Fork: esta parte va en otro hueco de la barra.
+            } else if (filledArtworkLayout && (showRating || showAudioInfo)) {
                 FilledArtworkMetadataRow(
                     nowPlaying = nowPlaying, colors = colors,
                     showRating = showRating, showAudioInfo = showAudioInfo,
@@ -1170,6 +1609,7 @@ private fun NowPlayingDetails(
                                 starSlotWidth = ratingStarSlotWidth,
                                 starsWidth = ratingStarsWidth,
                                 modifier = Modifier.fillMaxWidth(),
+                                onFavoriteLongPress = { actions.currentTrack(NowPlayingCurrentTrackAction.AddToPlaylist) },
                             )
                         }
 
@@ -1187,7 +1627,7 @@ private fun NowPlayingDetails(
                     }
             }
 
-            NaviampPlaybackDirection { Row(
+            if (forkPart == 0 || forkPart == 2) NaviampPlaybackDirection { Row(
                 horizontalArrangement = Arrangement.spacedBy(transportGap),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -1260,7 +1700,8 @@ private fun NowPlayingDetails(
                 )
             } }
 
-            if (volumeVisible) {
+            // Fork (Nazmo): en la barra del PC el volumen es un botón de altavoz que despliega la barra.
+            if (volumeVisible && forkPart == 0 && !ForkUi.wideLayout) {
                 VolumeRow(
                     value = volumeValue,
                     isChangingVolume = { isChangingVolume = it },
@@ -1273,28 +1714,51 @@ private fun NowPlayingDetails(
                 )
             }
 
-            if (compactLayout && mobileLayout) {
+            if (compactLayout && mobileLayout && forkPart == 0) {
                 Box(modifier = Modifier.weight(1f))
             }
 
-            Box(
+            if (forkPart == 0 || forkPart == 3) Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .requiredHeight(if (mobileLayout) NaviampNowPlayingBottomActionsHeight else 44.dp)
+                    .requiredHeight(if (forkTopBar) 60.dp else if (mobileLayout) NaviampNowPlayingBottomActionsHeight else 44.dp)
                     .testTag("now-playing-bottom-actions")
                     .padding(horizontal = if (pinBottomActions) 8.dp else 0.dp),
             ) {
                 val windowController = LocalNaviampWindowController.current
                 val fullscreenInMenu = showWindowFullscreen && windowController != null && !naviampWindowShowsFullscreenIcon()
-                val bottomActionButtonSize = 33.dp
-                val bottomActionIconSize = 20.dp
-                // Like the rating stars, the bottom actions sit close together. Each hit area is exactly
-                // one compact-width, full-height slot, and the slots meet edge to edge.
-                val bottomActionHitArea = DpSize(NaviampNowPlayingBottomActionSpacing, NaviampMinimumTouchTarget)
-                NowPlayingBottomActionsLayout(
-                    touchOverhang = 0.dp,
-                    modifier = Modifier.fillMaxSize(),
-                    start = { Row {
+                val bottomActionButtonSize = if (forkPart == 3) 44.dp else 33.dp
+                val bottomActionIconSize = if (forkPart == 3) 26.dp else 20.dp
+                if (forkTopBar) Row(
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.align(Alignment.Center).width(transportClusterWidth),
+                ) {
+                    NaviampTransportIconButton(
+                        enabled = nowPlaying.canStartRadio,
+                        icon = NaviampTransportIcons.Radio,
+                        contentDescription = stringResource(Res.string.tv_start_radio),
+                        colors = colors,
+                        buttonSize = secondaryTransportButtonSize,
+                        iconSize = secondaryTransportIconSize,
+                        onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.StartRadio) },
+                    )
+                    NaviampTransportIconButton(
+                        enabled = true,
+                        icon = NaviampIcons.Queue,
+                        contentDescription = stringResource(Res.string.player_queue),
+                        colors = colors,
+                        selected = ForkUi.queueSheetOpen,
+                        buttonSize = secondaryTransportButtonSize,
+                        iconSize = secondaryTransportIconSize,
+                        onClick = { ForkUi.queueSheetOpen = !ForkUi.queueSheetOpen },
+                    )
+                }
+                // En la barra del PC ampliado (parte 3) Radio y Cola van a la izquierda, junto al corazón (parte 1).
+                if (!forkTopBar && forkPart != 3) Row(
+                    horizontalArrangement = Arrangement.spacedBy(naviampTouchTargetGap(bottomActionButtonSize)),
+                    modifier = Modifier.align(Alignment.CenterStart),
+                ) {
                     NaviampTransportIconButton(
                         enabled = nowPlaying.canStartRadio,
                         icon = NaviampTransportIcons.Radio,
@@ -1302,104 +1766,48 @@ private fun NowPlayingDetails(
                         colors = colors,
                         buttonSize = bottomActionButtonSize,
                         iconSize = bottomActionIconSize,
-                        hitArea = bottomActionHitArea,
                         onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.StartRadio) },
                     )
-                    Box(contentAlignment = Alignment.Center) {
-                        NaviampTransportIconButton(
-                            enabled = true,
-                            icon = NaviampIcons.Turntable,
-                            contentDescription = stringResource(Res.string.settings_playback_radio_djs_title),
-                            colors = colors,
-                            selected = nowPlaying.activeRadioDjId != null,
-                            buttonSize = bottomActionButtonSize,
-                            iconSize = bottomActionIconSize,
-                            hitArea = bottomActionHitArea,
-                            onClick = { radioDjMenuExpanded = true },
-                        )
-                        NaviampDropdownMenu(
-                            expanded = radioDjMenuExpanded,
-                            onDismissRequest = { radioDjMenuExpanded = false },
-                            offset = DpOffset(0.dp, 6.dp),
+                    // Fork (Nazmo): sin botón de DJ (va en ⋮). Cola: en el móvil abre la ventana inferior; en el PC, el panel.
+                    val forkToggleQueueLeft = ForkUi.toggleQueue
+                    if (!ForkUi.wideLayout || forkToggleQueueLeft != null) NaviampTransportIconButton(
+                        enabled = true,
+                        icon = NaviampIcons.Queue,
+                        contentDescription = stringResource(Res.string.player_queue),
+                        colors = colors,
+                        selected = if (ForkUi.wideLayout) ForkUi.queueOpen else ForkUi.queueSheetOpen,
+                        buttonSize = bottomActionButtonSize,
+                        iconSize = bottomActionIconSize,
+                        onClick = {
+                            if (ForkUi.wideLayout && forkToggleQueueLeft != null) forkToggleQueueLeft()
+                            else ForkUi.queueSheetOpen = !ForkUi.queueSheetOpen
+                        },
+                    )
+                }
+                if (showCollapse && !forkTopBar) Box(modifier = Modifier.align(Alignment.Center)) {
+                    NaviampTooltip(stringResource(Res.string.now_playing_collapse_player), colors) {
+                        IconButton(
+                            onClick = { actions.display(NowPlayingDisplayAction.Collapse) },
+                            modifier = Modifier.requiredSize(bottomActionButtonSize),
                         ) {
-                            NaviampDropdownMenuItem(
-                                label = stringResource(Res.string.ui2_default_radio),
-                                icon = NaviampIcons.Turntable,
-                                enabled = true,
-                                selected = nowPlaying.activeRadioDjId == null,
-                                onClick = {
-                                    radioDjMenuExpanded = false
-                                    actions.selectRadioDj(null)
-                                },
-                            )
-                            if (nowPlaying.radioDjs.isEmpty()) {
-                                NaviampDropdownMenuItem(
-                                    label = stringResource(Res.string.ui2_no_djs_saved),
-                                    icon = NaviampIcons.Turntable,
-                                    enabled = false,
-                                    onClick = {},
-                                )
-                            } else {
-                                nowPlaying.radioDjs.forEach { dj ->
-                                    val selected = dj.id == nowPlaying.activeRadioDjId
-                                    NaviampDropdownMenuItem(
-                                        label = dj.name,
-                                        icon = NaviampIcons.Turntable,
-                                        enabled = true,
-                                        selected = selected,
-                                        onClick = {
-                                            radioDjMenuExpanded = false
-                                            actions.selectRadioDj(if (selected) null else dj.id)
-                                        },
-                                    )
-                                }
-                            }
-                            HorizontalDivider()
-                            NaviampDropdownMenuItem(
-                                label = stringResource(Res.string.settings_radio_create_dj),
-                                icon = NaviampIcons.Plus,
-                                enabled = true,
-                                onClick = {
-                                    radioDjMenuExpanded = false
-                                    actions.onCreateRadioDj()
-                                },
+                            Icon(
+                                imageVector = NaviampIcons.ChevronDown,
+                                contentDescription = stringResource(Res.string.now_playing_collapse_player),
+                                tint = colors.secondaryText,
+                                modifier = Modifier.requiredSize(bottomActionIconSize),
                             )
                         }
                     }
-                } },
-                center = { if (showCollapse) {
-                    NaviampTransportIconButton(
-                        enabled = true,
-                        icon = NaviampIcons.ChevronDown,
-                        contentDescription = stringResource(Res.string.now_playing_collapse_player),
-                        colors = colors,
-                        buttonSize = bottomActionButtonSize,
-                        iconSize = bottomActionIconSize,
-                        iconTint = colors.secondaryText,
-                        hitArea = bottomActionHitArea,
-                        onClick = { actions.display(NowPlayingDisplayAction.Collapse) },
-                    )
-                } },
-                end = { Row(
+                }
+                Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(naviampTouchTargetGap(bottomActionButtonSize)),
+                    modifier = Modifier.align(Alignment.CenterEnd),
                 ) {
                     if (showWindowFullscreen && !fullscreenInMenu) {
-                        NaviampWindowFullscreenButton(colors, bottomActionButtonSize, bottomActionIconSize, bottomActionHitArea)
+                        NaviampWindowFullscreenButton(colors, bottomActionButtonSize, bottomActionIconSize)
                     }
-                    if (nowPlaying.outputPickerAvailable()) {
-                        NaviampTransportIconButton(
-                            enabled = true,
-                            icon = NaviampTransportIcons.Cast,
-                            contentDescription = stringResource(nowPlaying.outputPickerLabel()),
-                            colors = colors,
-                            selected = nowPlaying.castSelected,
-                            buttonSize = bottomActionButtonSize,
-                            iconSize = bottomActionIconSize,
-                            hitArea = bottomActionHitArea,
-                            onClick = actions.onCastPicker,
-                        )
-                    }
-                    NaviampTransportIconButton(
+                    if (!forkTopBar) NaviampTransportIconButton(
                         enabled = nowPlaying.lyricsAvailable,
                         icon = NaviampTransportIcons.Lyrics,
                         contentDescription = stringResource(if (nowPlaying.lyricsVisible) Res.string.action_hide_lyrics else Res.string.action_show_lyrics),
@@ -1407,131 +1815,24 @@ private fun NowPlayingDetails(
                         selected = nowPlaying.lyricsVisible,
                         buttonSize = bottomActionButtonSize,
                         iconSize = bottomActionIconSize,
-                        hitArea = bottomActionHitArea,
                         onClick = { actions.display(NowPlayingDisplayAction.ToggleLyrics) },
                     )
-                    Box(contentAlignment = Alignment.Center) {
-                        NaviampTransportIconButton(
-                            enabled = nowPlayingActionMenuEnabled(nowPlaying) || fullscreenInMenu,
-                            icon = NaviampTransportIcons.MoreVertical,
-                            contentDescription = stringResource(if (nowPlaying.isLive) Res.string.stream_actions else Res.string.tv_track_actions_title),
+                    // Fork (Nazmo): en el PC (grande y pequeño) el volumen es un altavoz con barra vertical.
+                    if ((forkPart == 3 || (forkPart == 0 && ForkUi.wideLayout)) && volumeVisible) {
+                        ForkVolumeButton(
+                            value = volumeValue,
                             colors = colors,
                             buttonSize = bottomActionButtonSize,
                             iconSize = bottomActionIconSize,
-                            hitArea = bottomActionHitArea,
-                            onClick = { actionMenuExpanded = true },
+                            onChanging = { isChangingVolume = it },
+                            onValueChanged = {
+                                volumeValue = it
+                                actions.changeVolume((it * 100).toInt().coerceIn(0, 100))
+                            },
                         )
-                        NaviampDropdownMenu(
-                            expanded = actionMenuExpanded,
-                            onDismissRequest = { actionMenuExpanded = false },
-                            offset = DpOffset(0.dp, 6.dp),
-                        ) {
-                            if (fullscreenInMenu) {
-                                val fullscreen = windowController?.state?.placement == NaviampWindowPlacement.Fullscreen
-                                NaviampDropdownMenuItem(
-                                    label = stringResource(if (fullscreen) Res.string.window_exit_fullscreen else Res.string.window_enter_fullscreen),
-                                    icon = if (fullscreen) NaviampIcons.ExitFullscreen else NaviampIcons.Fullscreen,
-                                    onClick = {
-                                        actionMenuExpanded = false
-                                        windowController?.toggle()
-                                    },
-                                )
-                            }
-                            if (nowPlaying.outputPickerAvailable()) {
-                                NaviampDropdownMenuItem(
-                                    label = stringResource(nowPlaying.outputPickerLabel()),
-                                    icon = NaviampTransportIcons.Cast,
-                                    onClick = {
-                                        actionMenuExpanded = false
-                                        actions.onCastPicker()
-                                    },
-                                )
-                            }
-                            nowPlaying.remoteOutputDeviceName?.let { deviceName ->
-                                NaviampDropdownMenuItem(
-                                    label = stringResource(Res.string.tv_stop_controlling_named, deviceName),
-                                    onClick = {
-                                        actionMenuExpanded = false
-                                        actions.onRemoteOutputAction()
-                                    },
-                                )
-                            }
-                            if (nowPlaying.isLive && nowPlaying.aurralSourceId != null && nowPlaying.aurralRadioMetadata != null) {
-                                NaviampDropdownMenuItem(label = stringResource(Res.string.discovery_find_in_aurral),
-                                    icon = NaviampIcons.Search, onClick = {
-                                        actionMenuExpanded = false
-                                        actions.onFindInAurral(nowPlaying.aurralSourceId, nowPlaying.id, nowPlaying.aurralRadioMetadata)
-                                    })
-                            }
-                            nowPlayingTrackMenuActions(
-                                canStartRadio = nowPlaying.canStartRadio,
-                                visualizerAvailable = nowPlaying.visualizerAvailable,
-                                isLive = nowPlaying.isLive,
-                                hasDetails = nowPlaying.detailSections.isNotEmpty() || nowPlaying.streamDetailSections.isNotEmpty(),
-                                detailsLabel = stringResource(if (nowPlaying.isLive) Res.string.stream_details else Res.string.playlist_item_details),
-                                canAddToPlaylist = nowPlaying.canAddToPlaylist && nowPlaying.canEditPlaylistMembership,
-                                canSaveQueueAsPlaylist = nowPlaying.canSaveQueueAsPlaylist,
-                                canEmptyQueue = nowPlaying.upNext.isNotEmpty(),
-                                sleepTimerLabel = nowPlaying.sleepTimer.label.resolve(),
-                                canPlaySomethingNew = actions.onPlaySomethingNew != null,
-                            ).forEach { action ->
-                                NaviampDropdownMenuItem(
-                                    label = action.label.resolve(),
-                                    icon = action.icon,
-                                    enabled = action.enabled,
-                                    onClick = {
-                                        actionMenuExpanded = false
-                                        when (action.action) {
-                                            NaviampAction.StartTrackRadio ->
-                                                actions.currentTrack(NowPlayingCurrentTrackAction.StartRadio)
-                                            NaviampAction.PlaySomethingNew -> actions.onPlaySomethingNew?.invoke()
-                                            NaviampAction.ChangeVisualizer -> visualizerMenuExpanded = true
-                                            NaviampAction.DownloadTrack ->
-                                                actions.currentTrack(NowPlayingCurrentTrackAction.Download)
-                                            NaviampAction.TrackDetails -> trackDetailsOpen = true
-                                            NaviampAction.GoToAlbum ->
-                                                actions.currentTrack(NowPlayingCurrentTrackAction.GoToAlbum)
-                                            NaviampAction.GoToArtist ->
-                                                actions.currentTrack(NowPlayingCurrentTrackAction.GoToArtist)
-                                            NaviampAction.AddToPlaylist -> {
-                                                if (nowPlaying.useInlinePlaylistPicker) {
-                                                    onOpenPlaylistDialog(
-                                                        NaviampNowPlayingItemUi(
-                                                            id = nowPlaying.id,
-                                                            title = nowPlaying.title,
-                                                            subtitle = nowPlaying.subtitle,
-                                                            coverArtUrl = nowPlaying.coverArtUrl,
-                                                        ),
-                                                    )
-                                                } else {
-                                                    actions.currentTrack(NowPlayingCurrentTrackAction.AddToPlaylist)
-                                                }
-                                            }
-                                            NaviampAction.SaveQueueAsPlaylist -> onOpenSaveQueueDialog()
-                                            NaviampAction.EmptyQueue -> emptyQueueDialogOpen = true
-                                            NaviampAction.SleepTimer -> sleepTimerDialogOpen = true
-                                            else -> Unit
-                                        }
-                                    },
-                                )
-                            }
-                        }
-                        NaviampDropdownMenu(
-                            expanded = visualizerMenuExpanded,
-                            onDismissRequest = { visualizerMenuExpanded = false },
-                            offset = DpOffset(0.dp, 6.dp),
-                        ) {
-                            VisualizerDropdownMenuItems(
-                                selectedVisualizer = selectedVisualizer,
-                                onVisualizerSelected = {
-                                    visualizerMenuExpanded = false
-                                    actions.selectVisualizer(it)
-                                },
-                            )
-                        }
                     }
-                } },
-                )
+                    if (!forkTopBar) forkMenuButton()
+                }
             }
         }
     }
@@ -1907,6 +2208,8 @@ private fun NowPlayingProgressRow(
     timeFontSize: TextUnit,
     timeWidth: Dp,
     onSeek: (Double) -> Unit,
+    // Fork (Nazmo): barra de progreso siempre plana, nunca con ondas.
+    thinLine: Boolean = true,
 ) {
     // Layout tracks structure and active scrubbing. Shared cached rendering and live semantics
     // consume playback ticks without recomposing or repainting this row.
@@ -1946,7 +2249,7 @@ private fun NowPlayingProgressRow(
             }
         } else {
             WaveformScrubber(
-                amplitudes = nowPlaying.waveform?.amplitudes.orEmpty(),
+                amplitudes = if (thinLine) emptyList() else nowPlaying.waveform?.amplitudes.orEmpty(),
                 value = scrubberValue.coerceIn(0f, 1f),
                 drawValue = {
                     scrubberOverride ?: playbackFraction(
@@ -1968,7 +2271,7 @@ private fun NowPlayingProgressRow(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .height(28.dp),
+                    .height(if (thinLine) 18.dp else 28.dp),
             )
         }
         Text(
@@ -2201,17 +2504,20 @@ private fun DrawScope.drawFallbackScrubLine(
         cap = StrokeCap.Round,
     )
     drawLine(
-        color = colors.accent.mix(colors.primaryText, 0.48f).copy(alpha = if (enabled) 0.98f else 0.92f),
+        color = colors.accent.copy(alpha = if (enabled) 1f else 0.7f),
         start = Offset.Zero.copy(y = centerY),
         end = Offset(endX, centerY),
         strokeWidth = 5f,
         cap = StrokeCap.Round,
     )
+    // Fork: punto blanco al final de lo reproducido, como Spotify.
+    if (enabled) drawCircle(color = colors.primaryText, radius = 7f, center = Offset(endX, centerY))
 }
 /** The heart and rating stars are drawn a little larger than their slot sizes suggest, so they read well and are easy to hit. */
 private const val RatingIconScale = 1.18f
 
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun RatingRow(
     favoriteActive: Boolean,
@@ -2226,6 +2532,7 @@ internal fun RatingRow(
     starSlotWidth: Dp = 18.dp,
     starsWidth: Dp = 92.dp,
     modifier: Modifier = Modifier,
+    onFavoriteLongPress: (() -> Unit)? = null,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(0.dp, Alignment.CenterHorizontally),
@@ -2242,7 +2549,13 @@ internal fun RatingRow(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(favoriteSlot, NaviampMinimumTouchTarget)
-                .clickable(enabled = canFavorite, role = Role.Button, onClick = onToggleFavorite),
+                // Fork (Nazmo): mantener pulsado el corazón = añadir a playlist.
+                .combinedClickable(
+                    enabled = canFavorite,
+                    role = Role.Button,
+                    onLongClick = onFavoriteLongPress,
+                    onClick = onToggleFavorite,
+                ),
         ) {
             Icon(
                 imageVector = if (favoriteActive) NaviampTransportIcons.HeartFilled else NaviampTransportIcons.Heart,
@@ -2251,7 +2564,8 @@ internal fun RatingRow(
                 modifier = Modifier.size(ratingIconSize),
             )
         }
-        if (canRate) Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.width(starsWidth.coerceAtLeast(starSlot * 5))) {
+        // Fork (Nazmo): sin estrellas, solo el corazón.
+        if (canRate && false) Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.width(starsWidth.coerceAtLeast(starSlot * 5))) {
             (1..5).forEach { value ->
                 val selected = (rating ?: 0) >= value
                 Box(
@@ -2411,7 +2725,7 @@ private fun VolumeRow(
 }
 
 private val NowPlayingArtShadowMargin = 12.dp
-private val FullNowPlayingControlsReserve = 236.dp
+private val FullNowPlayingControlsReserve = 480.dp // Fork: que quepan todos los controles sin desplazar
 private const val FullNowPlayingTypographyMaxScale = 1.35f
 private val CompactNowPlayingStackBreakpoint = 640.dp
 private val CompactNowPlayingStackGap = 3.dp
@@ -2578,6 +2892,7 @@ private fun LyricsPanel(
     onDisplayTimingSelected: (LyricsDisplayPreference) -> Unit,
     modifier: Modifier = Modifier,
     largePresentation: Boolean = false,
+    showOffsetControls: Boolean = true,
 ) {
     val listState = remember(nowPlaying.id) { LazyListState() }
     val progress = currentPlaybackProgress(nowPlaying, playbackProgress)
@@ -2618,37 +2933,31 @@ private fun LyricsPanel(
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(7.dp))
-            .background(Color.Black.copy(alpha = 0.18f))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        LyricsDisplayTimingControls(
-            availableTiming = nowPlaying.lyricsAvailableTiming,
-            selectedTiming = nowPlaying.lyricsDisplayTiming,
-            colors = colors,
-            onSelected = onDisplayTimingSelected,
-        )
-        LyricsOffsetControls(
-            offsetMillis = nowPlaying.lyricsOffsetMillis,
-            enabled = nowPlaying.lyricsLines.any { it.startMillis != null },
-            colors = colors,
-            onOffsetChanged = onOffsetChanged,
-        )
+    // Fork (Nazmo): siempre línea a línea si la letra lo permite (sin elegir Texto/Líneas/Palabras).
+    val forkAvailableTiming = nowPlaying.lyricsAvailableTiming
+    val forkSelectedTiming = nowPlaying.lyricsDisplayTiming
+    LaunchedEffect(forkAvailableTiming, forkSelectedTiming) {
+        val lineSyncedAvailable = forkAvailableTiming == LyricsTiming.LineSynced ||
+            forkAvailableTiming == LyricsTiming.WordSynced
+        if (lineSyncedAvailable && forkSelectedTiming != LyricsTiming.LineSynced) {
+            onDisplayTimingSelected(LyricsDisplayPreference.LineSynced)
+        }
+    }
+
+    // Fork (Nazmo): sin recuadro gris; la letra flota centrada y el desfase va en una burbuja en la esquina.
+    Box(modifier = modifier.fillMaxWidth()) {
         when {
             nowPlaying.lyricsStatus != null -> Text(
                 nowPlaying.lyricsStatus.resolve(),
                 color = colors.mutedText,
-                fontSize = 13.sp,
+                fontSize = 16.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .align(Alignment.Center)
+                    .padding(horizontal = 16.dp),
             )
-            nowPlaying.lyricsLines.isEmpty() -> Spacer(Modifier.weight(1f))
+            nowPlaying.lyricsLines.isEmpty() -> Spacer(Modifier.fillMaxSize())
             else -> CenteredLyricsList(
                 lines = nowPlaying.lyricsLines,
                 activeLineIndex = activeLineIndex,
@@ -2659,8 +2968,19 @@ private fun LyricsPanel(
                 largePresentation = largePresentation,
                 onSeek = onSeek,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
+                    .fillMaxSize()
+                    .padding(horizontal = 12.dp),
+            )
+        }
+        if (showOffsetControls && nowPlaying.lyricsLines.any { it.startMillis != null }) {
+            LyricsOffsetControls(
+                offsetMillis = nowPlaying.lyricsOffsetMillis,
+                enabled = true,
+                colors = colors,
+                onOffsetChanged = onOffsetChanged,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(top = 4.dp, end = 4.dp),
             )
         }
     }
@@ -2687,7 +3007,7 @@ internal fun CenteredLyricsList(
         LazyColumn(
             state = listState,
             contentPadding = PaddingValues(vertical = maxHeight / 2),
-            verticalArrangement = Arrangement.spacedBy(if (largePresentation) 20.dp else 8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (largePresentation) 20.dp else 14.dp),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(lines.size) { index ->
@@ -2746,8 +3066,9 @@ private fun CenteredLyricLine(
     } else {
         remember(line.text) { AnnotatedString(line.text) }
     }
+    // Fork (Nazmo): líneas centradas y grandes, como en Spotify.
     Box(
-        contentAlignment = Alignment.CenterStart,
+        contentAlignment = Alignment.Center,
         modifier = modifier
             .fillMaxWidth()
             .clickable(enabled = line.startMillis != null) {
@@ -2760,9 +3081,10 @@ private fun CenteredLyricLine(
         Text(
             text = line.text,
             color = inactiveColor,
-            fontSize = (if (largePresentation) 36f else 13f).sp,
-            lineHeight = (if (largePresentation) 48f else 16f).sp,
-            fontWeight = FontWeight.Normal,
+            fontSize = (if (largePresentation) 36f else 21f).sp,
+            lineHeight = (if (largePresentation) 48f else 28f).sp,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { alpha = 1f - emphasis }
@@ -2771,9 +3093,10 @@ private fun CenteredLyricLine(
         Text(
             text = activeText,
             color = colors.primaryText,
-            fontSize = (if (largePresentation) 40f else 15f).sp,
-            lineHeight = (if (largePresentation) 52f else 18f).sp,
+            fontSize = (if (largePresentation) 40f else 24f).sp,
+            lineHeight = (if (largePresentation) 52f else 31f).sp,
             fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
             modifier = Modifier
                 .fillMaxWidth()
                 .graphicsLayer { alpha = emphasis }
@@ -2863,19 +3186,17 @@ private fun LyricsOffsetControls(
     enabled: Boolean,
     colors: NaviampColors,
     onOffsetChanged: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    // Fork (Nazmo): burbuja pequeña "− +0.3s +" en la esquina, que no tapa la letra.
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier
+            .clip(RoundedCornerShape(50))
+            .background(Color.Black.copy(alpha = 0.45f))
+            .padding(horizontal = 4.dp, vertical = 2.dp),
     ) {
-        Text(
-            text = stringResource(Res.string.ui2_lyrics_offset, offsetMillis.offsetSecondsLabel()),
-            color = colors.secondaryText,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
-        )
         NaviampTransportIconButton(
             enabled = enabled,
             icon = NaviampIcons.Minus,
@@ -2884,6 +3205,12 @@ private fun LyricsOffsetControls(
             buttonSize = 28.dp,
             iconSize = 16.dp,
             onClick = { onOffsetChanged(offsetMillis - LyricsOffsetStepMillis) },
+        )
+        Text(
+            text = offsetMillis.offsetSecondsLabel(),
+            color = colors.secondaryText,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
         )
         NaviampTransportIconButton(
             enabled = enabled,
@@ -3797,33 +4124,21 @@ fun NaviampTransportIconButton(
     iconSize: Dp = if (prominent) 24.dp else 20.dp,
     inactive: Boolean = false,
     modifier: Modifier = Modifier,
-    iconTint: Color? = null,
-    /** When set, the hit area is exactly this size instead of the drawn button; see [NaviampCompactHitAreaButton]. */
-    hitArea: DpSize? = null,
     onClick: () -> Unit,
 ) {
-    val tint = iconTint ?: if (inactive) naviampTransportIconTint(colors, enabled, inactive = true)
-        else if (enabled) colors.primaryText else colors.mutedText.copy(alpha = 0.55f)
-    val background = when {
-        prominent -> colors.accent.copy(alpha = if (enabled) 0.28f else 0.10f)
-        selected -> colors.accent.copy(alpha = 0.18f)
-        else -> Color.Transparent
-    }
-    if (hitArea != null) {
-        NaviampTooltip(contentDescription, colors) {
-            NaviampCompactHitAreaButton(hitArea, buttonSize, contentDescription, enabled, onClick, modifier, background) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.requiredSize(iconSize))
-            }
-        }
-        return
-    }
     NaviampTooltip(contentDescription, colors) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = modifier
                 .requiredSize(buttonSize)
                 .clip(RoundedCornerShape(999.dp))
-                .background(background)
+                .background(
+                    when {
+                        prominent -> if (enabled) colors.accent else colors.accent.copy(alpha = 0.10f)
+                        selected -> colors.accent.copy(alpha = 0.18f)
+                        else -> Color.Transparent
+                    },
+                )
                 .clickable(
                     enabled = enabled,
                     role = Role.Button,
@@ -3833,7 +4148,10 @@ fun NaviampTransportIconButton(
             Icon(
                 imageVector = icon,
                 contentDescription = contentDescription,
-                tint = tint,
+                tint = if (inactive) naviampTransportIconTint(colors, enabled, inactive = true)
+                    else if (prominent && enabled) colors.onAccent
+                    else if (selected && enabled) colors.accent
+                    else if (enabled) colors.primaryText else colors.mutedText.copy(alpha = 0.55f),
                 modifier = Modifier.requiredSize(iconSize),
             )
         }
@@ -3986,69 +4304,235 @@ private fun secondsLabel(seconds: Double?): String {
 internal fun NaviampTrackPlaylistMembershipUi.unavailableMessage() =
     if (offline) Res.string.offline_playlist_action_unavailable else Res.string.playlist_membership_unavailable
 
-/**
- * How far apart the centers of neighbouring Now Playing bottom actions sit. Each is a compact-width
- * (this wide), full-height touch target, so the targets meet without overlapping.
- */
-internal val NaviampNowPlayingBottomActionSpacing = 36.dp
+// ---------- Fork (Nazmo): piezas del reproductor estilo Spotify ----------
+
+internal val ForkTopBarHeight = 48.dp
+
+/** Barra superior del reproductor en el móvil: ⌄ (cerrar) · nombre de la playlist · ⋮. */
+@Composable
+private fun ForkPlayerTopBar(
+    nowPlaying: NowPlayingUi,
+    colors: NaviampColors,
+    onCollapse: () -> Unit,
+    menu: @Composable () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().height(ForkTopBarHeight).zIndex(2f),
+    ) {
+        IconButton(onClick = onCollapse, modifier = Modifier.requiredSize(48.dp)) {
+            Icon(
+                imageVector = NaviampIcons.ChevronDown,
+                contentDescription = stringResource(Res.string.now_playing_collapse_player),
+                tint = colors.primaryText,
+                modifier = Modifier.requiredSize(30.dp),
+            )
+        }
+        // Solo el nombre de la playlist (o álbum / radio), en una línea y con "…" si no cabe.
+        Text(
+            ForkUi.playingFrom?.takeIf { nowPlaying.id in it.second }?.first
+                ?: nowPlaying.queueContext?.name?.takeIf { it.isNotBlank() }
+                ?: nowPlaying.albumTitle.ifBlank { "Nazmo" },
+            color = colors.primaryText,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+        )
+        Box(Modifier.requiredSize(48.dp), contentAlignment = Alignment.Center) { menu() }
+    }
+}
 
 /**
- * The Now Playing bottom actions: [start] and [end] groups at the edges, [center] (collapse) between
- * them. The center stays centered while its touch area clears both groups'; in a narrower player it
- * moves toward the free space instead of crowding the larger group. [touchOverhang] is how far each
- * control's touch area reaches past its drawn bounds.
+ * Ventana inferior (algo más de media pantalla) con lo que viene después en la cola.
+ * Va en un diálogo propio: así queda por delante de todo y la lista se puede desplazar
+ * sin que se mueva el reproductor. La rayita de arriba se arrastra hacia abajo para cerrar.
  */
 @Composable
-private fun NowPlayingBottomActionsLayout(
-    touchOverhang: Dp,
-    start: @Composable () -> Unit,
-    center: @Composable () -> Unit,
-    end: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
+private fun ForkQueueSheet(
+    nowPlaying: NowPlayingUi,
+    colors: NaviampColors,
+    actions: NaviampNowPlayingActions,
+    viewportHeight: Dp,
+    onDismiss: () -> Unit,
 ) {
-    Layout(contents = listOf(start, center, end), modifier = modifier) { (startItems, centerItems, endItems), constraints ->
-        val loose = constraints.copy(minWidth = 0, minHeight = 0)
-        val startPlaceable = startItems.firstOrNull()?.measure(loose)
-        val centerPlaceable = centerItems.firstOrNull()?.measure(loose)
-        val endPlaceable = endItems.firstOrNull()?.measure(loose)
-        val width = constraints.maxWidth
-        val height = constraints.constrainHeight(
-            maxOf(startPlaceable?.height ?: 0, centerPlaceable?.height ?: 0, endPlaceable?.height ?: 0),
-        )
-        layout(width, height) {
-            fun androidx.compose.ui.layout.Placeable.centeredY() = (height - this.height) / 2
-            startPlaceable?.let { it.placeRelative(0, it.centeredY()) }
-            endPlaceable?.let { it.placeRelative(width - it.width, it.centeredY()) }
-            // Relative placement mirrors the start and end groups in right-to-left languages.
-            centerPlaceable?.let {
-                it.placeRelative(
-                    nowPlayingBottomCenterX(
-                        width = width,
-                        startWidth = startPlaceable?.width ?: 0,
-                        centerWidth = it.width,
-                        endWidth = endPlaceable?.width ?: 0,
-                        touchOverhang = touchOverhang.roundToPx(),
+    androidx.compose.ui.window.Dialog(
+        onDismissRequest = onDismiss,
+        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        var dragY by remember { mutableFloatStateOf(0f) }
+        val density = LocalDensity.current
+        Box(
+            Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) { detectTapGestures { onDismiss() } },
+        ) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(viewportHeight * 0.62f)
+                    .offset { IntOffset(0, dragY.roundToInt().coerceAtLeast(0)) }
+                    .clip(RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp))
+                    .background(Color(0xFF242424))
+                    .pointerInput(Unit) { detectTapGestures { } }
+                    .padding(horizontal = 12.dp),
+            ) {
+                // Zona de arrastre: rayita + título + ⌄.
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .pointerInput(Unit) {
+                            detectVerticalDragGestures(
+                                onDragEnd = {
+                                    if (dragY > with(density) { 90.dp.toPx() }) onDismiss() else dragY = 0f
+                                },
+                                onDragCancel = { dragY = 0f },
+                            ) { change, amount ->
+                                change.consume()
+                                dragY = (dragY + amount).coerceAtLeast(0f)
+                            }
+                        },
+                ) {
+                    Box(
+                        Modifier
+                            .padding(top = 10.dp)
+                            .align(Alignment.CenterHorizontally)
+                            .size(width = 44.dp, height = 5.dp)
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(Color.White.copy(alpha = 0.4f)),
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            "Cola",
+                            color = colors.primaryText,
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f),
+                        )
+                        IconButton(onClick = onDismiss, modifier = Modifier.requiredSize(48.dp)) {
+                            Icon(
+                                imageVector = NaviampIcons.ChevronDown,
+                                contentDescription = stringResource(Res.string.common_close),
+                                tint = colors.primaryText,
+                                modifier = Modifier.requiredSize(28.dp),
+                            )
+                        }
+                    }
+                }
+                NowPlayingItemList(
+                    items = nowPlaying.upNext,
+                    colors = colors,
+                    emptyLabel = stringResource(Res.string.ui2_up_next_empty),
+                    playlistChoices = nowPlaying.playlistChoices,
+                    useInlinePlaylistPicker = false,
+                    canAddToPlaylist = nowPlaying.canAddToPlaylist && nowPlaying.canEditPlaylistMembership,
+                    onClick = { item -> actions.selectItem(item, NowPlayingSelectionAction.SelectQueueItem) },
+                    rowActions = upNextQueueRowActions(
+                        stringResource(Res.string.action_play_after_current_group),
+                        stringResource(Res.string.action_play_immediately_next),
                     ),
-                    it.centeredY(),
+                    onAction = actions.onQueueItemAction,
+                    canToggleFavorite = nowPlaying.canFavorite,
+                    queueContext = true,
+                    modifier = Modifier.weight(1f).padding(bottom = 8.dp),
                 )
             }
         }
     }
 }
 
-/**
- * Where the collapse button starts: centered when its touch area clears both groups, otherwise as
- * close to the center as it can be without its touch area reaching theirs.
- */
-internal fun nowPlayingBottomCenterX(
-    width: Int,
-    startWidth: Int,
-    centerWidth: Int,
-    endWidth: Int,
-    touchOverhang: Int,
-): Int {
-    val centered = (width - centerWidth) / 2
-    val earliest = if (startWidth > 0) startWidth + touchOverhang * 2 else 0
-    val latest = width - centerWidth - if (endWidth > 0) endWidth + touchOverhang * 2 else 0
-    return if (earliest <= latest) centered.coerceIn(earliest, latest) else (earliest + latest) / 2
+/** Botón de altavoz que despliega una barra de volumen vertical, pegada encima del botón. */
+@Composable
+private fun ForkVolumeButton(
+    value: Float,
+    colors: NaviampColors,
+    buttonSize: Dp,
+    iconSize: Dp,
+    onChanging: (Boolean) -> Unit,
+    onValueChanged: (Float) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
+    Box(modifier = Modifier.requiredSize(buttonSize), contentAlignment = Alignment.Center) {
+        NaviampTransportIconButton(
+            enabled = true,
+            icon = NaviampTransportIcons.Volume,
+            contentDescription = stringResource(Res.string.now_playing_volume),
+            colors = colors,
+            selected = open,
+            buttonSize = buttonSize,
+            iconSize = iconSize,
+            onClick = { open = if (open) false else !ForkUi.menuJustDismissed() },
+        )
+        // v27: mismo sistema que los menús ⋮ → sale encima de todo, pegado al altavoz y se cierra al pulsar fuera.
+        NaviampDropdownMenu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            offset = androidx.compose.ui.unit.DpOffset((buttonSize - 64.dp) / 2, 0.dp),
+            modifier = Modifier.width(64.dp),
+        ) {
+            run {
+                val trackHeight = 150.dp
+                val trackPx = with(density) { trackHeight.toPx() }
+                fun valueAt(y: Float) = (1f - y / trackPx).coerceIn(0f, 1f)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF242424))
+                        .padding(horizontal = 10.dp, vertical = 12.dp),
+                ) {
+                    Text("${(value * 100).roundToInt()}", color = colors.primaryText, fontSize = 12.sp)
+                    Box(
+                        Modifier
+                            .padding(top = 8.dp)
+                            .width(28.dp)
+                            .height(trackHeight)
+                            .pointerInput(Unit) {
+                                detectTapGestures { onValueChanged(valueAt(it.y)) }
+                            }
+                            .pointerInput(Unit) {
+                                detectVerticalDragGestures(
+                                    onDragStart = { onChanging(true); onValueChanged(valueAt(it.y)) },
+                                    onDragEnd = { onChanging(false) },
+                                    onDragCancel = { onChanging(false) },
+                                ) { change, _ ->
+                                    change.consume()
+                                    onValueChanged(valueAt(change.position.y))
+                                }
+                            },
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        Box(Modifier.width(6.dp).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.25f)))
+                        Box(Modifier.width(6.dp).fillMaxHeight(value.coerceIn(0f, 1f)).clip(RoundedCornerShape(3.dp)).background(colors.accent))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Fork (Nazmo): arriba del reproductor del PC, el nombre de la playlist/radio (o un hueco si no hay). */
+@Composable
+private fun ForkPcTopName(nowPlaying: NowPlayingUi, colors: NaviampColors) {
+    val name = ForkUi.playingFrom?.takeIf { nowPlaying.id in it.second }?.first
+        ?: nowPlaying.queueContext?.name?.takeIf { it.isNotBlank() }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier.fillMaxWidth().height(ForkTopBarHeight).padding(horizontal = 52.dp),
+    ) {
+        if (name != null) Text(
+            name,
+            color = colors.primaryText,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
+    }
 }

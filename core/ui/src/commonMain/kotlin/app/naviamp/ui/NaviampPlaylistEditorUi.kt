@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
@@ -44,6 +46,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import app.naviamp.domain.settings.TrackSwipeAction
 import app.naviamp.domain.settings.PlaylistEditSwipeActions
 import kotlinx.coroutines.launch
@@ -284,6 +290,8 @@ fun StandardPlaylistManagementList(
         })
     }
     var savedTracks by remember(initialTrackIds) { mutableStateOf(initialTracks) }
+    // Fork: pintar las canciones poco a poco (60 en 60) para que las listas grandes no se cuelguen.
+    var forkShown by remember(initialTrackIds) { mutableStateOf(60) }
     var undoEntries by remember(initialTrackIds) { mutableStateOf<List<PlaylistManagementEntry>?>(null) }
     var saving by remember(initialTrackIds) { mutableStateOf(false) }
     var errorMessage by remember(initialTrackIds) { mutableStateOf<String?>(null) }
@@ -291,6 +299,12 @@ fun StandardPlaylistManagementList(
     var draggingIndex by remember(initialTrackIds) { mutableStateOf<Int?>(null) }
     var dragOffsetY by remember { mutableStateOf(0f) }
     var dragPointerY by remember { mutableStateOf(Float.NaN) }
+    // Fork: el arrastre se calcula con posiciones absolutas (dedo en pantalla + desplazamiento de la
+    // lista), no sumando pasos: así la fila no "salta" a un sitio al azar.
+    var forkDragStartWindowY by remember { mutableStateOf(0f) }
+    var forkDragStartScroll by remember { mutableStateOf(0) }
+    var forkListCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    val forkHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val autoScrollEdgePx = with(density) { PlaylistDragAutoScrollEdge.toPx() }
@@ -320,12 +334,21 @@ fun StandardPlaylistManagementList(
         else -> 0f
     }
 
-    fun updateDrag(deltaY: Float, pointerY: Float = dragPointerY) {
+    fun updateDrag(@Suppress("UNUSED_PARAMETER") deltaY: Float, pointerY: Float = dragPointerY) {
         if (draggingIndex == null) return
-        dragOffsetY += deltaY
         dragPointerY = pointerY
+        if (!pointerY.isNaN()) {
+            dragOffsetY = (pointerY - forkDragStartWindowY) + ((scrollState?.value ?: 0) - forkDragStartScroll)
+        }
     }
 
+    LaunchedEffect(scrollState?.value, scrollState?.maxValue, entries.size, forkShown) {
+        val state = scrollState
+        if (forkShown < entries.size && (state == null || state.maxValue - state.value < 2500)) {
+            kotlinx.coroutines.delay(if (state == null) 400 else 16)
+            forkShown = minOf(entries.size, forkShown + 60)
+        }
+    }
     LaunchedEffect(draggingIndex, autoScrollDelta, scrollState) {
         val activeScrollState = scrollState ?: return@LaunchedEffect
         if (draggingIndex == null || autoScrollDelta == 0f) return@LaunchedEffect
@@ -363,12 +386,12 @@ fun StandardPlaylistManagementList(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        Row(
+        // Fork (Nazmo): sin "Pistas de lista"; Deshacer / Guardar solo aparecen si has movido alguna canción.
+        if (undoEntries != null || saving) Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(Res.string.ui2_playlist_tracks), color = colors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 PlaylistManagementActionButton(
                     colors = colors,
@@ -412,15 +435,53 @@ fun StandardPlaylistManagementList(
             }
         }
         Layout(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .onGloballyPositioned { forkListCoords = it }
+                .then(
+                    if (!saving) Modifier.pointerInput(entries.size, forkShown, rowStepPx) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { offset ->
+                                val visible = minOf(forkShown, entries.size)
+                                if (visible > 0 && rowStepPx > 0f) {
+                                    draggingIndex = (offset.y / rowStepPx).toInt().coerceIn(0, visible - 1)
+                                    forkDragStartWindowY = forkListCoords?.localToWindow(offset)?.y ?: offset.y
+                                    forkDragStartScroll = scrollState?.value ?: 0
+                                    dragOffsetY = 0f
+                                    dragPointerY = forkDragStartWindowY
+                                    forkHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                }
+                            },
+                            onDrag = { change, _ ->
+                                change.consume()
+                                val windowY = forkListCoords?.localToWindow(change.position)?.y ?: return@detectDragGesturesAfterLongPress
+                                updateDrag(0f, windowY)
+                            },
+                            onDragEnd = { finishDrag(rowStepPx) },
+                            onDragCancel = {
+                                draggingIndex = null
+                                dragOffsetY = 0f
+                                dragPointerY = Float.NaN
+                            },
+                        )
+                    } else Modifier,
+                ),
             content = {
-                entries.forEachIndexed { index, entry ->
+                entries.take(forkShown).forEachIndexed { index, entry ->
                     key(entry.key) {
                     val swipeSettings = LocalTrackSwipeSettings.current
                     val isDragging = draggingIndex == index
                     SwipeActionContainer(
                         modifier = Modifier.zIndex(if (isDragging) 2f else 0f),
-                        swipeRight = playlistEditSwipeVisual(swipeSettings.playlistEditRight) { action -> apply(index, action) },
+                        // Fork (Nazmo): deslizar a la derecha = añadir a la cola (fondo verde y aviso).
+                        swipeRight = if (capabilities.canAddToQueue) TrackSwipeActionVisual(
+                            label = NaviampLabel.Resource(Res.string.playlist_item_add_queue),
+                            icon = NaviampIcons.Queue,
+                            background = androidx.compose.ui.graphics.Color(0xFF1DB954),
+                            onTriggered = {
+                                onTrackAction(SharedTrackRowActionRequest(currentTracksById[entry.track.id] ?: entry.track, SharedTrackRowAction.AddToQueue))
+                            },
+                        ) else playlistEditSwipeVisual(swipeSettings.playlistEditRight) { action -> apply(index, action) },
                         swipeLeft = playlistEditSwipeVisual(swipeSettings.playlistEditLeft) { action -> apply(index, action) },
                     ) { swipeModifier ->
                         PlaylistManagementTrackRow(
@@ -431,7 +492,7 @@ fun StandardPlaylistManagementList(
                             rowStepPx = rowStepPx,
                             modifier = swipeModifier,
                             isDragging = isDragging,
-                            dragEnabled = !saving,
+                            dragEnabled = false,
                             menu = {
                                 PlaylistTrackOverflowMenu(
                                     colors, currentTracksById[entry.track.id] ?: entry.track, capabilities, onTrackAction,
@@ -525,24 +586,37 @@ fun SmartPlaylistTrackList(
             color = colors.secondaryText,
             fontSize = 12.sp,
         )
-        tracks.forEachIndexed { index, track ->
+        var forkShownSmart by remember(tracks.size) { mutableStateOf(80) }
+        tracks.take(forkShownSmart).forEachIndexed { index, track ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .background(if (track.id == ForkUi.nowPlayingId) Color.White.copy(alpha = 0.10f) else Color.Transparent)
                     .clickable { onTrackSelected(track) }
                     .padding(horizontal = 6.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                TrackNumberColumn(
-                    number = index + 1,
-                    width = trackNumberWidth,
-                    color = colors.mutedText,
-                )
+                Box {
+                    NaviampCoverArt(track.coverArtUrl, colors, 48.dp, 4.dp, mediaKind = SharedMediaItemKind.Track)
+                    ForkUi.trackDownloadProgress(track.id)?.let { ForkDownloadRing(it, 48.dp) }
+                }
                 PlaylistTrackIdentity(track = track, colors = colors, modifier = Modifier.weight(1f))
-                Text(track.meta, color = colors.mutedText, fontSize = 11.sp)
+                Text(track.meta, color = colors.mutedText, fontSize = 12.5.sp)
                 PlaylistTrackOverflowMenu(colors, track, capabilities, onTrackAction, playlistChoices = playlistChoices)
             }
+        }
+        if (forkShownSmart < tracks.size) {
+            Text(
+                "Ver más (${tracks.size - forkShownSmart})",
+                color = colors.accent,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 13.sp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { forkShownSmart = minOf(tracks.size, forkShownSmart + 100) }
+                    .padding(vertical = 12.dp, horizontal = 8.dp),
+            )
         }
     }
 }
@@ -565,53 +639,57 @@ private fun PlaylistManagementTrackRow(
     onDragCancel: () -> Unit,
 ) {
     var dragHandleCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    // Fork: sin asa visible; mantener pulsada la fila para arrastrarla.
     Row(
         modifier = modifier
             .fillMaxWidth()
             .zIndex(if (isDragging) 1f else 0f)
-            .background(if (isDragging) colors.accent.copy(alpha = 0.18f) else Color.Transparent)
+            // Fork: la fila agarrada "flota": algo más grande, con sombra y más clara.
+            .then(
+                if (isDragging) Modifier
+                    .graphicsLayer { scaleX = 1.03f; scaleY = 1.03f }
+                    .shadow(10.dp, RoundedCornerShape(6.dp))
+                    .clip(RoundedCornerShape(6.dp))
+                else Modifier,
+            )
+            .background(
+                if (isDragging) Color(0xFF2E2E2E)
+                else if (track.id == ForkUi.nowPlayingId) Color.White.copy(alpha = 0.10f)
+                else Color.Transparent,
+            )
+            .onGloballyPositioned { coordinates -> dragHandleCoordinates = coordinates }
+            .then(
+                if (dragEnabled) {
+                    Modifier.pointerInput(index) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { onDragStart() },
+                            onDrag = { change, dragAmount ->
+                                change.consume()
+                                val pointerY = dragHandleCoordinates
+                                    ?.localToWindow(change.position)
+                                    ?.y
+                                    ?: Float.NaN
+                                onDrag(dragAmount.y, pointerY)
+                            },
+                            onDragEnd = { onDragEnd(rowStepPx) },
+                            onDragCancel = onDragCancel,
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .clickable(onClick = onTrackSelected)
             .padding(horizontal = 6.dp, vertical = PlaylistManagementVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TrackNumberColumn(
-            number = index + 1,
-            width = trackNumberWidth,
-            color = colors.mutedText,
-        )
+        Box {
+            NaviampCoverArt(track.coverArtUrl, colors, 48.dp, 4.dp, mediaKind = SharedMediaItemKind.Track)
+            ForkUi.trackDownloadProgress(track.id)?.let { ForkDownloadRing(it, 48.dp) }
+        }
         PlaylistTrackIdentity(track = track, colors = colors, modifier = Modifier.weight(1f))
-        Text(track.meta, color = colors.mutedText, fontSize = 11.sp)
-        Icon(
-            NaviampTransportIcons.Menu,
-            contentDescription = stringResource(Res.string.ui2_drag_to_reorder),
-            tint = if (isDragging) colors.primaryText else colors.secondaryText,
-            modifier = Modifier
-                .size(28.dp)
-                .onGloballyPositioned { coordinates -> dragHandleCoordinates = coordinates }
-                .then(
-                    if (dragEnabled) {
-                        Modifier.pointerInput(index) {
-                            detectDragGestures(
-                                onDragStart = { onDragStart() },
-                                onDrag = { change, dragAmount ->
-                                    change.consume()
-                                    val pointerY = dragHandleCoordinates
-                                        ?.localToWindow(change.position)
-                                        ?.y
-                                        ?: Float.NaN
-                                    onDrag(dragAmount.y, pointerY)
-                                },
-                                onDragEnd = { onDragEnd(rowStepPx) },
-                                onDragCancel = onDragCancel,
-                            )
-                        }
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(5.dp),
-        )
+        Text(track.meta, color = colors.mutedText, fontSize = 12.5.sp)
         menu()
     }
 }
@@ -625,8 +703,8 @@ internal fun PlaylistTrackIdentity(
     Column(modifier = modifier) {
         Text(
             track.title,
-            color = colors.primaryText,
-            fontSize = 13.sp,
+            color = if (track.id == ForkUi.nowPlayingId) colors.accent else colors.primaryText,
+            fontSize = 15.5.sp,
             lineHeight = PlaylistTrackTitleLineHeight,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
@@ -636,7 +714,7 @@ internal fun PlaylistTrackIdentity(
             Text(
                 subtitle,
                 color = colors.secondaryText,
-                fontSize = 11.sp,
+                fontSize = 13.sp,
                 lineHeight = PlaylistTrackSubtitleLineHeight,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -645,10 +723,10 @@ internal fun PlaylistTrackIdentity(
     }
 }
 
-private val PlaylistManagementMinimumRowStep = 52.dp
-private val PlaylistManagementVerticalPadding = 4.dp
-private val PlaylistTrackTitleLineHeight = 16.sp
-private val PlaylistTrackSubtitleLineHeight = 14.sp
+private val PlaylistManagementMinimumRowStep = 60.dp
+private val PlaylistManagementVerticalPadding = 5.dp
+private val PlaylistTrackTitleLineHeight = 19.sp
+private val PlaylistTrackSubtitleLineHeight = 16.sp
 private val PlaylistDragAutoScrollEdge = 72.dp
 private val PlaylistDragMinimumAutoScroll = 3.dp
 private val PlaylistDragMaximumAutoScroll = 16.dp

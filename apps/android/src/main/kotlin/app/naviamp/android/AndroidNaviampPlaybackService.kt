@@ -14,6 +14,7 @@ import android.support.v4.media.MediaDescriptionCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.view.KeyEvent
 import androidx.media.MediaBrowserServiceCompat
 import androidx.media.MediaSessionManager
 import androidx.media.utils.MediaConstants
@@ -249,6 +250,34 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             .build()
 
     private fun mediaSessionCallback() = object : MediaSessionCompat.Callback() {
+        // Fork (Nazmo): las teclas de play/pausa de los cascos se atienden aquí, al momento y según el
+        // estado real de la app. La lógica por defecto espera un doble toque y decide con el último
+        // estado publicado, que a veces se queda viejo: se podía pausar pero no volver a darle a play.
+        override fun onMediaButtonEvent(mediaButtonEvent: Intent): Boolean {
+            @Suppress("DEPRECATION")
+            val event = mediaButtonEvent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT)
+                ?: return super.onMediaButtonEvent(mediaButtonEvent)
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_MEDIA_PLAY,
+                KeyEvent.KEYCODE_MEDIA_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+                KeyEvent.KEYCODE_HEADSETHOOK,
+                -> {
+                    if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                        attachBridge()
+                        val active = bridge ?: return false
+                        when (event.keyCode) {
+                            KeyEvent.KEYCODE_MEDIA_PLAY -> active.play()
+                            KeyEvent.KEYCODE_MEDIA_PAUSE -> active.pause()
+                            else -> active.playPause()
+                        }
+                    }
+                    return true
+                }
+            }
+            return super.onMediaButtonEvent(mediaButtonEvent)
+        }
+
         override fun onPlay() = bridge?.play() ?: Unit
         override fun onPause() = bridge?.pause() ?: Unit
         override fun onStop() = bridge?.stop() ?: Unit

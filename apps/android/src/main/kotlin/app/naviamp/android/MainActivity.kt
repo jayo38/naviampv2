@@ -48,10 +48,14 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         // A recreated activity still carries its launch intent; its Connect link was already used.
         handleIntent(intent, acceptConnectLink = savedInstanceState == null)
+        AndroidForkUpdateInstaller.attach(this)
+        forkWatchNetwork()
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
+        // Fork (Nazmo): sin franja sólida tras los botones ◁ ○ |||; la pinta la app con su degradado.
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
         setContent {
             rememberAndroidCoreUriPickers()
             val runtime = rememberAndroidNaviampRuntime()
@@ -115,6 +119,11 @@ class MainActivity : FragmentActivity() {
         AndroidNaviampApplicationRuntime.get(applicationContext).core.onAppForegroundChanged(true)
     }
 
+    override fun onResume() {
+        super.onResume()
+        AndroidForkUpdateInstaller.onResume(this)
+    }
+
     override fun onStop() {
         AndroidNaviampApplicationRuntime.get(applicationContext).core.onAppForegroundChanged(false)
         super.onStop()
@@ -148,6 +157,29 @@ class MainActivity : FragmentActivity() {
             intent.getParcelableExtra(Intent.EXTRA_STREAM)
         }
         else -> null
+    }
+
+    /** Fork (Nazmo, v29): avisa al momento cuando se va o vuelve la red, para cambiar de modo sin reiniciar. */
+    private fun forkWatchNetwork() {
+        if (forkNetworkWatched) return
+        runCatching {
+            val manager = applicationContext.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+            manager.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) {
+                    app.naviamp.domain.network.ForkNetworkSignal.report(true)
+                }
+
+                override fun onLost(network: android.net.Network) {
+                    app.naviamp.domain.network.ForkNetworkSignal.report(manager.activeNetwork != null && manager.activeNetwork != network)
+                }
+            })
+            forkNetworkWatched = true
+        }
+    }
+
+    private companion object {
+        @Volatile
+        var forkNetworkWatched = false
     }
 }
 

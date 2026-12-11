@@ -1264,6 +1264,16 @@ class NavidromeProvider(
         )
     }
 
+    override suspend fun forkSetPlaylistComment(playlistId: String, comment: String) {
+        get(
+            endpoint = "updatePlaylist.view",
+            params = listOf(
+                "playlistId" to playlistId,
+                "comment" to comment,
+            ),
+        )
+    }
+
     override suspend fun deletePlaylist(playlistId: String) {
         get(
             endpoint = "deletePlaylist.view",

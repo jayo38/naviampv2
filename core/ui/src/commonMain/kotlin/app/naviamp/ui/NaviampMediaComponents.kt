@@ -5,6 +5,7 @@ import app.naviamp.ui.generated.resources.Res
 import app.naviamp.ui.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
@@ -117,6 +118,8 @@ fun TrackRow(
         requireNotNull(onTrackAction) { "Track action is unavailable." }(request)
     }
     var detailsOpen by remember(track.id) { mutableStateOf(false) }
+    val forkRowHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val forkMenuKey = remember { ForkUi.newMenuKey() }
     val swipeSettings = LocalTrackSwipeSettings.current
     SwipeActionContainer(
         modifier = modifier,
@@ -147,7 +150,12 @@ fun TrackRow(
                     track.subtitle, track.meta, track.durationLabel).filter(String::isNotBlank).joinToString(", ")
             }
             .then(
-                if (background) {
+                if (track.id == ForkUi.nowPlayingId) {
+                    // Fork: la canción que suena, con fondo gris además del título verde.
+                    Modifier
+                        .clip(RoundedCornerShape(5.dp))
+                        .background(Color.White.copy(alpha = 0.10f))
+                } else if (background) {
                     Modifier
                         .clip(RoundedCornerShape(5.dp))
                         .background(Color.Black.copy(alpha = 0.12f))
@@ -155,11 +163,17 @@ fun TrackRow(
                     Modifier
                 },
             )
+            .forkMenuHighlight(forkMenuKey)
             .let { rowModifier ->
                 if (canSelect) {
-                    rowModifier.clickable {
-                        dispatchTrackAction(SharedTrackRowActionRequest(track, SharedTrackRowAction.Select))
-                    }
+                    // Fork (Nazmo): mantener pulsada la canción abre su menú ⋮.
+                    rowModifier.combinedClickable(
+                        onClick = { dispatchTrackAction(SharedTrackRowActionRequest(track, SharedTrackRowAction.Select)) },
+                        onLongClick = {
+                            forkRowHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                            ForkUi.requestLongPressMenu(forkMenuKey)
+                        },
+                    )
                 } else {
                     rowModifier
                 }
@@ -200,10 +214,13 @@ fun TrackRow(
             }
         }
         if (showCoverArt) {
-            NaviampCoverArt(track.coverArtUrl, colors, coverArtSize, coverArtCornerRadius, mediaKind = SharedMediaItemKind.Track)
+            Box {
+                NaviampCoverArt(track.coverArtUrl, colors, coverArtSize, coverArtCornerRadius, mediaKind = SharedMediaItemKind.Track)
+                ForkUi.trackDownloadProgress(track.id)?.let { ForkDownloadRing(it, coverArtSize) }
+            }
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(titleSubtitleSpacing)) {
-            Text(naviampMediaText(track.title), color = colors.primaryText, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(naviampMediaText(track.title), color = if (track.id == ForkUi.nowPlayingId) colors.accent else colors.primaryText, style = titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (track.artistCredits.size > 1) NaviampCreditsDirection(track.artistCredits.map { it.name }) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -240,9 +257,7 @@ fun TrackRow(
         }
         if (trailingContent != null) {
             trailingContent.invoke(this)
-        } else if (track.durationLabel.isNotBlank() && track.durationLabel != track.meta) {
-            Text(track.durationLabel, color = colors.mutedText, fontSize = 11.sp)
-        }
+        } // Fork (Nazmo): sin duración en las filas de canciones; el ⋮ más grande ocupa ese sitio.
         val rowActions = trackRowActions(
             canStartRadio = canStartRadio,
             canDownload = canDownload,
@@ -308,7 +323,10 @@ fun TrackRow(
                     null
                 }
                 NaviampAction.DownloadTrack -> if (canDownload) {
-                    NaviampRowMenuItem(
+                    // v28: si ya está descargada, el menú ofrece "Borrar descarga".
+                    val forkSaved = ForkUi.downloaded[track.id]
+                    if (forkSaved != null) NaviampRowMenuItem("Borrar descarga", NaviampIcons.Trash, { ForkUi.removeDownload(forkSaved) })
+                    else NaviampRowMenuItem(
                         action.label.resolve(),
                         action.icon,
                         { dispatchTrackAction(SharedTrackRowActionRequest(track, SharedTrackRowAction.Download)) },
@@ -376,10 +394,12 @@ fun TrackRow(
                 else -> null
             }
         }
+        ForkDownloadedBadge(track.id)
         if (showMenu || rowActions.isNotEmpty()) {
             NaviampRowOverflowMenu(
                 colors = colors,
                 items = rowActions,
+                openForTrackId = forkMenuKey,
             )
         }
     }
@@ -502,6 +522,7 @@ fun SwipeActionContainer(
     val intentDeadZonePx = with(density) { 10.dp.toPx() }
     val currentSwipeRight by rememberUpdatedState(swipeRight)
     val currentSwipeLeft by rememberUpdatedState(swipeLeft)
+    val forkSwipeHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
     var offsetX by remember { mutableStateOf(0f) }
     val visibleAction = when {
         offsetX > 0f -> swipeRight
@@ -539,6 +560,9 @@ fun SwipeActionContainer(
         content(
             Modifier
                 .offset { IntOffset(offsetX.roundToInt(), 0) }
+                // Fork (Nazmo): mientras se desliza, la fila lleva su propio fondo (como una cartulina encima
+                // de otra) y debajo va apareciendo la acción.
+                .then(if (offsetX != 0f) Modifier.background(Color(0xFF181818)) else Modifier)
                 .pointerInput(swipeRight != null, swipeLeft != null, thresholdPx, intentDeadZonePx) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
@@ -577,6 +601,10 @@ fun SwipeActionContainer(
                                     offsetX >= thresholdPx -> currentSwipeRight
                                     offsetX <= -thresholdPx -> currentSwipeLeft
                                     else -> null
+                                }
+                                if (action != null) {
+                                    // Fork (Nazmo): vibración para confirmar el gesto.
+                                    forkSwipeHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                                 }
                                 action?.onTriggered?.invoke()
                             }
@@ -828,14 +856,26 @@ fun SharedMediaRow(
     mediaKind: SharedMediaItemKind,
 ) {
     val subtitle = item.displaySubtitle()
+    val forkMediaHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val forkMediaMenuKey = remember { ForkUi.newMenuKey() }
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(5.dp))
             .background(Color.Black.copy(alpha = 0.12f))
+            .forkMenuHighlight(forkMediaMenuKey)
             .let { rowModifier ->
                 if (canSelect) {
-                    rowModifier.clickable { onClick?.invoke() }
+                    // Fork (Nazmo): mantener pulsado abre el menú ⋮.
+                    rowModifier.combinedClickable(
+                        onClick = { onClick?.invoke() },
+                        onLongClick = if (menuItems.isNotEmpty()) {
+                            {
+                                forkMediaHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                                ForkUi.requestLongPressMenu(forkMediaMenuKey)
+                            }
+                        } else null,
+                    )
                 } else {
                     rowModifier
                 }
@@ -914,7 +954,7 @@ fun SharedMediaRow(
         }
         val allMenuItems = menuItems + listOfNotNull(favoriteMenuItem)
         if (allMenuItems.isNotEmpty()) {
-            NaviampRowOverflowMenu(colors = colors, items = allMenuItems)
+            NaviampRowOverflowMenu(colors = colors, items = allMenuItems, openForTrackId = forkMediaMenuKey)
         }
     }
 }
@@ -2273,4 +2313,53 @@ internal fun InternetRadioStationDialog(
             }
         },
     )
+}
+
+/** Fork (Nazmo, v30): círculo verde con flecha junto a los ⋮ cuando la canción ya está descargada. */
+@Composable
+internal fun ForkDownloadedBadge(trackId: String) {
+    if (ForkUi.downloaded[trackId] == null) return
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(18.dp)
+            .clip(androidx.compose.foundation.shape.CircleShape)
+            .background(Color(0xFF1DB954)),
+    ) {
+        androidx.compose.material3.Icon(
+            NaviampIcons.Downloads,
+            contentDescription = "Descargada",
+            tint = Color.Black,
+            modifier = Modifier.size(12.dp),
+        )
+    }
+}
+
+/** Fork (Nazmo): carátula oscurecida con un círculo verde que se va llenando con el % de la descarga. */
+@Composable
+internal fun ForkDownloadRing(progress: Float, size: Dp, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(size)
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.Black.copy(alpha = 0.55f)),
+    ) {
+        val ringSize = (size * 0.55f).coerceAtLeast(18.dp)
+        if (progress < 0f) {
+            androidx.compose.material3.CircularProgressIndicator(
+                color = Color(0xFF1DB954),
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(ringSize),
+            )
+        } else {
+            androidx.compose.material3.CircularProgressIndicator(
+                progress = { progress },
+                color = Color(0xFF1DB954),
+                trackColor = Color.White.copy(alpha = 0.25f),
+                strokeWidth = 3.dp,
+                modifier = Modifier.size(ringSize),
+            )
+        }
+    }
 }

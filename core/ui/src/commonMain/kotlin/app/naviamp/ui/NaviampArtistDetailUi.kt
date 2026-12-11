@@ -402,7 +402,7 @@ private fun ArtistDetailContent(
             verticalArrangement = Arrangement.spacedBy(6.dp),
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState).padding(bottom = ForkUi.bottomOverlay),
         ) {
             NaviampProviderDescription(detail.biography, detail.artist.id, colors)
             if (similarArtistsVisible) {

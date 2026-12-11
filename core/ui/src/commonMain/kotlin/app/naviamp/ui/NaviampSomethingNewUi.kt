@@ -54,7 +54,7 @@ data class NaviampTimedNoticeRequest(
  * Same base window and accessibility rule as the queue Undo notice (#685); unify both when it lands.
  * Core widens it when the platform asks for more time for content with controls.
  */
-const val NaviampNoticeBaseTimeoutMillis = 10_000L
+const val NaviampNoticeBaseTimeoutMillis = 2_500L
 
 /** Reports presentation and focus so Core can time [key]'s notice; the caller keeps its own layout. */
 @Composable

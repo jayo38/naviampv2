@@ -592,6 +592,7 @@ class NaviampCorePlaybackController(
         val track = playback.state.value.currentTrack ?: return
         if (track.id == sidecarTrackId) return
         sidecarTrackId = track.id
+        forkPrefetchIfLast()
         sidecarLoadJob?.cancel()
         sidecarLoadJob = scope.launch {
             loadTrackSidecars(track)
@@ -604,6 +605,54 @@ class NaviampCorePlaybackController(
         if (previous.effectiveSonicSimilarityEnabled() == current.effectiveSonicSimilarityEnabled()) return
         sidecarTrackId = null
         loadCurrentTrackSidecars()
+    }
+
+    // Fork: al empezar la última canción de la cola, se piden ya las siguientes (radio guardada o
+    // autoplay), para que "Siguiente" funcione sin esperar a que acabe.
+    private var forkPrefetchJob: Job? = null
+    private var forkPrefetchedFor: app.naviamp.domain.TrackId? = null
+
+    private fun forkPrefetchIfLast() {
+        val expectedQueue = playback.state.value.queue
+        if (expectedQueue.tracks.isEmpty() || expectedQueue.currentIndex != expectedQueue.tracks.lastIndex) return
+        val settings = stateStore.state.value.shell.playback.settings
+        if (!settings.sonicAutoplayEnabled) return
+        if (stateStore.state.value.shell.connectionSettings.connection.offline) return
+        val provider = providerSource.current() ?: return
+        val currentId = expectedQueue.current?.id ?: return
+        if (forkPrefetchedFor == currentId) return
+        forkPrefetchedFor = currentId
+        forkPrefetchJob?.cancel()
+        forkPrefetchJob = scope.launch {
+            val growth = app.naviamp.domain.sonicautoplay.ForkRadioGrowth
+            val preferSonic = settings.effectiveSonicSimilarityEnabled()
+            val radioId = app.naviamp.domain.settings.ForkRadioSessions.activePlaylistId
+            var matchedRadio: String? = null
+            val radioTracks = if (radioId != null) {
+                val ids = runCatching { provider.playlistTracks(radioId).map { it.id } }.getOrDefault(emptyList())
+                val idSet = ids.toSet()
+                if (ids.isNotEmpty() && expectedQueue.tracks.count { it.id in idSet } >= minOf(3, ids.size)) {
+                    matchedRadio = radioId
+                    runCatching {
+                        growth.candidates(provider, growth.seeds(ids, expectedQueue),
+                            (expectedQueue.tracks.map { it.id } + ids).toSet(), growth.Batch, preferSonic)
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+            } else emptyList()
+            val tracks = radioTracks.ifEmpty {
+                runCatching {
+                    sonicAutoplay.continuationTracks(expectedQueue,
+                        limit = settings.sonicAutoplayMinimumTracks, preferSonicSimilarity = preferSonic)
+                }.getOrDefault(emptyList())
+            }
+            if (tracks.isEmpty() || playback.state.value.queue.current?.id != currentId ||
+                playback.state.value.queue.tracks.size != expectedQueue.tracks.size) return@launch
+            val update = queue.appendSonicContinuationTracks(tracks)
+            if (!update.tracksChanged) return@launch
+            effects.applyQueue(update.queue, clearPreparedNext = true)
+            presenter.publish(display)
+            matchedRadio?.let { id -> scope.launch { runCatching { growth.grow(provider, id, tracks, preferSonic) } } }
+        }
     }
 
     private fun startSonicAutoplayContinuation() {
@@ -620,10 +669,34 @@ class NaviampCorePlaybackController(
         sonicAutoplayJob?.cancel()
         sonicAutoplayJob = scope.launch {
             var diagnostics: app.naviamp.domain.radio.RadioBuildDiagnostics? = null
-            val tracks = sonicAutoplay.continuationTracks(expectedQueue,
-                limit = expectedSettings.sonicAutoplayMinimumTracks,
-                preferSonicSimilarity = expectedSettings.effectiveSonicSimilarityEnabled(),
-                onResult = { diagnostics = it.radioDiagnostics(autoplay = true) })
+            // Fork: si suena una radio guardada ("Radio X"), sigue por sonido desde la semilla + lo último
+            // que sonó, y las canciones nuevas se añaden a su playlist (máx. 50, como Spotify).
+            val forkRadioId = app.naviamp.domain.settings.ForkRadioSessions.activePlaylistId
+            val forkGrowth = app.naviamp.domain.sonicautoplay.ForkRadioGrowth
+            var forkRadioMatched = false
+            val forkTracks = if (forkRadioId != null) {
+                val ids = runCatching { expectedProvider.playlistTracks(forkRadioId).map { it.id } }.getOrDefault(emptyList())
+                val idSet = ids.toSet()
+                val inQueue = expectedQueue.tracks.count { it.id in idSet }
+                if (ids.isNotEmpty() && inQueue >= minOf(3, ids.size)) {
+                    forkRadioMatched = true
+                    runCatching {
+                        forkGrowth.candidates(
+                            expectedProvider,
+                            forkGrowth.seeds(ids, expectedQueue),
+                            (expectedQueue.tracks.map { it.id } + ids).toSet(),
+                            forkGrowth.Batch,
+                            expectedSettings.effectiveSonicSimilarityEnabled(),
+                        )
+                    }.getOrDefault(emptyList())
+                } else emptyList()
+            } else emptyList()
+            val tracks = forkTracks.ifEmpty {
+                sonicAutoplay.continuationTracks(expectedQueue,
+                    limit = expectedSettings.sonicAutoplayMinimumTracks,
+                    preferSonicSimilarity = expectedSettings.effectiveSonicSimilarityEnabled(),
+                    onResult = { diagnostics = it.radioDiagnostics(autoplay = true) })
+            }
             val currentState = playback.state.value
             val currentShell = stateStore.state.value.shell
             val requestIsCurrent =
@@ -647,6 +720,10 @@ class NaviampCorePlaybackController(
             if (!update.tracksChanged) return@launch
             effects.applyQueue(update.queue, clearPreparedNext = true)
             navigate(queue.nextCommand(), automatic = true)
+            if (forkRadioMatched && forkRadioId != null) {
+                val preferSonic = expectedSettings.effectiveSonicSimilarityEnabled()
+                scope.launch { runCatching { forkGrowth.grow(expectedProvider, forkRadioId, tracks, preferSonic) } }
+            }
         }
     }
 
@@ -696,6 +773,7 @@ class NaviampCorePlaybackController(
             !track.isInternetRadioTrack() && !track.id.isDiscoveryPreview()) {
             lastHistoryTrack = historyTrack
             onTrackPlayed(historyTrack.first, track, now)
+            app.naviamp.domain.sonicautoplay.ForkPlayHistory.record(track.id.value, now)
         }
         val presenceReport = reporting.stateReport(
             NaviampPlaybackStateReportRequest(

@@ -114,7 +114,7 @@ class NaviampCoreQueuePlaybackController(
             effects.playQueueSelection(update.queue, update.queue.currentIndex)
         }
         publishNowPlaying()
-        openNowPlaying()
+        // Fork: no abrir el reproductor grande al poner algo; solo si se pulsa el mini reproductor.
         return true
     }
 
@@ -193,7 +193,11 @@ class NaviampCoreMediaTransactions(
 
     suspend fun replayRecentRadio(stream: RecentRadioStream) {
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!queuePlayback.play(stream.sessionTracks.map { it.toTrack() })) return
+        val forkTracks = stream.sessionTracks.map { it.toTrack() }
+        val forkStart = app.naviamp.domain.settings.ForkRadioSessions.pendingStartIndex
+            .also { app.naviamp.domain.settings.ForkRadioSessions.pendingStartIndex = 0 }
+            .coerceIn(0, (forkTracks.size - 1).coerceAtLeast(0))
+        if (!queuePlayback.play(forkTracks, forkStart)) return
         publishRecentRadio(recentRadioStreams.remember(stream))
     }
 
@@ -710,6 +714,31 @@ class NaviampCoreMediaTransactions(
         if (stream == null) return
         val updated = recentRadioStreams.remember(stream.withRadioCoverArtIds(tracks), tracks, sourceId)
         publishRecentRadio(updated)
+        forkSyncRadioPlaylist(stream.label, tracks)
+    }
+
+    /** Fork: guarda la radio como playlist "📻 nombre" en el servidor (máximo 7, borra las viejas). */
+    private suspend fun forkSyncRadioPlaylist(label: String, allTracks: List<Track>) {
+        // Las radios empiezan con 10 canciones justas (y crecen de 10 en 10).
+        val tracks = allTracks.distinctBy { it.id }.take(app.naviamp.domain.sonicautoplay.ForkRadioGrowth.Batch)
+        if (tracks.isEmpty() || label.isBlank()) return
+        val provider = providerSource.current() ?: return
+        runCatching {
+            val name = app.naviamp.domain.settings.ForkRadioPlaylists.playlistName(label)
+            val existing = provider.playlists(500).firstOrNull { it.name == name }
+            val playlistId = if (existing != null) {
+                val current = provider.playlistTracks(existing.id).map { it.id }
+                provider.replacePlaylistTracks(existing.id, current, tracks.map { it.id })
+                existing.id
+            } else {
+                provider.createPlaylist(name, tracks.map { it.id }).id
+            }
+            ForkCloudSync.addRadio(provider, playlistId)
+            app.naviamp.domain.settings.ForkRadioSessions.activePlaylistId = playlistId
+            app.naviamp.domain.settings.ForkRadioSessions.currentPlaylist.value = playlistId
+            // Abrir la playlist de la radio en pantalla (sin cortar la reproducción).
+            app.naviamp.domain.settings.ForkRadioPlaylists.requestOpen(name)
+        }
     }
 
     private fun publishRecentRadio(updated: List<RecentRadioStream>) {

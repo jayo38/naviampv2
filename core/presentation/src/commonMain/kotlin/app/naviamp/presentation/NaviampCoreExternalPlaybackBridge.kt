@@ -430,12 +430,14 @@ class NaviampCoreExternalPlaybackBridge internal constructor(
 
     override fun play() {
         val current = snapshot()
-        if (!current.canPlayPause || current.state == NaviampExternalPlaybackState.Playing) return
+        if (!current.canPlayPause) return
+        // Fork (Nazmo): el "play" de los cascos siempre reanuda la canción en pausa. Antes, si el estado
+        // publicado se había quedado en "sonando" o "cargando", se ignoraba o reiniciaba y se quedaba pillado.
         playback(
-            if (current.state == NaviampExternalPlaybackState.Paused) {
-                NowPlayingPlaybackAction.Resume
-            } else {
+            if (current.state == NaviampExternalPlaybackState.Idle) {
                 NowPlayingPlaybackAction.PlayCurrent
+            } else {
+                NowPlayingPlaybackAction.Resume
             },
         )
     }

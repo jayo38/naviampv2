@@ -150,6 +150,7 @@ internal fun NaviampWindowDropdownMenu(expanded: Boolean, onDismissRequest: () -
         NaviampPopupPresence()
         NaviampMenuActivationEffect(onDismissRequest, properties.dismissOnBackPress)
         var menuBounds by remember { mutableStateOf(Rect.Zero) }
+        var forkLayerCoords by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
         Layout(content = {
             Box(Modifier.padding(32.dp)) {
                 Surface(color = containerColor, shape = shape, shadowElevation = shadowElevation,
@@ -161,9 +162,12 @@ internal fun NaviampWindowDropdownMenu(expanded: Boolean, onDismissRequest: () -
             // Record the complete fixed viewport before transformed content. Native popup geometry
             // must not resize and translate a cached graphics layer after its first picture.
             drawRect(Color.Transparent, blendMode = BlendMode.Src)
-        }.pointerInput(onDismissRequest, properties.dismissOnClickOutside) {
-            detectTapGestures { position ->
-                if (properties.dismissOnClickOutside && !menuBounds.contains(position)) onDismissRequest()
+        }.onGloballyPositioned { forkLayerCoords = it }.pointerInput(onDismissRequest, properties.dismissOnClickOutside) {
+            // Fork (Nazmo): cualquier pulsación fuera del menú lo cierra (antes solo un toque limpio y lejos).
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val inWindow = forkLayerCoords?.localToWindow(down.position) ?: down.position
+                if (properties.dismissOnClickOutside && !menuBounds.contains(inWindow)) onDismissRequest()
             }
         }) { measurables, constraints ->
             val menu = measurables.single().measure(constraints.copy(minWidth = 0, minHeight = 0))

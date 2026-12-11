@@ -55,25 +55,38 @@ internal fun NaviampPlayerWorkspace(
         player(NaviampPlayerPanelLayout.Adaptive)
         return
     }
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            val next = if (layout == WideNowPlayingLayout.Split) WideNowPlayingLayout.Full else WideNowPlayingLayout.Split
-            TextButton(onClick = { onLayoutChanged(next) }, colors = ButtonDefaults.textButtonColors(
-                contentColor = NaviampColors.Dark.primaryText,
-                containerColor = NaviampColors.Dark.controlSurface,
-            ), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                Text(stringResource(if (next == WideNowPlayingLayout.Full) Res.string.player_full_view else Res.string.player_split_view))
+    // Fork (Nazmo): sin barra de "Reproductor completo / Vista dividida"; el reproductor llega hasta arriba
+    // y en la esquina hay una burbuja negra para agrandar o volver a la vista dividida.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        val next = if (layout == WideNowPlayingLayout.Split) WideNowPlayingLayout.Full else WideNowPlayingLayout.Split
+        if (layout == WideNowPlayingLayout.Full) {
+            Box(Modifier.fillMaxSize().testTag("full-player")) { player(NaviampPlayerPanelLayout.Full) }
+        } else {
+            // Fork: contenido a la izquierda y reproductor a la derecha.
+            Row(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier.weight(2f).fillMaxHeight().padding(start = 4.dp).testTag("browser-pane"),
+                ) { browser() }
+                Box(Modifier.weight(1f).fillMaxHeight().testTag("docked-player")) { player(NaviampPlayerPanelLayout.Standalone) }
             }
         }
-        if (layout == WideNowPlayingLayout.Full) {
-            Box(Modifier.weight(1f).fillMaxWidth().testTag("full-player")) { player(NaviampPlayerPanelLayout.Full) }
-        } else {
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                Box(Modifier.weight(1f).fillMaxHeight().testTag("docked-player")) { player(NaviampPlayerPanelLayout.Standalone) }
-                Box(
-                    Modifier.weight(2f).fillMaxHeight().padding(end = 12.dp).testTag("browser-pane"),
-                ) { browser() }
-            }
+        val label = stringResource(if (next == WideNowPlayingLayout.Full) Res.string.player_full_view else Res.string.player_split_view)
+        androidx.compose.material3.IconButton(
+            onClick = { onLayoutChanged(next) },
+            modifier = Modifier
+                // Fork (Nazmo): globito arriba a la izquierda del reproductor (en vista dividida, el reproductor
+                // ocupa el tercio derecho, así que el globito empieza a 2/3 del ancho).
+                .align(Alignment.TopStart)
+                .padding(start = if (layout == WideNowPlayingLayout.Split) maxWidth * 2f / 3f + 10.dp else 10.dp, top = 10.dp)
+                .size(36.dp)
+                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f), androidx.compose.foundation.shape.CircleShape),
+        ) {
+            androidx.compose.material3.Icon(
+                if (layout == WideNowPlayingLayout.Full) NaviampIcons.ExitFullscreen else NaviampIcons.Fullscreen,
+                contentDescription = label,
+                tint = NaviampColors.Dark.primaryText,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.sp
 import app.naviamp.domain.network.KtorSharedHttpClient
 import app.naviamp.domain.network.SharedHttpClient
 import app.naviamp.domain.settings.ApplicationUpdateChannel
@@ -25,6 +26,9 @@ data class NaviampAvailableUpdate(
     val version: String,
     val name: String,
     val releaseUrl: String,
+    /** Fork (Nazmo): descarga directa del APK (Android) y del instalador .exe (Windows). */
+    val apkUrl: String? = null,
+    val windowsUrl: String? = null,
 )
 
 fun interface NaviampApplicationUpdateChecker {
@@ -60,39 +64,43 @@ fun NaviampApplicationUpdateEffect(
     channel: ApplicationUpdateChannel,
     checker: NaviampApplicationUpdateChecker?,
 ) {
-    var availableUpdate by remember { mutableStateOf<NaviampAvailableUpdate?>(null) }
-    val uriHandler = LocalUriHandler.current
-    NaviampUpdateCheckEffect(
-        enabled = enabled,
-        currentVersion = currentVersion,
-        channel = channel,
-        checker = checker,
-        onUpdateAvailable = { availableUpdate = it },
-    )
+    // Fork (Nazmo): se comprueba siempre al abrir la app (y luego cada día), sin depender del canal.
+    // v34: respeta el interruptor "Avisarme de las actualizaciones" (Ajustes → Experiencia).
     LaunchedEffect(enabled) {
-        if (!enabled) availableUpdate = null
+        if (!enabled) return@LaunchedEffect
+        while (true) {
+            ForkUpdate.check(manual = false)
+            delay(NaviampUpdateCheckIntervalMillis)
+        }
     }
-    availableUpdate?.let { update ->
+    ForkUpdateDialog()
+}
+
+/** Fork (Nazmo): "Hay una versión nueva. ¿Actualizar?" — descarga e instala sin pasar por GitHub. */
+@Composable
+fun ForkUpdateDialog() {
+    val uriHandler = LocalUriHandler.current
+    val forkDesktop = LocalNaviampWindowController.current != null
+    val update = ForkUpdate.available
+    if (ForkUpdate.dialogOpen && update != null) {
         NaviampPopupPresence()
         NaviampAlertDialog(
-            onDismissRequest = { availableUpdate = null },
-            title = { Text(stringResource(Res.string.misc2_update_available_title)) },
+            onDismissRequest = { ForkUpdate.dialogOpen = false },
+            title = { Text("Hay una versión nueva de Nazmo", fontSize = 20.sp) },
             text = {
-                Text(stringResource(Res.string.misc2_update_available_message, update.name, currentVersion))
+                Text(
+                    "${update.name}\n\nTienes la ${ForkUpdate.currentVersion}. ¿Quieres actualizar ahora?",
+                    fontSize = 17.sp,
+                )
             },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        availableUpdate = null
-                        uriHandler.openUri(update.releaseUrl)
-                    },
-                ) {
-                    Text(stringResource(Res.string.misc2_view_release))
+                TextButton(onClick = { ForkUpdate.install(update, forkDesktop) { uriHandler.openUri(it) } }) {
+                    Text("Actualizar", fontSize = 18.sp)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { availableUpdate = null }) {
-                    Text(stringResource(Res.string.misc2_later))
+                TextButton(onClick = { ForkUpdate.dialogOpen = false }) {
+                    Text("Más tarde", fontSize = 18.sp)
                 }
             },
         )
@@ -137,21 +145,40 @@ internal suspend fun checkForNaviampUpdate(
             Triple(candidate, tag, version)
         }
         .filter { (_, tag, _) -> isNewerNaviampVersion(tag, currentVersion) }
-        .maxByOrNull { (_, _, version) -> version }
+        .maxWithOrNull { a, b -> if (isNewerNaviampVersion(a.second, b.second)) 1 else if (isNewerNaviampVersion(b.second, a.second)) -1 else 0 }
         ?: return null
     val (releaseJson, tag) = release
     return NaviampAvailableUpdate(
         version = tag,
         name = releaseJson["name"]?.jsonPrimitive?.content?.takeIf { it.isNotBlank() } ?: tag,
         releaseUrl = releaseJson["html_url"]?.jsonPrimitive?.content ?: NaviampReleasesUrl,
+        apkUrl = releaseJson.forkAssetUrl(".apk"),
+        windowsUrl = releaseJson.forkAssetUrl(".exe"),
     )
 }
 
+private fun kotlinx.serialization.json.JsonObject.forkAssetUrl(extension: String): String? =
+    (this["assets"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+        .mapNotNull { it as? kotlinx.serialization.json.JsonObject }
+        .firstOrNull { it["name"]?.jsonPrimitive?.content?.endsWith(extension, ignoreCase = true) == true }
+        ?.get("browser_download_url")?.jsonPrimitive?.content
+
 internal fun isNewerNaviampVersion(candidate: String, current: String): Boolean {
     val candidateVersion = candidate.naviampVersion() ?: return false
-    val currentVersion = current.naviampVersion() ?: return false
-    return candidateVersion > currentVersion
+    val currentVersion = current.naviampVersion() ?: return true
+    // Fork (Nazmo): "v2.13.0-nz.014" es más nueva que "v2.13.0-nz.013", que "v2.13.0-nazmo.11"
+    // y que "2.13.0" a secas. Se compara primero la base de Naviamp y luego el número de Nazmo.
+    val numberCount = maxOf(candidateVersion.numbers.size, currentVersion.numbers.size)
+    repeat(numberCount) { index ->
+        val comparison = candidateVersion.numbers.getOrElse(index) { 0 }
+            .compareTo(currentVersion.numbers.getOrElse(index) { 0 })
+        if (comparison != 0) return comparison > 0
+    }
+    return candidateVersion.forkNumber() > currentVersion.forkNumber()
 }
+
+private fun NaviampVersion.forkNumber(): Int =
+    prerelease?.lastOrNull { it.toIntOrNull() != null }?.toIntOrNull() ?: 0
 
 fun defaultApplicationUpdateChannel(currentVersion: String): ApplicationUpdateChannel =
     if (currentVersion.naviampVersion()?.prerelease != null) {
@@ -202,6 +229,6 @@ private fun String.naviampVersion(): NaviampVersion? {
     return NaviampVersion(numbers, prerelease)
 }
 
-const val NaviampReleasesUrl = "https://github.com/goosepod/naviamp/releases"
-private const val NaviampLatestReleaseApiUrl = "https://api.github.com/repos/goosepod/naviamp/releases?per_page=30"
+const val NaviampReleasesUrl = "https://github.com/jayo38/nazmo/releases"
+private const val NaviampLatestReleaseApiUrl = "https://api.github.com/repos/jayo38/nazmo/releases?per_page=30"
 private const val NaviampUpdateCheckIntervalMillis = 24L * 60L * 60L * 1_000L

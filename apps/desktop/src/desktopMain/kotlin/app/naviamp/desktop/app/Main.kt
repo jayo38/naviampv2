@@ -84,14 +84,14 @@ fun main() {
         Window(
             state = windowState,
             onCloseRequest = { lifecycle.requestClose(::exitApplication) },
-            title = "Naviamp",
+            title = "Nazmo",
             icon = naviampAppIconPainter(),
         ) {
             DisposableEffect(window, windowEffect, windowController) {
                 val observer = windowEffect.attachNativeFullscreenObserver(window, windowController::observe)
                 onDispose { observer.close() }
             }
-            val darkTitleBar = isSystemInDarkTheme()
+            val darkTitleBar = true // Fork: barra de título siempre oscura
             LaunchedEffect(window, darkTitleBar) {
                 configureDesktopWindowIcon(window)
                 configureDesktopWindowAppearance(window, darkTitleBar)
@@ -101,7 +101,16 @@ fun main() {
                 MinDesktopWindowHeightDp.toInt(),
             )
             app.naviamp.ui.NaviampDesktopRasterHost(window, windowState) {
-                DesktopNaviampCoreHost(composition.environment, window, windowController = windowController, lifecycle = lifecycle)
+                // Fork: todo un poco más grande en el PC.
+                val forkDensity = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                        forkDensity.density * 1.15f,
+                        forkDensity.fontScale,
+                    ),
+                ) {
+                    DesktopNaviampCoreHost(composition.environment, window, windowController = windowController, lifecycle = lifecycle)
+                }
             }
         }
     }

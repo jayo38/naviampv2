@@ -4,11 +4,13 @@ import app.naviamp.ui.generated.resources.Res
 import app.naviamp.ui.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,8 +61,9 @@ fun NaviampPlaylistsContent(
 ) {
     PlaylistsContent(
         colors = colors,
+        // Fork: orden por último uso (también desde otros dispositivos), con las fijadas arriba.
         playlists = screen.playlists,
-        recentPlaylistIds = screen.recentPlaylistIds,
+        recentPlaylistIds = ForkUi.recentIds(screen.recentPlaylistIds),
         sortMode = screen.sortMode,
         status = screen.status?.resolve(),
         refreshing = screen.refreshing,
@@ -121,7 +125,15 @@ private fun PlaylistsContent(
             onPlaylistAction(request)
         }
     }
-    val sortedPlaylists = playlists.sortedForPlaylistScreen(sortMode, recentPlaylistIds)
+    ForkUi.pinsVersion
+    // Fork: buscador de playlists bajo "Tu biblioteca".
+    var forkQuery by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val sortedPlaylists = playlists.sortedForPlaylistScreen(sortMode, recentPlaylistIds).let { all ->
+        val q = forkQuery.trim().lowercase()
+        // Las radios solo salen en Tu biblioteca si las has guardado ("Guardar en Tu biblioteca").
+        val visible = all.filter { app.naviamp.domain.settings.ForkCloud.showInLibrary(it.id) }
+        if (q.isEmpty()) visible else visible.filter { it.title.lowercase().contains(q) }
+    }
 
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -161,9 +173,10 @@ private fun PlaylistsContent(
                 )
             }
         }
+        ForkLibrarySearchField(forkQuery, colors) { forkQuery = it }
         Column(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
         ) {
             // A status (loading, offline, a failure) already says why the list is empty.
             if (sortedPlaylists.isEmpty() && status == null) {
@@ -258,6 +271,16 @@ private fun PlaylistsContent(
 internal fun List<SharedMediaItemUi>.sortedForPlaylistScreen(
     sortMode: SharedPlaylistSortMode,
     recentPlaylistIds: List<String>,
+): List<SharedMediaItemUi> {
+    val pins = app.naviamp.domain.settings.ForkCloud.pinned
+    return forkSortedForPlaylistScreen(sortMode, recentPlaylistIds)
+        .sortedBy { pins.indexOf(it.id).let { index -> if (index == -1) Int.MAX_VALUE else index } }
+        .sortedBy { if (it.title == app.naviamp.domain.settings.ForkCloud.LikedName) 0 else 1 }
+}
+
+private fun List<SharedMediaItemUi>.forkSortedForPlaylistScreen(
+    sortMode: SharedPlaylistSortMode,
+    recentPlaylistIds: List<String>,
 ): List<SharedMediaItemUi> = when (sortMode) {
     SharedPlaylistSortMode.Alphabetical -> sortedBy { it.title.lowercase() }
     SharedPlaylistSortMode.RecentlyPlayed -> sortedWith(
@@ -297,6 +320,7 @@ private fun PlaylistSortIconButton(
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 private fun PlaylistListRow(
     playlist: SharedMediaItemUi,
     colors: NaviampColors,
@@ -308,25 +332,56 @@ private fun PlaylistListRow(
     onDuplicateSmartPlaylist: () -> Unit,
 ) {
     val duplicateSmartPlaylistLabel = stringResource(Res.string.playlists_duplicate_smart)
+    // Fork: fila estilo Spotify (portada más grande, sin caja); mantener pulsado = menú (v31).
+    val forkPinned = playlist.id in app.naviamp.domain.settings.ForkCloud.pinned
+    // Tamaño fijo y compacto, como Spotify: no crece con la letra grande del sistema.
+    val forkFs = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    // Al pulsar se aclara bien la fila; al fijar/desfijar, la fila se ilumina un momento en verde.
+    val forkPress = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val forkPressed by forkPress.collectIsPressedAsState()
+    val forkHaptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val forkFlash = ForkUi.flashId == playlist.id
+    androidx.compose.runtime.LaunchedEffect(forkFlash, ForkUi.pinsVersion) {
+        if (forkFlash) { kotlinx.coroutines.delay(1200); if (ForkUi.flashId == playlist.id) ForkUi.flashId = null }
+    }
+    var forkMenu by remember { mutableStateOf(false) }
+    // v31: mantener pulsado abre el menú ⋮ (con "Fijar arriba"); la fila queda resaltada mientras.
+    val forkRowMenuKey = remember { ForkUi.newMenuKey() }
+    val forkRowColor by androidx.compose.animation.animateColorAsState(
+        when {
+            forkPressed || ForkUi.menuOpenKey == forkRowMenuKey -> Color.White.copy(alpha = 0.18f)
+            forkFlash -> colors.accent.copy(alpha = 0.22f)
+            else -> Color.Transparent
+        },
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(5.dp))
-            .background(Color.Black.copy(alpha = 0.12f))
-            .clickable {
-                onAction(playlist.playlistRequest(NaviampPlaylistMediaCommand.Select))
-            }
-            .padding(horizontal = 8.dp, vertical = 7.dp),
+            .clip(RoundedCornerShape(6.dp))
+            .background(forkRowColor)
+            .forkSecondaryClick { forkMenu = true }
+            .combinedClickable(
+                interactionSource = forkPress,
+                indication = null,
+                onClick = { onAction(playlist.playlistRequest(NaviampPlaylistMediaCommand.Select)) },
+                onLongClick = {
+                    forkHaptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    ForkUi.requestLongPressMenu(forkRowMenuKey)
+                },
+            )
+            .padding(horizontal = 2.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        MultiCoverArt(
+        if (playlist.title == app.naviamp.domain.settings.ForkCloud.LikedName) {
+            ForkLikedArt(64.dp)
+        } else MultiCoverArt(
             colors = colors,
             covers = listOfNotNull(playlist.coverArtUrl).ifEmpty { playlist.coverArtUrls },
-            size = 44.dp,
+            size = 64.dp,
             mediaKind = SharedMediaItemKind.Playlist,
         )
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (playlist.isSmartPlaylist) {
                     Icon(
@@ -339,7 +394,8 @@ private fun PlaylistListRow(
                 Text(
                     naviampMediaText(playlist.title),
                     color = colors.primaryText,
-                    fontSize = 13.sp,
+                    fontSize = (17.5f / forkFs).sp,
+                    lineHeight = (21f / forkFs).sp,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -351,45 +407,44 @@ private fun PlaylistListRow(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 val offline = playlist.offlineAvailability
+                if (forkPinned || playlist.title == app.naviamp.domain.settings.ForkCloud.LikedName) {
+                    Icon(ForkUi.PinIcon, contentDescription = "Fijada", tint = colors.accent, modifier = Modifier.size(17.dp).padding(end = 3.dp))
+                }
                 Text(
-                    offline?.let { offlineAvailabilityLabel(it) } ?: playlist.subtitle,
+                    offline?.let { offlineAvailabilityLabel(it) } ?: (playlist.trackCount?.let { "Lista • $it canciones" } ?: playlist.subtitle),
                     color = colors.secondaryText,
-                    fontSize = 11.sp,
+                    fontSize = (14.5f / forkFs).sp,
+                    lineHeight = (18f / forkFs).sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                MiniPlayerIconButton(
-                    colors,
-                    offline == null || offline.availableCount > 0,
-                    NaviampTransportIcons.Play,
-                    stringResource(Res.string.playlists_play),
-                    onClick = {
-                        onAction(playlist.playlistDetailRequest(NaviampPlaylistDetailCommand.Play(shuffle = false)))
-                    },
-                    size = 28.dp,
-                )
-                Spacer(Modifier.width(naviampTouchTargetGap(28.dp)))
-                MiniPlayerIconButton(
-                    colors,
-                    if (offline == null) playlist.meta != "1 track" else offline.availableCount > 1,
-                    NaviampTransportIcons.Shuffle,
-                    stringResource(Res.string.playlists_shuffle),
-                    onClick = {
-                        onAction(playlist.playlistDetailRequest(NaviampPlaylistDetailCommand.Play(shuffle = true)))
-                    },
-                    size = 28.dp,
-                )
-                // The row's overflow button sits right after this column.
-                Spacer(Modifier.width(naviampTouchTargetGap(28.dp)))
             }
         }
         NaviampRowOverflowMenu(
             colors = colors,
-            items = (playlist.offlineAvailability?.let { offline ->
+            buttonSize = 44.dp,
+            iconSize = 24.dp,
+            openForTrackId = forkRowMenuKey,
+            items = listOf(
+                NaviampRowMenuItem(
+                    if (forkPinned) "Quitar de fijadas" else "Fijar arriba",
+                    ForkUi.PinIcon,
+                    { ForkUi.togglePin(playlist.id); ForkUi.flashId = playlist.id },
+                ),
+            ) + (if (playlist.id in app.naviamp.domain.settings.ForkCloud.radios) listOf(
+                NaviampRowMenuItem("Quitar de Tu biblioteca", ForkUi.LibraryIcon, {
+                    @OptIn(kotlin.time.ExperimentalTime::class)
+                    val now = kotlin.time.Clock.System.now().toEpochMilliseconds()
+                    app.naviamp.domain.settings.ForkCloud.setKept(playlist.id, false, now)
+                    ForkUi.pinsVersion += 1
+                    ForkUi.refreshPlaylists()
+                }),
+            ) else emptyList()) + (playlist.offlineAvailability?.let { offline ->
                 playlistRowActions(canAddToQueue = capabilities.canAddToQueue && offline.availableCount > 0)
             } ?: playlistRowActions(
-                canDownload = capabilities.canDownload,
+                // Fork (Nazmo): un solo botón. "Descargar" (que se mantiene al día) ↔ "Borrar descarga".
+                canDownload = capabilities.canDownload && !capabilities.canKeepDownloaded,
                 canKeepDownloaded = capabilities.canKeepDownloaded,
                 keepDownloadedActive = playlist.keepDownloadedActive,
                 canAddToQueue = capabilities.canAddToQueue,
@@ -443,6 +498,7 @@ private fun PlaylistListRow(
                 }
             },
         )
+        ForkPlaylistContextMenu(playlist, colors, forkMenu, recent = false) { forkMenu = false }
     }
 }
 
@@ -698,6 +754,7 @@ private fun PlaylistDetailContent(
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box {
             MultiCoverArt(
                 colors = colors,
                 covers = listOfNotNull(detail.playlist.coverArtUrl).ifEmpty {
@@ -706,6 +763,8 @@ private fun PlaylistDetailContent(
                 size = 96.dp,
                 mediaKind = SharedMediaItemKind.Playlist,
             )
+                ForkUi.downloadProgressFor(detail.playlist.title)?.let { ForkDownloadRing(it, 96.dp) }
+            }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                 val offline = detail.playlist.offlineAvailability
                 Text(offline?.let { offlineAvailabilityLabel(it) } ?: detail.playlist.subtitle, color = colors.secondaryText, fontSize = 12.sp)
@@ -714,48 +773,59 @@ private fun PlaylistDetailContent(
                     Text(it, color = colors.secondaryText, fontSize = 11.sp,
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
-                NaviampResponsiveActionRow(
-                    colors = colors,
-                    actions = if (offline != null) buildList {
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_play), NaviampTransportIcons.Play, onPlayPlaylist, offline.availableCount > 0))
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_shuffle), NaviampTransportIcons.Shuffle, onShufflePlaylist, offline.availableCount > 1))
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_add_to_queue), NaviampIcons.Queue, onAddPlaylistToQueue, offline.availableCount > 0))
-                        add(NaviampDetailAction(stringResource(Res.string.misc2_playback_profile), NaviampIcons.Settings, { playbackProfileOpen = true }, offline.availableCount > 0))
-                    } else buildList {
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_play), NaviampTransportIcons.Play, onPlayPlaylist, detail.tracks.isNotEmpty()))
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_shuffle), NaviampTransportIcons.Shuffle, onShufflePlaylist, detail.tracks.size > 1))
-                        if (detail.playlist.isSmartPlaylist && detail.playlist.canManagePlaylist) {
-                            add(
-                                NaviampDetailAction(
-                                    editSmartPlaylistLabel,
-                                    NaviampIcons.Brain,
-                                    requestSmartPlaylistEdit,
-                                    enabled = !smartPlaylistLoading,
-                                ),
-                            )
-                        } else if (detail.playlist.canEditPlaylist) {
-                            add(NaviampDetailAction(stringResource(Res.string.playlists_rename_title), NaviampIcons.Edit, { renameOpen = true }))
-                        }
-                        if (detail.playlist.isSmartPlaylist) {
-                            add(
-                                NaviampDetailAction(
-                                    duplicateSmartPlaylistLabel,
-                                    NaviampIcons.Duplicate,
-                                    { smartPlaylistEditor.request(detail.playlist, SmartPlaylistEditorMode.Duplicate) },
-                                    enabled = !smartPlaylistLoading,
-                                ),
-                            )
-                        }
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_add_to_queue), NaviampIcons.Queue, onAddPlaylistToQueue, detail.tracks.isNotEmpty()))
-                        add(NaviampDetailAction(stringResource(Res.string.playlists_download), NaviampIcons.Downloads, onDownloadPlaylist, detail.tracks.isNotEmpty()))
-                        add(NaviampDetailAction(stringResource(Res.string.misc2_playback_profile), NaviampIcons.Settings, { playbackProfileOpen = true }, detail.tracks.isNotEmpty()))
-                        if (!detail.playlist.isSmartPlaylist) {
-                            add(NaviampDetailAction(stringResource(Res.string.playlists_add_to_playlist), NaviampIcons.Playlist, { addToPlaylistOpen = true }, detail.tracks.isNotEmpty()))
-                            if (detail.playlist.canEditPlaylist) add(NaviampDetailAction(stringResource(Res.string.playlists_bulk_tools_title), NaviampIcons.Settings, { bulkToolsOpen = true }, detail.tracks.isNotEmpty()))
-                        }
-                        if (detail.playlist.canManagePlaylist) add(NaviampDetailAction(stringResource(Res.string.playlists_delete_title), NaviampIcons.Trash, { deleteOpen = true }))
-                    },
-                )
+                // Fork (Nazmo): Play grande (verde, icono negro) y Aleatorio a la derecha; el resto en el ⋮.
+                val forkCanPlay = if (offline != null) offline.availableCount > 0 else detail.tracks.isNotEmpty()
+                val forkCanShuffle = if (offline != null) offline.availableCount > 1 else detail.tracks.size > 1
+                val forkMenuItems = if (offline != null) listOf(
+                    NaviampRowMenuItem(stringResource(Res.string.playlists_add_to_queue), NaviampIcons.Queue, onAddPlaylistToQueue, forkCanPlay),
+                ) else buildList {
+                    add(NaviampRowMenuItem(stringResource(Res.string.playlists_add_to_queue), NaviampIcons.Queue, onAddPlaylistToQueue, forkCanPlay))
+                    add(NaviampRowMenuItem(stringResource(Res.string.playlists_download), NaviampIcons.Downloads, onDownloadPlaylist, forkCanPlay))
+                    if (!detail.playlist.isSmartPlaylist) {
+                        add(NaviampRowMenuItem(stringResource(Res.string.playlists_add_to_playlist), NaviampIcons.Playlist, { addToPlaylistOpen = true }, forkCanPlay))
+                    }
+                    if (detail.playlist.isSmartPlaylist && detail.playlist.canManagePlaylist) {
+                        add(NaviampRowMenuItem(editSmartPlaylistLabel, NaviampIcons.Brain, requestSmartPlaylistEdit, !smartPlaylistLoading))
+                    } else if (detail.playlist.canEditPlaylist) {
+                        add(NaviampRowMenuItem(stringResource(Res.string.playlists_rename_title), NaviampIcons.Edit, { renameOpen = true }))
+                    }
+                    if (detail.playlist.isSmartPlaylist) {
+                        add(NaviampRowMenuItem(duplicateSmartPlaylistLabel, NaviampIcons.Duplicate, { smartPlaylistEditor.request(detail.playlist, SmartPlaylistEditorMode.Duplicate) }, !smartPlaylistLoading))
+                    }
+                    if (detail.playlist.canManagePlaylist) add(NaviampRowMenuItem(stringResource(Res.string.playlists_delete_title), NaviampIcons.Trash, { deleteOpen = true }))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    NaviampRowOverflowMenu(colors = colors, items = forkMenuItems, buttonSize = 44.dp, iconSize = 26.dp)
+                    Box(Modifier.weight(1f))
+                    androidx.compose.material3.IconButton(
+                        onClick = { ForkUi.playingFrom = detail.playlist.title to detail.tracks.map { it.id }.toSet(); onShufflePlaylist() },
+                        enabled = forkCanShuffle,
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Icon(
+                            NaviampTransportIcons.Shuffle,
+                            contentDescription = stringResource(Res.string.playlists_shuffle),
+                            tint = colors.primaryText,
+                            modifier = Modifier.size(26.dp),
+                        )
+                    }
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                            .size(56.dp)
+                            .clip(androidx.compose.foundation.shape.CircleShape)
+                            .background(if (forkCanPlay) androidx.compose.ui.graphics.Color(0xFF1DB954) else colors.mutedText)
+                            .clickable(enabled = forkCanPlay) { ForkUi.playingFrom = detail.playlist.title to detail.tracks.map { it.id }.toSet(); onPlayPlaylist() },
+                    ) {
+                        Icon(
+                            NaviampTransportIcons.Play,
+                            contentDescription = stringResource(Res.string.playlists_play),
+                            tint = androidx.compose.ui.graphics.Color.Black,
+                            modifier = Modifier.size(30.dp),
+                        )
+                    }
+                }
                 SmartPlaylistEditorLoadFailureText(smartPlaylistEditor.failure, colors)
                 playbackProfileStatus?.let { message ->
                     Text(message, color = colors.secondaryText, fontSize = 11.sp)
@@ -765,23 +835,29 @@ private fun PlaylistDetailContent(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(detailScrollState),
+                .verticalScroll(detailScrollState).padding(bottom = ForkUi.bottomOverlay),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-        androidx.compose.runtime.key(detail.playlist.id) {
+        val forkSortVersion by app.naviamp.domain.settings.ForkCloud.sortsVersion.collectAsState()
+        val forkSort = remember(detail.playlist.id, forkSortVersion) { app.naviamp.domain.settings.ForkCloud.sortOf(detail.playlist.id) }
+        val forkTracks = remember(detail.tracks, forkSort) { forkSortedTracks(detail.tracks, forkSort) }
+        ForkPlaylistSortBar(colors, forkSort) { mode ->
+            app.naviamp.domain.settings.ForkCloud.setSort(detail.playlist.id, mode, kotlin.time.Clock.System.now().toEpochMilliseconds())
+        }
+        androidx.compose.runtime.key(detail.playlist.id, forkSort) {
             if (detail.playlist.offlineAvailability != null) {
                 OfflinePlaylistTrackList(
                     colors = colors,
-                    tracks = detail.tracks,
-                    onTrackSelected = onTrackSelected,
+                    tracks = forkTracks,
+                    onTrackSelected = { track -> ForkUi.playingFrom = detail.playlist.title to detail.tracks.map { it.id }.toSet(); onTrackSelected(track) },
                     onTrackAction = onTrackAction,
                     capabilities = trackCapabilities,
                 )
             } else if (detail.playlist.isSmartPlaylist || !detail.playlist.canEditPlaylist) {
                 SmartPlaylistTrackList(
                     colors = colors,
-                    tracks = detail.tracks,
-                    onTrackSelected = onTrackSelected,
+                    tracks = forkTracks,
+                    onTrackSelected = { track -> ForkUi.playingFrom = detail.playlist.title to detail.tracks.map { it.id }.toSet(); onTrackSelected(track) },
                     onTrackAction = onTrackAction,
                     capabilities = trackCapabilities,
                     playlistChoices = playlistChoices.filterNot { it.id == detail.playlist.id },
@@ -790,8 +866,8 @@ private fun PlaylistDetailContent(
             } else {
                 StandardPlaylistManagementList(
                     colors = colors,
-                    initialTracks = detail.tracks,
-                    onTrackSelected = onTrackSelected,
+                    initialTracks = forkTracks,
+                    onTrackSelected = { track -> ForkUi.playingFrom = detail.playlist.title to detail.tracks.map { it.id }.toSet(); onTrackSelected(track) },
                     onSave = { tracks -> onUpdateStandardPlaylist(detail.playlist, detail.tracks, tracks) },
                     onSaveWithBaseline = { baseline, tracks -> onUpdateStandardPlaylist(detail.playlist, baseline, tracks) },
                     onTrackAction = onTrackAction,
@@ -1069,4 +1145,72 @@ fun DeletePlaylistDialog(
         titleContentColor = colors.primaryText,
         textContentColor = colors.secondaryText,
     )
+}
+
+
+/** Fork: caja de búsqueda compacta para filtrar playlists de "Tu biblioteca". */
+@Composable
+private fun ForkLibrarySearchField(query: String, colors: NaviampColors, onChange: (String) -> Unit) {
+    val fs = androidx.compose.ui.platform.LocalDensity.current.fontScale
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color.White.copy(alpha = 0.09f))
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+    ) {
+        Icon(ForkUi.SearchOutline, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(18.dp))
+        Box(Modifier.weight(1f)) {
+            if (query.isEmpty()) {
+                Text("Buscar en Tu biblioteca", color = colors.secondaryText, fontSize = (14f / fs).sp, maxLines = 1)
+            }
+            androidx.compose.foundation.text.BasicTextField(
+                value = query,
+                onValueChange = onChange,
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(color = colors.primaryText, fontSize = (14f / fs).sp),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(colors.accent),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (query.isNotEmpty()) {
+            Icon(
+                NaviampIcons.Close, contentDescription = "Borrar", tint = colors.secondaryText,
+                modifier = Modifier.size(18.dp).clickable { onChange("") },
+            )
+        }
+    }
+}
+
+
+/** Fork (Nazmo): orden para ver la playlist. "" = el de la playlist. */
+internal fun forkSortedTracks(tracks: List<SharedTrackRowUi>, mode: String): List<SharedTrackRowUi> = when (mode) {
+    "name+" -> tracks.sortedBy { it.title.lowercase() }
+    "name-" -> tracks.sortedByDescending { it.title.lowercase() }
+    "date-" -> tracks.asReversed().toList()
+    else -> tracks
+}
+
+/** Fork (Nazmo): dos botones, Nombre y Fecha. Pulsar = ↑; volver a pulsar = ↓. */
+@Composable
+private fun ForkPlaylistSortBar(colors: NaviampColors, mode: String, onModeChanged: (String) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        listOf("name" to "Nombre", "date" to "Fecha").forEach { (key, label) ->
+            val active = mode.startsWith(key) || (key == "date" && mode.isEmpty())
+            val descending = mode == "$key-"
+            Text(
+                label + if (active) (if (descending) "  ↓" else "  ↑") else "",
+                color = if (active) androidx.compose.ui.graphics.Color.Black else colors.primaryText,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(if (active) colors.primaryText else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.14f))
+                    .clickable { onModeChanged(if (active && !descending) "$key-" else "$key+") }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+    }
 }

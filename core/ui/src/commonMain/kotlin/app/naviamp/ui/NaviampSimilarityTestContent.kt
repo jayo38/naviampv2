@@ -179,15 +179,6 @@ fun NaviampRadioNotice(
     systemInsets: WindowInsets = WindowInsets.safeDrawing,
     onLifetime: (NaviampTimedNoticeAction, Long?) -> Unit = { _, _ -> },
 ) {
-    // Shown above the inset-aware shell at the bottom edge, so only the bottom and side bars can overlap it.
-    Row(
-        modifier.timedNotice(result, onLifetime).background(colors.background)
-            .naviampContentInsets(systemInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-            .padding(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(radioNoticeText(result), color = colors.primaryText, modifier = Modifier.weight(1f))
-        TextButton(onClick = onDismiss) { Text(stringResource(Res.string.common_close)) }
-    }
+    // Fork: aviso pequeño y translúcido que se cierra solo.
+    ForkToast(text = radioNoticeText(result), onDismiss = onDismiss, modifier = modifier.timedNotice(result, onLifetime))
 }

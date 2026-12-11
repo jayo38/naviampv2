@@ -8,9 +8,9 @@ import javax.swing.SwingUtilities
 
 /** Desktop OS appearance facts applied before AWT creates the application and per-window chrome. */
 fun configureDesktopHostAppearance() {
-    System.setProperty("compose.application.name", "Naviamp")
+    System.setProperty("compose.application.name", "Nazmo")
     System.setProperty("apple.awt.application.name", "Naviamp")
-    System.setProperty("sun.awt.application.name", "Naviamp")
+    System.setProperty("sun.awt.application.name", "Nazmo")
     if (isMacOs()) System.setProperty("apple.awt.application.appearance", "system")
 }
 

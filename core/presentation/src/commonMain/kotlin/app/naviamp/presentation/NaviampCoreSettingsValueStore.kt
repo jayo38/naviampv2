@@ -92,6 +92,9 @@ internal fun naviampCoreSettingsValueCatalogWithoutMigration(
     values: NaviampCoreSettingsValueStore,
     json: Json,
 ): NaviampCoreSettingsValueCatalog {
+    app.naviamp.domain.settings.ForkRecentUse.stamps = readForkRecentUse(values, json)
+    app.naviamp.domain.settings.ForkPrefs.reader = { key -> values.read(key) }
+    app.naviamp.domain.settings.ForkPrefs.writer = { key, value -> values.write(key, value) }
     return NaviampCoreSettingsValueCatalog(
         savePlayback = { write(values, json, KeyPlayback, it.normalized()) },
         storedSettings = NaviampCoreStoredSettings(
@@ -113,9 +116,14 @@ internal fun naviampCoreSettingsValueCatalogWithoutMigration(
                 val stored = read(values, json, KeyRecentRadio, emptyList<RecentRadioStream>())
                 val reconciled = app.naviamp.domain.radio.reconciledRecentRadioStreams(stored)
                 if (stored != reconciled) write(values, json, KeyRecentRadio, reconciled)
+                app.naviamp.domain.settings.ForkRadioSessions.remember(reconciled)
                 reconciled
             },
-            saveRecentRadioStreams = { write(values, json, KeyRecentRadio, app.naviamp.domain.radio.reconciledRecentRadioStreams(it)) },
+            saveRecentRadioStreams = {
+                write(values, json, KeyRecentRadio, app.naviamp.domain.radio.reconciledRecentRadioStreams(it))
+                app.naviamp.domain.settings.ForkRadioSessions.remember(it)
+                it.firstOrNull()?.let { head -> stampForkRecentUse(values, json, app.naviamp.domain.settings.ForkRecentUse.radioKey(head.id)) }
+            },
             loadRecentInternetRadioStations = {
                 read(values, json, KeyRecentInternetRadio, emptyList<SavedInternetRadioStation>())
             },
@@ -125,7 +133,10 @@ internal fun naviampCoreSettingsValueCatalogWithoutMigration(
             },
             saveSyncRuntime = { write(values, json, KeySyncRuntime, it.normalized()) },
             loadRecentPlaylistIds = { read(values, json, KeyRecentPlaylists, emptyList<String>()) },
-            saveRecentPlaylistIds = { write(values, json, KeyRecentPlaylists, it) },
+            saveRecentPlaylistIds = {
+                write(values, json, KeyRecentPlaylists, it)
+                it.firstOrNull()?.let { head -> stampForkRecentUse(values, json, app.naviamp.domain.settings.ForkRecentUse.playlistKey(head)) }
+            },
         ),
     )
 }
@@ -156,4 +167,19 @@ internal const val KeyRecentRadio = "naviamp.recentRadio"
 internal const val KeyRecentInternetRadio = "naviamp.recentInternetRadio"
 internal const val KeySyncRuntime = "naviamp.syncRuntime"
 internal const val KeyRecentPlaylists = "naviamp.recentPlaylists"
+internal const val KeyForkRecentUse = "naviamp.fork.recentUse"
+
+private fun readForkRecentUse(values: NaviampCoreSettingsValueStore, json: Json): Map<String, Long> =
+    values.read(KeyForkRecentUse)
+        ?.let { encoded ->
+            runCatching { json.decodeFromString(MapSerializer(String.serializer(), Long.serializer()), encoded) }.getOrNull()
+        }
+        .orEmpty()
+
+private fun stampForkRecentUse(values: NaviampCoreSettingsValueStore, json: Json, key: String) {
+    val updated = (app.naviamp.domain.settings.ForkRecentUse.stamps + (key to naviampNowEpochMillis()))
+        .entries.sortedByDescending { it.value }.take(200).associate { it.key to it.value }
+    app.naviamp.domain.settings.ForkRecentUse.stamps = updated
+    values.write(KeyForkRecentUse, json.encodeToString(MapSerializer(String.serializer(), Long.serializer()), updated))
+}
 internal const val KeyProviderIdentityVersions = "naviamp.providerIdentityVersions"

@@ -173,14 +173,14 @@ suspend fun seededRadioExpansionResult(
 
 fun libraryRadioRequest(): RadioRequest =
     RadioRequest(
-        label = "Library radio",
+        label = "Radio de tu biblioteca",
         recentRadioStream = libraryRecentRadioStream(),
         loadTracks = { radioService -> radioService.libraryRadio() },
     )
 
 fun genreRadioRequest(genre: Genre): RadioRequest =
     RadioRequest(
-        label = "${genre.name} radio",
+        label = "Radio ${genre.name}",
         recentRadioStream = genreRecentRadioStream(genre),
         loadTracks = { radioService -> radioService.genreRadio(genre.name) },
     )
@@ -209,7 +209,7 @@ fun genreMixRadioRequest(genres: List<Genre>): RadioRequest {
 
 fun decadeRadioRequest(fromYear: Int, toYear: Int): RadioRequest =
     RadioRequest(
-        label = "$fromYear-$toYear radio",
+        label = "Radio $fromYear-$toYear",
         recentRadioStream = decadeRecentRadioStream(fromYear, toYear),
         loadTracks = { radioService -> radioService.decadeRadio(fromYear, toYear) },
     )
@@ -219,7 +219,7 @@ fun trackRadioRequest(
     preferSonicSimilarity: Boolean = false,
 ): SeededRadioRequest =
     SeededRadioRequest(
-        label = "${track.title} radio",
+        label = app.naviamp.domain.settings.forkRadioLabel(track.title),
         seedTrack = track,
         recentRadioStream = trackRecentRadioStream(track),
         loadRest = { radioService -> radioService.trackRadio(track, preferSonicSimilarity) },
@@ -230,7 +230,7 @@ fun randomAlbumSeededRadioRequest(
     seedTrack: Track,
 ): SeededRadioRequest =
     SeededRadioRequest(
-        label = "${album.title} radio",
+        label = app.naviamp.domain.settings.forkRadioLabel(album.title),
         seedTrack = seedTrack,
         recentRadioStream = randomAlbumRecentRadioStream(album),
         loadRest = { radioService -> radioService.albumRadio(album.id) },
@@ -241,7 +241,7 @@ fun artistSeededRadioRequest(
     seedTrack: Track,
 ): SeededRadioRequest =
     SeededRadioRequest(
-        label = "${artist.name} radio",
+        label = "Radio ${artist.name}",
         seedTrack = seedTrack,
         recentRadioStream = artistRecentRadioStream(artist),
         loadRest = { radioService -> radioService.artistRadio(artist.id) },
@@ -280,7 +280,7 @@ fun albumSeededRadioRequest(
     loadedAlbumTracks: List<Track> = emptyList(),
 ): SeededRadioRequest =
     SeededRadioRequest(
-        label = "${album.title} radio",
+        label = app.naviamp.domain.settings.forkRadioLabel(album.title),
         seedTrack = seedTrack,
         recentRadioStream = albumRecentRadioStream(album),
         loadRest = { radioService -> radioService.albumRadio(album.id, loadedAlbumTracks) },
@@ -301,9 +301,10 @@ fun albumHomeMixSeededRadioRequest(
     preferSonicSimilarity: Boolean = false,
 ): SeededRadioRequest =
     SeededRadioRequest(
-        label = "${album.title} radio",
+        // Fork: se llama como el mix que pinchaste ("Mix de Trueno"), no como su primera canción.
+        label = "Mix de ${album.artistName.trim()}",
         seedTrack = seedTrack,
-        recentRadioStream = trackRecentRadioStream(seedTrack),
+        recentRadioStream = trackRecentRadioStream(seedTrack).copy(label = "Mix de ${album.artistName.trim()}"),
         loadRest = { radioService ->
             // Artist-run tuning can widen track radio with the seed artist's catalog; a mix must
             // still never turn into the seed album, so its own tracks are excluded.
@@ -347,7 +348,7 @@ fun popularTracksRadioRequest(
         .take(seedLimit.coerceAtLeast(0))
     val seedTrack = popularTracks.firstOrNull() ?: return null
     return SeededRadioRequest(
-        label = "${seedTrack.artistName} popular tracks radio",
+        label = "Radio éxitos de ${seedTrack.artistName}",
         seedTrack = seedTrack,
         recentRadioStream = popularTracksRecentRadioStream(seedTrack).copy(stationSeedIds = popularTracks.map { it.id.value }),
         loadRest = { radioService ->

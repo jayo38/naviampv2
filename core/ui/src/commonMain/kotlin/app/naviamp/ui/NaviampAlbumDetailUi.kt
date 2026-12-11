@@ -310,7 +310,7 @@ private fun AlbumDetailContent(
             verticalArrangement = Arrangement.spacedBy(5.dp),
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
         ) {
             NaviampProviderDescription(detail.information, detail.album.id, colors)
             val reservePopularIndicatorSpace = detail.tracks.any { it.popular }

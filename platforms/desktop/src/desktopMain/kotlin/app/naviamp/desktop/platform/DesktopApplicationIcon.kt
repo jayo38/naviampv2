@@ -16,7 +16,16 @@ fun configureDesktopApplicationIcon() {
 
 /** Applies the packaged image to an individual AWT window, including Windows title-bar chrome. */
 fun configureDesktopWindowIcon(window: Window) {
-    desktopApplicationIcon()?.let(window::setIconImage)
+    // Fork: varios tamaños nítidos para que Windows no escale el icono (barra de título y tareas).
+    val sized = listOf(16, 20, 24, 32, 40, 48, 64, 128, 256).mapNotNull { size ->
+        runCatching {
+            DesktopApplicationIconResource::class.java.classLoader
+                .getResource("icons/nazmo-$size.png")
+                ?.let(ImageIO::read)
+        }.getOrNull()
+    }
+    if (sized.isNotEmpty()) window.iconImages = sized
+    else desktopApplicationIcon()?.let(window::setIconImage)
 }
 
 internal fun desktopApplicationIcon() = runCatching {

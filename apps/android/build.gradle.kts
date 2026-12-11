@@ -59,8 +59,8 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".v2test"
-            versionNameSuffix = "-v2test"
-            resValue("string", "app_name", "Naviamp v2 Test")
+            versionNameSuffix = "-nz." + (System.getenv("NAZMO_BUILD") ?: "000")
+            resValue("string", "app_name", "Nazmo")
             val escapedConnectDebugHost = connectDebugHost.get()
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"")

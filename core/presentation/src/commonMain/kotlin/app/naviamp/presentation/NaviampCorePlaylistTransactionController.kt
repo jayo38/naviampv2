@@ -176,7 +176,6 @@ class NaviampCorePlaylistTransactionController(
                 is NaviampPlaylistDetailCommand.Play -> {
                     val tracks = provider.playlistTracks(playlist.id).requireNotEmpty(playlist)
                     playback.play(playlist, tracks, command.shuffle)
-                    openNowPlaying()
                     recordPlayed(playlist.id)
                 }
                 NaviampPlaylistDetailCommand.AddToQueue ->
@@ -251,7 +250,6 @@ class NaviampCorePlaylistTransactionController(
                     if (tracks.isEmpty()) return publishStatus(NaviampLabel.Resolved(messages.offlineNothingPlayable()))
                     playback.play(playlist, tracks, command.shuffle)
                     publishStatus(null)
-                    openNowPlaying()
                     recordPlayed(playlist.id)
                 }
                 NaviampPlaylistDetailCommand.AddToQueue -> {
@@ -413,6 +411,11 @@ class NaviampCorePlaylistTransactionController(
     }
 
     private suspend fun recordPlayed(playlistId: String) {
+        // Fork: recordar si lo que suena es una radio guardada, para que crezca sola al acabarse.
+        app.naviamp.domain.settings.ForkRadioSessions.activePlaylistId =
+            playlistId.takeIf { it in app.naviamp.domain.settings.ForkCloud.radios }
+        app.naviamp.domain.settings.ForkRadioSessions.currentPlaylist.value = playlistId
+        providerSource.current()?.let { provider -> ForkCloudSync.touch(provider, playlistId) }
         val current = stateStore.state.value.shell.playlists.recentPlaylistIds
         val updated = history.recordPlayed(current, playlistId)
         stateStore.updateShell { shell ->

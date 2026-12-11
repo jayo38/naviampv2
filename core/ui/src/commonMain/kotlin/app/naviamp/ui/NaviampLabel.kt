@@ -46,7 +46,7 @@ fun NaviampLabel.resolve(): String = when (this) {
     is NaviampLabel.Resource ->
         if (arguments.isEmpty()) stringResource(resource) else stringResource(resource, *resolvedArguments(arguments))
     is NaviampLabel.Plural -> pluralStringResource(resource, quantity, *resolvedArguments(arguments))
-    is NaviampLabel.Resolved -> text
+    is NaviampLabel.Resolved -> forkFriendlyError(text)
     is NaviampLabel.Status -> label.resolve()
 }
 
@@ -55,16 +55,34 @@ suspend fun NaviampLabel.load(): String = when (this) {
     is NaviampLabel.Resource ->
         if (arguments.isEmpty()) naviampString(resource) else naviampString(resource, *loadedArguments(arguments))
     is NaviampLabel.Plural -> naviampPluralString(resource, quantity, *loadedArguments(arguments))
-    is NaviampLabel.Resolved -> text
+    is NaviampLabel.Resolved -> forkFriendlyError(text)
     is NaviampLabel.Status -> label.load()
 }
 
 @Composable
 private fun resolvedArguments(arguments: List<Any>): Array<Any> {
     val resolved = ArrayList<Any>(arguments.size)
-    for (argument in arguments) resolved += if (argument is NaviampLabel) argument.resolve() else argument
+    for (argument in arguments) resolved += when (argument) {
+        is NaviampLabel -> argument.resolve()
+        is String -> forkFriendlyError(argument)
+        else -> argument
+    }
     return resolved.toTypedArray()
 }
 
 private suspend fun loadedArguments(arguments: List<Any>): Array<Any> =
-    arguments.map { if (it is NaviampLabel) it.load() else it }.toTypedArray()
+    arguments.map { if (it is NaviampLabel) it.load() else if (it is String) forkFriendlyError(it) else it }.toTypedArray()
+
+/**
+ * Fork (Nazmo, v29): sin conexión, los errores de red en crudo ("Unable to resolve host …") se cambian
+ * por un aviso amable. Cualquier otro texto se deja tal cual.
+ */
+internal fun forkFriendlyError(text: String): String {
+    val lower = text.lowercase()
+    val network = listOf(
+        "unable to resolve host", "no address associated", "unknownhost", "failed to connect",
+        "network is unreachable", "connection refused", "software caused connection abort",
+        "connect timed out", "unresolvedaddress",
+    ).any { it in lower }
+    return if (network) "Sin conexión: esto no está descargado. Solo se puede oír lo descargado." else text
+}

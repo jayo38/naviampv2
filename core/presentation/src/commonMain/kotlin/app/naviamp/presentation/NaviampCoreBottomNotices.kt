@@ -65,10 +65,7 @@ internal fun NaviampCoreBottomNotices(
                     NaviampTimedNoticeRequest(NaviampTimedNotice.Radio, action, timeout))) },
             )
         }
-        overlays.queueUndo?.let { undo ->
-            NaviampQueueUndoNotice(NaviampColors.Dark, undo,
-                onAction = { dispatch(NaviampCoreCommand.NowPlaying.QueueUndo(it)) })
-        }
+        // Fork: sin aviso de "se reemplazó la cola / deshacer".
         overlays.status?.let { notice ->
             NaviampStatusNoticeBar(
                 NaviampColors.Dark, notice,

@@ -12,7 +12,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import app.naviamp.domain.provider.DiscoveryBrowseAction
 
 /** One visible-destination policy for native phone Back and shared mouse navigation. */
-enum class NaviampBackTarget { NowPlaying, DiscoveryRequests, DiscoveryArtist, DiscoveryBrowser, HomeCollection, Playlist, Album, Artist }
+enum class NaviampBackTarget { NowPlaying, DiscoveryRequests, DiscoveryArtist, DiscoveryBrowser, HomeCollection, Playlist, Album, Artist, ToSettings, ToHome }
 
 fun naviampBackTarget(shell: NaviampAppShellUiState): NaviampBackTarget? = when {
     shell.shellChrome.nowPlayingOpen && !shell.shellChrome.playerDocked -> NaviampBackTarget.NowPlaying
@@ -24,6 +24,10 @@ fun naviampBackTarget(shell: NaviampAppShellUiState): NaviampBackTarget? = when 
     shell.albumDetail.selectedAlbum != null -> NaviampBackTarget.Album
     shell.artistDetail.selectedArtist != null -> NaviampBackTarget.Artist
     shell.shellChrome.nowPlayingOpen -> NaviampBackTarget.NowPlaying
+    // Fork: Atrás de Android vuelve a Ajustes (pantallas abiertas desde allí) o a Inicio antes de salir.
+    shell.shellChrome.selectedRoute == SharedRoute.Downloads && ForkUi.downloadsFromHome -> NaviampBackTarget.ToHome
+    shell.shellChrome.selectedRoute in setOf(SharedRoute.Downloads, SharedRoute.Library, SharedRoute.Radio) -> NaviampBackTarget.ToSettings
+    shell.shellChrome.selectedRoute != SharedRoute.Home -> NaviampBackTarget.ToHome
     else -> null
 }
 
@@ -36,6 +40,8 @@ internal fun performNaviampBack(target: NaviampBackTarget, actions: NaviampAppSh
     NaviampBackTarget.Playlist -> actions.playlistDetailActions.onBack()
     NaviampBackTarget.Album -> actions.albumDetailActions.onBack()
     NaviampBackTarget.Artist -> actions.artistDetailActions.onBack()
+    NaviampBackTarget.ToSettings -> actions.navigationActions.onRouteSelected(SharedRoute.Settings)
+    NaviampBackTarget.ToHome -> { ForkUi.downloadsFromHome = false; actions.navigationActions.onRouteSelected(SharedRoute.Home) }
 }
 
 /** React only to the press edge; held buttons and pointer moves never pop further pages. */

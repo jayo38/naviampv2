@@ -166,6 +166,8 @@ interface MediaProvider {
     suspend fun renamePlaylist(playlistId: String, name: String) {
         throw UnsupportedOperationException("Playlist edits are not supported by $displayName.")
     }
+    /** Fork: guarda un comentario en la playlist (se usa para los datos compartidos de Nazmo). */
+    suspend fun forkSetPlaylistComment(playlistId: String, comment: String) {}
     suspend fun deletePlaylist(playlistId: String) {
         throw UnsupportedOperationException("Playlist deletion is not supported by $displayName.")
     }

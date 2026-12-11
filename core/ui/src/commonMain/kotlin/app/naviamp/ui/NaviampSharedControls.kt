@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -58,6 +59,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.PopupProperties
 import org.jetbrains.compose.resources.stringResource
 
@@ -429,24 +431,43 @@ fun SharedBottomNavigationBar(
         Row(
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
-            // Narrow navigation keeps the user's selected page background continuous.
+            // Fork: barra estilo Spotify, con degradado translúcido, iconos grandes y nombres.
             modifier = Modifier
                 .fillMaxWidth()
-                .background(surface)
                 .testTag("bottom-navigation-row")
-                .padding(vertical = 2.dp),
+                .padding(top = 4.dp, bottom = 2.dp),
         ) {
             bottomRoutes.forEach { route ->
                 val routeLabel = stringResource(route.label)
-                NaviampTooltip(routeLabel, colors) {
-                    IconButton(onClick = { onRouteSelected(route) }, modifier = Modifier.size(42.dp)) {
-                        Icon(
-                            route.icon,
-                            contentDescription = routeLabel,
-                            tint = if (!queueSelected && route == selectedRoute) colors.primaryText else colors.mutedText,
-                            modifier = Modifier.size(21.dp),
-                        )
-                    }
+                val active = !queueSelected && route == selectedRoute
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    // Fork: sin peso fijo; SpaceEvenly deja el mismo hueco entre todos los nombres.
+                    modifier = Modifier
+                        // Sin "flash" al pulsar: basta con que cambie el icono.
+                        .clickable(
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                            indication = null,
+                        ) { onRouteSelected(route) }
+                        // Zona de toque grande (aunque el icono se vea igual).
+                        .widthIn(min = 72.dp)
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                ) {
+                    Icon(
+                        ForkUi.navIcon(route, active) ?: route.icon,
+                        contentDescription = routeLabel,
+                        tint = if (active) colors.primaryText else colors.secondaryText,
+                        modifier = Modifier.size(28.dp),
+                    )
+                    Text(
+                        routeLabel,
+                        color = if (active) colors.primaryText else colors.secondaryText,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (11f / fontScale).sp },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             NaviampWindowFullscreenButton(colors)
@@ -466,13 +487,10 @@ fun SharedBottomNavigationBar(
 internal fun sharedBottomNavigationRoutes(supportsDownloads: Boolean): List<SharedRoute> =
     listOf(
         SharedRoute.Home,
-        SharedRoute.Playlists,
-        SharedRoute.Library,
         SharedRoute.Search,
-        SharedRoute.Radio,
-        SharedRoute.Downloads,
+        SharedRoute.Playlists,
         SharedRoute.Settings,
-    ).filter { route -> supportsDownloads || route != SharedRoute.Downloads }
+    )
 
 @Composable
 fun NaviampDropdownMenu(
@@ -484,16 +502,23 @@ fun NaviampDropdownMenu(
     properties: PopupProperties = PopupProperties(focusable = true),
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    // v27: mientras está abierto, cualquier pulsación en la app (fuera del menú) lo cierra.
+    val forkDismiss by androidx.compose.runtime.rememberUpdatedState(onDismissRequest)
+    androidx.compose.runtime.DisposableEffect(expanded) {
+        val closer: () -> Unit = { ForkUi.menuDismissed(); forkDismiss() }
+        if (expanded) ForkUi.openMenuDismiss = closer
+        onDispose { if (ForkUi.openMenuDismiss === closer) ForkUi.openMenuDismiss = null }
+    }
     if (LocalNaviampOwnedPopupWindows.current) {
-        NaviampWindowDropdownMenu(expanded, onDismissRequest, modifier.widthIn(min = 220.dp),
-            offset, containerColor, RoundedCornerShape(4.dp), 8.dp, properties, content)
+        NaviampWindowDropdownMenu(expanded, { ForkUi.menuDismissed(); onDismissRequest() }, modifier.widthIn(min = 220.dp),
+            offset, containerColor, RoundedCornerShape(14.dp), 8.dp, properties, content)
         return
     }
     DropdownMenu(
         expanded = expanded,
-        onDismissRequest = onDismissRequest,
+        onDismissRequest = { ForkUi.menuDismissed(); onDismissRequest() },
         offset = offset,
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(14.dp),
         containerColor = containerColor,
         properties = properties,
         tonalElevation = 0.dp,
@@ -524,7 +549,7 @@ fun NaviampDropdownMenuItem(
         text = {
             Text(
                 label,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
             )
         },
         leadingIcon = icon?.let {
@@ -533,14 +558,18 @@ fun NaviampDropdownMenuItem(
                     imageVector = it,
                     contentDescription = null,
                     tint = if (it == NaviampTransportIcons.HeartFilled) NaviampColors.Dark.favorite else if (enabled) MenuText else MenuText.copy(alpha = 0.42f),
-                    modifier = Modifier.size(17.dp),
+                    modifier = Modifier.size(19.dp),
                 )
             }
         },
         enabled = enabled,
-        modifier = Modifier.background(
-            if (selected) MenuText.copy(alpha = 0.12f) else Color.Transparent,
-        ),
+        // Fork: zona de cada opción redondeada (también al pulsar o pasar el ratón).
+        modifier = Modifier
+            .padding(horizontal = 6.dp, vertical = 1.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(
+                if (selected) MenuText.copy(alpha = 0.12f) else Color.Transparent,
+            ),
         colors = MenuDefaults.itemColors(
             textColor = MenuText,
             disabledTextColor = MenuText.copy(alpha = 0.42f),
@@ -617,18 +646,36 @@ fun NaviampRowOverflowMenu(
     colors: NaviampColors,
     items: List<NaviampRowMenuItem>,
     modifier: Modifier = Modifier,
-    buttonSize: androidx.compose.ui.unit.Dp = 28.dp,
-    iconSize: androidx.compose.ui.unit.Dp = 17.dp,
+    buttonSize: androidx.compose.ui.unit.Dp = 40.dp, // Fork: ⋮ más grande y visible
+    iconSize: androidx.compose.ui.unit.Dp = 23.dp,
     selected: Boolean = false,
     contentDescription: String = stringResource(Res.string.playlist_item_more_actions),
+    /** Fork (Nazmo): id de la canción; al mantenerla pulsada se abre este menú. */
+    openForTrackId: String? = null,
 ) {
     if (items.isEmpty()) return
 
     var expanded by remember { mutableStateOf(false) }
+    val forkLongPress = ForkUi.longPress
+    androidx.compose.runtime.LaunchedEffect(forkLongPress) {
+        // v28: se "gasta" al abrirse, para que no se vuelva a abrir solo al volver a la pantalla.
+        if (openForTrackId != null && forkLongPress?.first == openForTrackId) {
+            ForkUi.longPress = null
+            expanded = true
+        }
+    }
+    // v31: mientras el menú está abierto, su fila se resalta (ForkUi.forkMenuHighlight).
+    androidx.compose.runtime.LaunchedEffect(expanded) {
+        if (openForTrackId != null) {
+            if (expanded) ForkUi.menuOpenKey = openForTrackId
+            else if (ForkUi.menuOpenKey == openForTrackId) ForkUi.menuOpenKey = null
+        }
+    }
     Box(modifier = modifier) {
         NaviampTooltip(contentDescription, colors) {
             IconButton(
-                onClick = { expanded = !expanded },
+                // Fork: volver a pulsar ⋮ cierra el menú (el toque fuera ya lo cerró; no se reabre).
+                onClick = { expanded = if (expanded) false else !ForkUi.menuJustDismissed() },
                 modifier = Modifier
                     .size(buttonSize)
                     .clip(RoundedCornerShape(buttonSize / 2))
@@ -637,7 +684,7 @@ fun NaviampRowOverflowMenu(
                 Icon(
                     imageVector = NaviampTransportIcons.MoreVertical,
                     contentDescription = contentDescription,
-                    tint = if (selected) colors.primaryText else colors.mutedText,
+                    tint = if (selected) colors.primaryText else colors.secondaryText,
                     modifier = Modifier.size(iconSize),
                 )
             }
@@ -662,5 +709,5 @@ fun NaviampRowOverflowMenu(
     }
 }
 
-private val MenuBackground = Color(0xFF292C36)
+private val MenuBackground = Color(0xFF242424) // Fork: gris oscuro neutro, se distingue del fondo
 private val MenuText = Color(0xFFE7E8EF)

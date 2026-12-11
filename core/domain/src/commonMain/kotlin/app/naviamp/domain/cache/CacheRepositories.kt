@@ -41,7 +41,8 @@ interface ImageCacheRepository {
     ): ByteArray = imageBytes(provider.artworkCacheKey(url), fetch)
 }
 
-const val MaximumPersistentArtworkCacheBytes: Long = 96L * 1024L * 1024L
+// Fork (Nazmo): caché de carátulas mucho mayor (antes 96 MB) para que carguen al momento.
+const val MaximumPersistentArtworkCacheBytes: Long = 512L * 1024L * 1024L
 
 interface ProviderResponseCacheRepository {
     suspend fun <T> cachedProviderResponse(

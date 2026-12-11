@@ -183,23 +183,23 @@ data class InterfaceSettings(
     val artistTopTracksLimit: Int = DefaultArtistTopTracksLimit,
     val showAlbumInformation: Boolean = true,
     val squareAlbumArtwork: Boolean = false,
-    val appBackgroundStyle: AppBackgroundStyle = AppBackgroundStyle.Aurora,
+    val appBackgroundStyle: AppBackgroundStyle = AppBackgroundStyle.SingleColor,
     val auroraTone: AuroraTone = AuroraTone.Dark,
     val auroraColorSteps: Int = 3,
     val auroraAngleDegrees: Int = 45,
     val albumBlurRadiusDp: Int = DefaultAlbumBlurRadiusDp,
     val singleColorHex: String = DefaultSingleColorHex,
     val albumCollectionLayout: AlbumCollectionLayout = AlbumCollectionLayout.List,
-    val albumSortOrder: AlbumSortOrder = AlbumSortOrder.ReleaseYearAscending,
+    val albumSortOrder: AlbumSortOrder = AlbumSortOrder.ReleaseYearDescending,
     val libraryAlbumSortOrder: LibraryAlbumSortOrder = LibraryAlbumSortOrder.Title,
     val groupAlbumsByReleaseType: Boolean = true,
-    val generalFontSize: InterfaceFontSize = InterfaceFontSize.Standard,
+    val generalFontSize: InterfaceFontSize = InterfaceFontSize(110),
     val nowPlayingFontSize: InterfaceFontSize = InterfaceFontSize.Standard,
-    val fontFamily: InterfaceFontFamily = InterfaceFontFamily.NunitoSans,
+    val fontFamily: InterfaceFontFamily = InterfaceFontFamily.Inter,
     /** An installed font family name; it syncs with the other font settings and falls back where missing. */
     val installedFontFamily: String? = null,
-    val homeSectionPresentations: Map<String, HomeSectionPresentationSettings> = emptyMap(),
-    val homeSectionOrder: List<String> = emptyList(),
+    val homeSectionPresentations: Map<String, HomeSectionPresentationSettings> = ForkDefaultHomeSectionPresentations,
+    val homeSectionOrder: List<String> = ForkDefaultHomeSectionOrder,
     val globalKeyboardShortcuts: GlobalKeyboardShortcutSettings = GlobalKeyboardShortcutSettings(),
     val nowPlaying: NowPlayingDisplaySettings = NowPlayingDisplaySettings(),
     val albumArtworkOverrides: List<AlbumArtworkOverride> = emptyList(),
@@ -359,7 +359,7 @@ enum class AuroraTone(val label: String) {
     DeepDark("Dark"),
 }
 
-const val DefaultSingleColorHex = "#32253F"
+const val DefaultSingleColorHex = "#121212"
 const val MinAlbumBlurRadiusDp = 8
 const val MaxAlbumBlurRadiusDp = 48
 const val DefaultAlbumBlurRadiusDp = 28
@@ -394,13 +394,14 @@ enum class LibraryAlbumSortOrder {
 
 @Serializable
 data class TrackSwipeSettings(
-    val libraryRight: TrackSwipeAction = TrackSwipeAction.PlayNext,
+    // Fork (Nazmo): deslizar una canción = añadirla a la cola (como Spotify).
+    val libraryRight: TrackSwipeAction = TrackSwipeAction.AddToQueue,
     val libraryLeft: TrackSwipeAction = TrackSwipeAction.None,
     val queueRight: TrackSwipeAction = TrackSwipeAction.PlayNext,
     val queueLeft: TrackSwipeAction = TrackSwipeAction.Remove,
-    val relatedRight: TrackSwipeAction = TrackSwipeAction.PlayNext,
+    val relatedRight: TrackSwipeAction = TrackSwipeAction.AddToQueue,
     val relatedLeft: TrackSwipeAction = TrackSwipeAction.None,
-    val playlistEditRight: TrackSwipeAction = TrackSwipeAction.None,
+    val playlistEditRight: TrackSwipeAction = TrackSwipeAction.AddToQueue,
     val playlistEditLeft: TrackSwipeAction = TrackSwipeAction.None,
     val downloadsRight: TrackSwipeAction = TrackSwipeAction.Play,
     val downloadsLeft: TrackSwipeAction = TrackSwipeAction.Remove,
@@ -499,27 +500,27 @@ data class PlaybackSettings(
     val sampleRateMatching: SampleRateMatching = SampleRateMatching.Disabled,
     val sampleRateConverter: SampleRateConverter = SampleRateConverter.Sinc16,
     val stereoDownmixEnabled: Boolean = false,
-    val gaplessEnabled: Boolean = true,
-    val crossfadeDurationSeconds: Int = 0,
+    val gaplessEnabled: Boolean = false,
+    val crossfadeDurationSeconds: Int = 5,
     val equalizer: EqualizerSettings = EqualizerSettings(),
     val volumePercent: Int = 100,
     val debugLoggingEnabled: Boolean = false,
-    val lrclibLyricsEnabled: Boolean = false,
+    val lrclibLyricsEnabled: Boolean = true,
     val lyricsTimingPreference: LyricsTimingPreference = LyricsTimingPreference.FirstAvailable,
     val lyricsDisplayPreference: LyricsDisplayPreference = LyricsDisplayPreference.MatchDownload,
     // Retained so existing v2 settings migrate without silently losing the user's preference.
     val preferSyncedLyrics: Boolean = false,
     val preferWordSyncedLyrics: Boolean = false,
     val lyricsSearchOrder: List<LyricsSourcePreference> = DefaultLyricsSearchOrder,
-    val sonicSimilarityEnabled: Boolean = false,
+    val sonicSimilarityEnabled: Boolean = true,
     /** Retained for older clients; Radio always exports an explicit method choice. */
     val sonicSimilarityPreferenceConfigured: Boolean = true,
-    val sonicAutoplayEnabled: Boolean = false,
+    val sonicAutoplayEnabled: Boolean = true,
     val radioMinimumTracks: Int = app.naviamp.domain.radio.DefaultRadioMinimumTracks,
     val sonicAutoplayMinimumTracks: Int = app.naviamp.domain.radio.DefaultRadioMinimumTracks,
-    val previousButtonBehavior: PreviousButtonBehavior = PreviousButtonBehavior.RestartThenPrevious,
+    val previousButtonBehavior: PreviousButtonBehavior = PreviousButtonBehavior.AlwaysPrevious,
     val upNextSelectionBehavior: UpNextSelectionBehavior = UpNextSelectionBehavior.MoveSelectedToCurrent,
-    val removePlayedTracksFromQueue: Boolean = false,
+    val removePlayedTracksFromQueue: Boolean = true,
     val radioTuning: RadioTuningSettings = RadioTuningSettings(),
     val radioDjs: List<RadioDjPreset> = emptyList(),
     val activeRadioDjId: String? = null,
@@ -534,7 +535,7 @@ data class PlaybackSettings(
     val downloadedTrackPlayback: DownloadedTrackPlayback = DownloadedTrackPlayback.PreferDownloaded,
     val allowMobileDownloads: Boolean = false,
     /** Minutes over which a duration sleep timer fades out; 0 stops without fading. */
-    val sleepTimerFadeMinutes: Int = 0,
+    val sleepTimerFadeMinutes: Int = 5,
     /** Album playback defaults, between global settings and individual album profiles. */
     val albumDefaults: app.naviamp.domain.playback.PlaybackProfile = app.naviamp.domain.playback.PlaybackProfile(),
 )
@@ -1197,3 +1198,49 @@ data class SavedAudioInfo(
             )
     }
 }
+
+
+// Fork: ajustes de inicio por defecto (los del usuario).
+private fun forkHidden(layout: HomeSectionLayout = HomeSectionLayout.List) =
+    HomeSectionPresentationSettings(homeLayout = layout, visible = false)
+
+val ForkDefaultHomeSectionPresentations: Map<String, HomeSectionPresentationSettings> = mapOf(
+    HomeSectionIds.Stations to forkHidden(),
+    HomeSectionIds.RecentRadio to HomeSectionPresentationSettings(homeLayout = HomeSectionLayout.Carousel, homeItemLimit = DefaultRecentRadioHomeItemLimit, visible = false),
+    HomeSectionIds.FavoriteArtists to forkHidden(HomeSectionLayout.Carousel),
+    HomeSectionIds.MixesForYou to HomeSectionPresentationSettings(homeLayout = HomeSectionLayout.Carousel),
+    HomeSectionIds.RecentAlbums to forkHidden(),
+    HomeSectionIds.FrequentlyPlayedAlbums to forkHidden(),
+    HomeSectionIds.RandomAlbums to forkHidden(),
+    HomeSectionIds.RecentInternetRadio to forkHidden(),
+    HomeSectionIds.NavibeatMixes to forkHidden(HomeSectionLayout.Carousel),
+    HomeSectionIds.RecentlyPlayed to HomeSectionPresentationSettings(homeLayout = HomeSectionLayout.List),
+    HomeSectionIds.MixBuilders to forkHidden(HomeSectionLayout.Carousel),
+    HomeSectionIds.SonicDeepCuts to forkHidden(),
+    HomeSectionIds.SimilarToStarredTracks to forkHidden(),
+    HomeSectionIds.MoreLikeRecentPlays to HomeSectionPresentationSettings(homeLayout = HomeSectionLayout.List),
+    HomeSectionIds.RecentlyAdded to forkHidden(HomeSectionLayout.Carousel),
+    HomeSectionIds.GenreSpotlight to HomeSectionPresentationSettings(homeLayout = HomeSectionLayout.Carousel, pageLayout = HomeSectionPageLayout.List),
+    HomeSectionIds.Decade to forkHidden(),
+)
+
+val ForkDefaultHomeSectionOrder: List<String> = listOf(
+    HomeSectionIds.RecentPlaylists,
+    HomeSectionIds.Aurral,
+    HomeSectionIds.RecentlyPlayed,
+    HomeSectionIds.MoreLikeRecentPlays,
+    HomeSectionIds.FavoriteArtists,
+    HomeSectionIds.MixesForYou,
+    HomeSectionIds.MixBuilders,
+    HomeSectionIds.NavibeatMixes,
+    HomeSectionIds.SimilarToStarredTracks,
+    HomeSectionIds.SonicDeepCuts,
+    HomeSectionIds.RecentlyAdded,
+    HomeSectionIds.Stations,
+    HomeSectionIds.RecentAlbums,
+    HomeSectionIds.RecentInternetRadio,
+    HomeSectionIds.FrequentlyPlayedAlbums,
+    HomeSectionIds.RandomAlbums,
+    HomeSectionIds.GenreSpotlight,
+    HomeSectionIds.Decade,
+)

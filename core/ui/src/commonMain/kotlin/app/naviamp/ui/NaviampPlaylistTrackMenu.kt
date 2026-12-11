@@ -95,7 +95,10 @@ internal fun PlaylistTrackOverflowMenu(
             NaviampAction.GoToArtist -> stringResource(Res.string.playlist_item_go_artist) to SharedTrackRowAction.GoToArtist
             else -> stringResource(Res.string.playlist_item_details) to null
         }
-        NaviampRowMenuItem(
+        // v29: si ya está descargada, "Borrar descarga" en vez de "Descargar".
+        val forkSaved = if (spec.action == NaviampAction.DownloadTrack) ForkUi.downloaded[track.id] else null
+        if (forkSaved != null) NaviampRowMenuItem("Borrar descarga", NaviampIcons.Trash, { ForkUi.removeDownload(forkSaved) }) to false
+        else NaviampRowMenuItem(
             label = label,
             icon = if (spec.action == NaviampAction.ToggleFavorite && track.favoriteActive) NaviampTransportIcons.HeartFilled else spec.icon,
             onClick = {
@@ -111,8 +114,10 @@ internal fun PlaylistTrackOverflowMenu(
     val remaining = songItems.filterNot { it.second }.mapIndexed { index, pair ->
         pair.first.copy(dividerBefore = index == 0 && firstSection.isNotEmpty())
     }
+    ForkDownloadedBadge(track.id)
     NaviampRowOverflowMenu(colors, firstSection + remaining,
-        contentDescription = stringResource(Res.string.playlist_item_more_actions))
+        contentDescription = stringResource(Res.string.playlist_item_more_actions),
+        openForTrackId = null)
     if (addToPlaylistOpen) AddToPlaylistDialog(
         title = track.title,
         colors = colors,

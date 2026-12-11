@@ -94,21 +94,10 @@ fun NaviampStatusNoticeBar(
     modifier: Modifier = Modifier,
     onLifetime: (NaviampTimedNoticeAction, Long?) -> Unit = { _, _ -> },
 ) {
-    Row(
-        modifier
-            .widthIn(max = 560.dp)
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-            .timedNotice(notice.id, onLifetime)
-            .background(colors.background, RoundedCornerShape(8.dp))
-            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp)
-            .testTag("status-notice"),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(naviampStatusText(notice.message), color = colors.primaryText, modifier = Modifier.weight(1f))
-        TextButton(onClick = onDismiss, modifier = Modifier.testTag("status-notice-dismiss")) {
-            Text(stringResource(Res.string.common_close))
-        }
-    }
+    // Fork: aviso pequeño y translúcido que se cierra solo.
+    ForkToast(
+        text = naviampStatusText(notice.message),
+        onDismiss = onDismiss,
+        modifier = modifier.timedNotice(notice.id, onLifetime).testTag("status-notice"),
+    )
 }

@@ -26,7 +26,7 @@ val naviampVersionCode = rootProject.file("VERSION_CODE").readText().trim().toIn
 val naviampNativePackageVersion = nativeDistributionPackageVersion(naviampVersionName)
 val naviampWindowsPackageVersion = windowsDistributionPackageVersion(naviampVersionName, naviampVersionCode)
 val naviampLinuxPackageVersion = linuxDistributionPackageVersion(naviampVersionName)
-val desktopExecutableDescription = "Naviamp"
+val desktopExecutableDescription = "Nazmo"
 // CVE-2026-114938 is fixed in the OpenJDK 21.0.13.1 security update.
 val minimumDesktopPackagingJdk = Runtime.Version.parse("21.0.13.1+2")
 val verifyDesktopReleaseJdk by tasks.registering {
@@ -59,7 +59,7 @@ val desktopNativePlatform = providers.gradleProperty("naviamp.bass.platform")
 val generatedDesktopNativeAppResources =
     rootProject.layout.projectDirectory.dir("platforms/desktop/build/generated/desktopNativeAppResources")
 val desktopPackagedAppName = desktopNativePlatform.map { platform ->
-    if (platform.startsWith("macos-")) "Naviamp.app" else "Naviamp"
+    if (platform.startsWith("macos-")) "Nazmo.app" else "Nazmo"
 }
 val desktopPackagedAppDir = desktopPackagedAppName.flatMap { appName ->
     layout.buildDirectory.dir("compose/binaries/main/app/$appName")
@@ -132,9 +132,9 @@ compose.desktop {
     application {
         mainClass = "app.naviamp.desktop.MainKt"
         jvmArgs += listOf(
-            "-Dcompose.application.name=Naviamp",
-            "-Dapple.awt.application.name=Naviamp",
-            "-Dsun.awt.application.name=Naviamp",
+            "-Dcompose.application.name=Nazmo",
+            "-Dapple.awt.application.name=Nazmo",
+            "-Dsun.awt.application.name=Nazmo",
             "-Xms64m",
             // Track transitions briefly overlap streaming/prefetch TLS buffers, artwork decoding,
             // and sidecar work. The retained heap remains small, but the old 320 MB ceiling could
@@ -182,12 +182,12 @@ compose.desktop {
         }
 
         nativeDistributions {
-            packageName = "Naviamp"
+            packageName = "Nazmo"
             packageVersion = naviampNativePackageVersion
             // jpackage maps this value to the Windows executable's FileDescription, which is
             // what Task Manager displays as the application name.
             description = desktopExecutableDescription
-            vendor = "Naviamp"
+            vendor = "Nazmo"
             copyright = "Copyright 2026 Naviamp contributors"
             licenseFile.set(rootProject.file("LICENSE"))
             appResourcesRootDir.set(generatedDesktopNativeAppResources)
@@ -211,7 +211,7 @@ compose.desktop {
                 exePackageVersion = naviampWindowsPackageVersion
                 perUserInstall = true
                 menu = true
-                menuGroup = "Naviamp"
+                menuGroup = "Nazmo"
             }
             macOS {
                 iconFile.set(rootProject.file("platforms/desktop/src/desktopMain/resources/icons/naviamp.icns"))
@@ -335,7 +335,7 @@ fun Zip.packageDesktopApp(
     group = "distribution"
     dependsOn(if (release) "verifyDesktopReleaseRuntime" else "verifyDesktopDistributable")
     archiveFileName.set(
-        desktopNativePlatform.map { platform -> "Naviamp-$naviampVersionName-$platform-$archiveNameSuffix.zip" },
+        desktopNativePlatform.map { platform -> "Nazmo-$naviampVersionName-$platform-$archiveNameSuffix.zip" },
     )
     destinationDirectory.set(layout.buildDirectory.dir("compose/distributions"))
     val appDirectory = if (release) desktopReleasePackagedAppDir else desktopPackagedAppDir
@@ -411,12 +411,12 @@ tasks.register("verifyReleaseVersionMetadata") {
         check(linuxDistributionPackageVersion("v2.0.0-beta.1") == "2.0.0~beta.1")
         check(linuxDistributionPackageVersion("v2.0.0-beta.2") == "2.0.0~beta.2")
         check(nativeDistributionPackageVersion("v2.0.0-beta.1") == "2.0.0")
-        check(desktopExecutableDescription == "Naviamp")
+        check(desktopExecutableDescription == "Nazmo")
         val launchEnabledWindowsTemplate = windowsMainWxsWithOptionalLaunch("<UIRef Id=\"JpUI\"/>")
         check(launchEnabledWindowsTemplate.contains("WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT"))
         check(launchEnabledWindowsTemplate.contains("Value=\"LaunchNaviamp\""))
-        check(launchEnabledWindowsTemplate.contains("[INSTALLDIR]Naviamp.exe"))
-        check("Naviamp-$naviampVersionName-${desktopNativePlatform.get()}.msi".contains(naviampVersionName))
+        check(launchEnabledWindowsTemplate.contains("[INSTALLDIR]Nazmo.exe"))
+        check("Nazmo-$naviampVersionName-${desktopNativePlatform.get()}.msi".contains(naviampVersionName))
         if (desktopNativePlatform.get().startsWith("linux-")) {
             val packageDependencies = tasks.withType<AbstractJPackageTask>()
                 .associate { it.targetFormat to it.freeArgs.get() }
@@ -461,7 +461,7 @@ tasks.register("verifyDesktopDistributable") {
             check("jdk.security.auth" in runtimeModules) {
                 "Linux runtime is missing jdk.security.auth, required for D-Bus Unix session authentication."
             }
-            val entryPoint = appDirectory.resolve("bin/Naviamp")
+            val entryPoint = appDirectory.resolve("bin/Nazmo")
             check(entryPoint.canExecute() && entryPoint.readText() == linuxUtf8LauncherScript.readText()) {
                 "Linux app image does not start through the UTF-8 locale launcher."
             }
@@ -490,7 +490,7 @@ tasks.register("verifyDesktopDistributable") {
             "Desktop package is missing native playback resources in ${bassResourcesDirectory.absolutePath}: ${missing.joinToString()}"
         }
         if (platform.startsWith("windows-")) {
-            val launcherConfig = appDirectory.resolve("app/Naviamp.cfg").readText()
+            val launcherConfig = appDirectory.resolve("app/Nazmo.cfg").readText()
             val expectedRenderer = windowsSkikoRenderApi.get()
             if (expectedRenderer.isNotBlank() && !expectedRenderer.equals("DEFAULT", ignoreCase = true)) {
                 check(launcherConfig.lineSequence().any { it == "java-options=-Dskiko.renderApi=$expectedRenderer" }) {
@@ -513,7 +513,7 @@ tasks.register("verifyDesktopDistributable") {
             check(applicationIcon.isFile && applicationIcon.length() > 0L) {
                 "Desktop package is missing its macOS JVM application icon: ${applicationIcon.absolutePath}"
             }
-            val launcherConfig = appDirectory.resolve("Contents/app/Naviamp.cfg")
+            val launcherConfig = appDirectory.resolve("Contents/app/Nazmo.cfg")
             check(launcherConfig.readText().contains("-Xdock:icon=\$APPDIR/resources/icons/naviamp.png")) {
                 "Desktop package does not configure the macOS JVM application icon."
             }
@@ -544,7 +544,7 @@ fun registerWindowsInstaller(format: String) = tasks.register("packageReleaseWin
     dependsOn(verifyDesktopReleaseRuntime)
 
     val outputDirectory = layout.buildDirectory.dir("compose/binaries/main-release/$format")
-    val outputFile = outputDirectory.map { it.file("Naviamp-$naviampWindowsPackageVersion.$format") }
+    val outputFile = outputDirectory.map { it.file("Nazmo-$naviampWindowsPackageVersion.$format") }
     inputs.dir(desktopReleasePackagedAppDir)
     inputs.file(rootProject.file("LICENSE"))
     inputs.file(windowsInstallerIcon)
@@ -593,19 +593,19 @@ fun registerWindowsInstaller(format: String) = tasks.register("packageReleaseWin
             commandLine(
                 jpackageTool.absolutePath,
                 "--type", format,
-                "--name", "Naviamp",
+                "--name", "Nazmo",
                 "--app-version", naviampWindowsPackageVersion,
                 "--app-image", desktopReleasePackagedAppDir.get().asFile.absolutePath,
                 "--dest", destination.absolutePath,
                 "--description", desktopExecutableDescription,
-                "--vendor", "Naviamp",
+                "--vendor", "Nazmo",
                 "--copyright", "Copyright 2026 Naviamp contributors",
                 "--license-file", rootProject.file("LICENSE").absolutePath,
                 "--icon", windowsInstallerIcon.absolutePath,
                 "--resource-dir", resourcesDirectory.absolutePath,
                 "--win-per-user-install",
                 "--win-menu",
-                "--win-menu-group", "Naviamp",
+                "--win-menu-group", "Nazmo",
                 "--win-upgrade-uuid", windowsInstallerUpgradeUuid,
             )
         }.assertNormalExitValue()
@@ -644,7 +644,7 @@ tasks.register("stageReleaseArtifacts") {
         destination.mkdirs()
 
         val zip = layout.buildDirectory
-            .file("compose/distributions/Naviamp-$naviampVersionName-$platform-release.zip")
+            .file("compose/distributions/Nazmo-$naviampVersionName-$platform-release.zip")
             .get()
             .asFile
         check(zip.isFile) { "Versioned Desktop release zip was not produced: ${zip.absolutePath}" }
@@ -665,7 +665,7 @@ tasks.register("stageReleaseArtifacts") {
             copy {
                 from(source)
                 into(destination)
-                rename { "Naviamp-$naviampVersionName-$platform.$extension" }
+                rename { "Nazmo-$naviampVersionName-$platform.$extension" }
             }
         }
     }
@@ -741,7 +741,7 @@ fun markDesktopVisualizerMetalExecutable(appDirectory: File) {
 fun installLinuxUtf8Launcher(appDirectory: File) {
     if (!desktopNativePlatform.get().startsWith("linux-")) return
     val bin = appDirectory.resolve("bin")
-    val entryPoint = bin.resolve("Naviamp")
+    val entryPoint = bin.resolve("Nazmo")
     val jvmLauncher = bin.resolve(linuxJvmLauncherName)
     val jvmConfig = appDirectory.resolve("lib/app/$linuxJvmLauncherName.cfg")
     if (!jvmLauncher.isFile) {
@@ -750,7 +750,7 @@ fun installLinuxUtf8Launcher(appDirectory: File) {
             "Linux app image has no native jpackage launcher at ${entryPoint.absolutePath}."
         }
         check(entryPoint.renameTo(jvmLauncher)) { "Could not move the jpackage launcher to ${jvmLauncher.absolutePath}." }
-        val config = appDirectory.resolve("lib/app/Naviamp.cfg")
+        val config = appDirectory.resolve("lib/app/Nazmo.cfg")
         check(config.renameTo(jvmConfig)) { "Could not move the launcher configuration to ${jvmConfig.absolutePath}." }
     }
     linuxUtf8LauncherScript.copyTo(entryPoint, overwrite = true)
@@ -761,9 +761,9 @@ fun installLinuxUtf8Launcher(appDirectory: File) {
 fun configureDesktopDataProfile(appDirectory: File, releaseArtifact: Boolean) {
     val platform = desktopNativePlatform.get()
     val launcherConfig = when {
-        platform.startsWith("macos-") -> appDirectory.resolve("Contents/app/Naviamp.cfg")
+        platform.startsWith("macos-") -> appDirectory.resolve("Contents/app/Nazmo.cfg")
         platform.startsWith("linux-") -> appDirectory.resolve("lib/app/$linuxJvmLauncherName.cfg")
-        else -> appDirectory.resolve("app/Naviamp.cfg")
+        else -> appDirectory.resolve("app/Nazmo.cfg")
     }
     check(launcherConfig.isFile) {
         "Desktop launcher configuration is missing: ${launcherConfig.absolutePath}"
@@ -856,9 +856,9 @@ fun windowsMainWxsWithOptionalLaunch(defaultMainWxs: String): String {
     return defaultMainWxs.replace(
         uiReference,
         """
-        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Naviamp" />
+        <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Abrir Nazmo" />
         <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
-        <Property Id="WixShellExecTarget" Value="[INSTALLDIR]Naviamp.exe" />
+        <Property Id="WixShellExecTarget" Value="[INSTALLDIR]Nazmo.exe" />
         <CustomAction
           Id="LaunchNaviamp"
           BinaryKey="WixCA"

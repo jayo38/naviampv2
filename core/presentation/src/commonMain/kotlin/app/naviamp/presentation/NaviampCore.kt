@@ -355,6 +355,16 @@ class NaviampCore private constructor(
                 sourceId = { stateStore.state.value.shell.connectionSettings.currentSourceId },
                 offline = { stateStore.state.value.shell.connectionSettings.connection.offline },
             )
+            // Fork (Nazmo): ¿sigue respondiendo el servidor? Solo cuenta como caído si no se alcanza
+            // (red, DNS, tiempo agotado, 5xx); un fallo de usuario o contraseña no pasa a sin conexión.
+            ForkServerProbe.probe = probe@{
+                val provider = services.content.providerSource.current() ?: return@probe true
+                val result = runCatching {
+                    kotlinx.coroutines.withTimeout(ForkServerProbe.TimeoutMillis) { provider.validateConnection() }
+                }
+                val error = result.exceptionOrNull() ?: return@probe true
+                !app.naviamp.domain.source.connectionFailureAllowsOfflineRestoration(error)
+            }
             val navigationState = NaviampNavigationController(initialState.navigation)
             val livePlayback = NaviampLivePlaybackController(initialState.playback)
             val queue = NaviampPlaybackQueueCoordinator(livePlayback)

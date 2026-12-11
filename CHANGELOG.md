@@ -1,7 +1,14 @@
 # Changelog de Nazmo
 
-Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.0).
+Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
+
+## Nazmo 34 (v2.13.1-nz.034)
+- El repositorio lleva ahora el código completo de Nazmo (Naviamp 2.13.1 de goosepod + cambios de Nazmo).
+- Ajustes: al volver atrás, cada pantalla recuerda por dónde ibas.
+- Ajustes: la pantalla nueva entra deslizándose desde la derecha.
+- Ajustes como los del móvil: título y valor debajo en gris; la explicación va dentro.
+- Avisos de actualización: solo de Nazmo, y se pueden desactivar de verdad.
 
 ## Nazmo 21 (v2.13.0-nz.021)
 - Ajustes rehechos: las opciones se despliegan debajo de cada ajuste, sin abrir otra pantalla.

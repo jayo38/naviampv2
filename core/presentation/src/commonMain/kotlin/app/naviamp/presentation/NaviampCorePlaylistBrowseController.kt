@@ -141,14 +141,21 @@ class NaviampCorePlaylistBrowseController(
         }
         val coverArtUrl = { id: String? -> id?.let(provider::coverArtUrl) }
         loadLibraries(provider)
-        runCatching { provider.playlists(playlistLimit) }
+        runCatching { ForkCloudSync.withLiked(provider, provider.playlists(playlistLimit)) }
             .onSuccess { playlists ->
                 if (generation != listGeneration || !providerSource.isCurrent(provider)) return@onSuccess
+                ForkCloudSync.pull(playlists)
+                if (app.naviamp.domain.settings.ForkCloud.localChanged) {
+                    app.naviamp.domain.settings.ForkCloud.localChanged = false
+                    runCatching { ForkCloudSync.push(provider) }
+                }
                 playlistsById = playlists.associateBy(Playlist::id)
                 offlinePlaylistIds = emptySet()
                 mediaRegistry.updatePlaylists(playlists)
                 currentSourceId()?.let { sourceId -> runCatching { offlinePlaylists.refreshDetails(sourceId, playlists) } }
-                val visiblePlaylists = playlists.filter { it.navibeatMixOrNull() == null }
+                val visiblePlaylists = playlists.filter {
+                    it.navibeatMixOrNull() == null && it.name != app.naviamp.domain.settings.ForkCloud.PlaylistName
+                }
                 stateStore.updateShell { shell ->
                     shell.copy(
                         playlists = shell.playlists.copy(

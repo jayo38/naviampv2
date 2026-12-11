@@ -57,7 +57,7 @@ fun downloadedAudioQualityLabel(
         ?: contentType.downloadCodecLabel()
         ?: "ORIGINAL"
     val detail = when {
-        audioInfo?.bitDepth != null && audioInfo.samplingRateHz != null ->
+        audioInfo?.bitDepth != null && audioInfo.bitDepth > 0 && audioInfo.samplingRateHz != null ->
             "${audioInfo.bitDepth}-bit / ${audioInfo.samplingRateHz.sampleRateLabel()}"
         audioInfo?.bitrateKbps != null -> "${audioInfo.bitrateKbps} kbps"
         else -> null

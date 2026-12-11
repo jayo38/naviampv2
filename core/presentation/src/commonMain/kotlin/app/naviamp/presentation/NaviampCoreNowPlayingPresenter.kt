@@ -117,8 +117,9 @@ class NaviampCoreNowPlayingPresenter(
                 nowPlayingLyricsStatus = lyricsSidecar?.lyricsStatus,
                 nowPlayingStreamMetadata = sidecar.streamMetadata,
                 lyricsVisible = display.lyricsVisible,
-                visualizerAvailable = effects.capabilities.supportsVisualizer,
-                visualizerVisible = display.visualizerVisible && effects.capabilities.supportsVisualizer,
+                // Fork (Nazmo): sin visualizador de ondas al pulsar la carátula (gasta recursos).
+                visualizerAvailable = false,
+                visualizerVisible = false,
                 coverArtUrl = track?.coverArtId?.let { provider?.coverArtUrl(it, app.naviamp.domain.provider.CoverArtSize.Hero) },
                 albumCoverArtUrl = album?.coverArtId?.let { provider?.coverArtUrl(it, app.naviamp.domain.provider.CoverArtSize.Hero) },
                 albumReleaseYear = album?.releaseYear,

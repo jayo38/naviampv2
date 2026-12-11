@@ -222,6 +222,7 @@ fun HomeContent.toSharedHomeUi(
     interfaceSettings: InterfaceSettings = InterfaceSettings(),
 ): SharedHomeUi {
     val builders = sharedMixBuilders(showSonicPathBuilder, showSonicMixBuilder)
+    ForkUi.coverUrl = coverArtUrl
     val recentRadioItems = recentRadioStreams.map {
         val coverArtUrls = it.coverArtIds.mapNotNull(coverArtUrl).distinct().take(4)
         SharedMediaItemUi(
@@ -308,9 +309,6 @@ fun HomeContent.toSharedHomeUi(
                 action = SharedHomeCollectionItemAction.PlayPlaylist,
             )
         })
-        addSection(HomeSectionIds.RecentRadio, "RECENTLY PLAYED RADIO", recentRadioItems.map { item ->
-            SharedHomeCollectionItemUi(item, SharedMediaItemKind.RadioStation, action = SharedHomeCollectionItemAction.SelectRecentRadio)
-        })
         addSection(HomeSectionIds.RecentlyPlayed, "RECENTLY PLAYED", recentTrackRows.map { track ->
             SharedHomeCollectionItemUi(
                 mediaItem = track.toHomeCollectionMediaItem(),
@@ -349,7 +347,11 @@ fun HomeContent.toSharedHomeUi(
             )
         }, titleArgument = titleArgument)
         addAlbums(HomeSectionIds.RecentlyAdded, "RECENTLY ADDED MUSIC", recentlyAddedAlbums)
-        addSection(HomeSectionIds.RecentPlaylists, "RECENT PLAYLISTS", playlists.map { playlist ->
+        // Fork: radios recientes + listas recientes mezcladas en un único "Recientes".
+        val recentRadioCollection = recentRadioItems.map { item ->
+            SharedHomeCollectionItemUi(item, SharedMediaItemKind.RadioStation, action = SharedHomeCollectionItemAction.SelectRecentRadio)
+        }
+        val recentPlaylistCollection = playlists.map { playlist ->
             SharedHomeCollectionItemUi(
                 mediaItem = playlist.toSharedMediaItemUi(
                     coverArtUrl = coverArtUrl,
@@ -359,7 +361,11 @@ fun HomeContent.toSharedHomeUi(
                 mediaKind = SharedMediaItemKind.Playlist,
                 action = SharedHomeCollectionItemAction.OpenPlaylist,
             )
-        })
+        }
+        val mixedRecent = forkMixRecent(recentPlaylistCollection, recentRadioCollection)
+        addSection(HomeSectionIds.RecentPlaylists, "RECENT", mixedRecent)
+        // Fork: la sección aparte de radios sigue existiendo, pero oculta por defecto.
+        addSection(HomeSectionIds.RecentRadio, "RECENTLY PLAYED RADIO", recentRadioCollection)
         addSection(HomeSectionIds.RecentInternetRadio, "RECENT INTERNET RADIO", recentInternetRadioStations.map { station ->
             SharedHomeCollectionItemUi(
                 mediaItem = station.toSharedMediaItemUi(),
@@ -455,33 +461,54 @@ fun SharedHomeUi.withRecentRadioStreams(
     streams: List<SharedMediaItemUi>,
     interfaceSettings: InterfaceSettings,
 ): SharedHomeUi {
+    // Fork: las radios van dentro de "Recientes", no en una sección aparte.
     val remainingSections = collectionSections.filterNot { it.id == HomeSectionIds.RecentRadio }
-    val updatedSections = if (streams.isEmpty()) {
-        remainingSections
-    } else {
-        val presentation = interfaceSettings.homeSectionPresentation(HomeSectionIds.RecentRadio)
-        remainingSections + SharedHomeCollectionSectionUi(
+    val radioItems = streams.map { item ->
+        SharedHomeCollectionItemUi(
+            mediaItem = item,
+            mediaKind = SharedMediaItemKind.RadioStation,
+            action = SharedHomeCollectionItemAction.SelectRecentRadio,
+        )
+    }
+    val radioPresentation = interfaceSettings.homeSectionPresentation(HomeSectionIds.RecentRadio)
+    val radioSection = if (radioItems.isEmpty()) emptyList() else listOf(
+        SharedHomeCollectionSectionUi(
             id = HomeSectionIds.RecentRadio,
             title = "RECENTLY PLAYED RADIO",
-            items = streams.map { item ->
-                SharedHomeCollectionItemUi(
-                    mediaItem = item,
-                    mediaKind = SharedMediaItemKind.RadioStation,
-                    action = SharedHomeCollectionItemAction.SelectRecentRadio,
-                )
-            },
+            items = radioItems,
+            visible = radioPresentation.visible,
+            homeLayout = radioPresentation.homeLayout,
+            homeItemLimit = radioPresentation.homeItemLimit,
+            defaultPageLayout = radioPresentation.pageLayout,
+        ),
+    )
+    val hasRecent = remainingSections.any { it.id == HomeSectionIds.RecentPlaylists }
+    val updatedSections = if (hasRecent) {
+        remainingSections.map { section ->
+            if (section.id != HomeSectionIds.RecentPlaylists) section
+            else section.copy(items = forkMixRecent(section.items.filter { it.mediaKind != SharedMediaItemKind.RadioStation }, radioItems))
+        }
+    } else if (radioItems.isEmpty()) {
+        remainingSections
+    } else {
+        val presentation = interfaceSettings.homeSectionPresentation(HomeSectionIds.RecentPlaylists)
+        remainingSections + SharedHomeCollectionSectionUi(
+            id = HomeSectionIds.RecentPlaylists,
+            title = "RECENT",
+            items = radioItems,
             visible = presentation.visible,
             homeLayout = presentation.homeLayout,
             homeItemLimit = presentation.homeItemLimit,
             defaultPageLayout = presentation.pageLayout,
         )
     }
-    val orderIndex = interfaceSettings.resolvedHomeSectionOrder(updatedSections.map { it.id })
+    val allSections = updatedSections + radioSection
+    val orderIndex = interfaceSettings.resolvedHomeSectionOrder(allSections.map { it.id })
         .withIndex()
         .associate { it.value to it.index }
     return copy(
         recentRadioStreams = streams,
-        collectionSections = updatedSections.sortedBy { orderIndex[it.id] ?: Int.MAX_VALUE },
+        collectionSections = allSections.sortedBy { orderIndex[it.id] ?: Int.MAX_VALUE },
     )
 }
 
@@ -1991,4 +2018,23 @@ private fun app.naviamp.domain.home.HomeStation.toSharedHomeStationUi(): SharedH
         is app.naviamp.domain.home.HomeStationKind.Decade -> "${station.label} Radio" to "Random songs from ${station.label}"
     }
     return SharedHomeStationUi(id, fallbackTitle, fallbackSubtitle, titleLabel = kind.titleLabel(), subtitleLabel = kind.subtitleLabel())
+}
+
+
+/** Fork: listas y radios recientes mezcladas, ordenadas por último uso real. */
+internal fun forkMixRecent(
+    playlists: List<SharedHomeCollectionItemUi>,
+    radios: List<SharedHomeCollectionItemUi>,
+): List<SharedHomeCollectionItemUi> {
+    val stamps = app.naviamp.domain.settings.ForkRecentUse.stamps
+    // Si una radio también existe como playlist del servidor, se muestra una sola vez (la radio).
+    val radioPlaylistNames = radios.map { app.naviamp.domain.settings.ForkRadioPlaylists.playlistName(it.mediaItem.title) }.toSet()
+    return (
+        playlists.filterNot { it.mediaItem.title in radioPlaylistNames || it.mediaItem.title == app.naviamp.domain.settings.ForkCloud.PlaylistName }.mapIndexed { index, item ->
+            Triple(item, stamps[app.naviamp.domain.settings.ForkRecentUse.playlistKey(item.mediaItem.id)] ?: Long.MIN_VALUE, index)
+        } + radios.mapIndexed { index, item ->
+            Triple(item, stamps[app.naviamp.domain.settings.ForkRecentUse.radioKey(item.mediaItem.id)] ?: Long.MIN_VALUE, index)
+        }
+    ).sortedWith(compareByDescending<Triple<SharedHomeCollectionItemUi, Long, Int>> { it.second }.thenBy { it.third })
+        .map { it.first }
 }

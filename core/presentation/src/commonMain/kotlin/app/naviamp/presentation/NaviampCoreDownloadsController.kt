@@ -463,6 +463,9 @@ class NaviampCoreDownloadsController(
         }
         jobSources[job.id] = activeSourceId
         publishJobs()
+        // v29 (Nazmo): círculo de % en cada canción que se descarga, buscado por id (no por nombre).
+        val forkTrackIds = tracks.map { it.id.value }.toSet()
+        app.naviamp.ui.ForkUi.downloadingTracks = app.naviamp.ui.ForkUi.downloadingTracks + forkTrackIds.associateWith { 0f }
         val running = scope.launch {
             try {
                 val request = NaviampCoreDownloadTransferRequest(
@@ -486,6 +489,13 @@ class NaviampCoreDownloadsController(
                     },
                     onJobUpdate = { update ->
                         if (update is DownloadJobUpdate.TrackCompleted) savedTrackIds += update.trackId
+                        when (update) {
+                            is DownloadJobUpdate.TrackStarted -> app.naviamp.ui.ForkUi.downloadingTracks =
+                                app.naviamp.ui.ForkUi.downloadingTracks + (update.trackId to -1f)
+                            is DownloadJobUpdate.TrackCompleted -> app.naviamp.ui.ForkUi.downloadingTracks =
+                                app.naviamp.ui.ForkUi.downloadingTracks - update.trackId
+                            else -> Unit
+                        }
                         jobController.update(job.id, update)
                     },
                 )
@@ -508,6 +518,7 @@ class NaviampCoreDownloadsController(
                 jobController.update(job.id, DownloadJobUpdate.Failed(null, cause.message))
                 if (currentSourceId() == activeSourceId) publishStatus(NaviampDownloadsStatus.DownloadFailed(label, cause.message))
             } finally {
+                app.naviamp.ui.ForkUi.downloadingTracks = app.naviamp.ui.ForkUi.downloadingTracks - forkTrackIds
                 jobController.complete(job.id)
                 runningJobs.remove(job.id)
             }

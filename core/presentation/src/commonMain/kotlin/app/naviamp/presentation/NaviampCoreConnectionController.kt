@@ -70,7 +70,8 @@ const val ProviderSessionRefreshIntervalMillis: Long = 30L * 60L * 1_000L
  */
 data class NaviampCoreReconnectSchedule(
     val networkPollMillis: Long = 3_000L,
-    val backoffMillis: List<Long> = listOf(5_000L, 15_000L, 30_000L, 60_000L, 120_000L, 300_000L),
+    // Fork (Nazmo): reintentos cortos, para que vuelva sola enseguida cuando regresa el servidor.
+    val backoffMillis: List<Long> = listOf(3_000L, 5_000L, 8_000L, 10_000L, 15_000L),
 ) {
     fun delayAfter(failures: Int): Long = backoffMillis[failures.coerceIn(0, backoffMillis.lastIndex)]
 }
@@ -209,7 +210,8 @@ class NaviampCoreConnectionController(
     }
 
     private fun networkDisconnected(): Boolean =
-        networkMetering?.current() == app.naviamp.domain.network.NetworkMetering.Disconnected
+        networkMetering?.current() == app.naviamp.domain.network.NetworkMetering.Disconnected ||
+            app.naviamp.domain.network.ForkNetworkSignal.available == false
 
     /**
      * While an offline-restored session lasts, retries the saved source: at once when the network
@@ -256,6 +258,34 @@ class NaviampCoreConnectionController(
         val runtime = connection.state.value
         val sourceId = runtime.sourceId
         if (runtime.offline && sourceId != null && recovery?.isActive != true) startRecovery(sourceId)
+        // Fork (Nazmo): con la sesión abierta, si se va la red o el servidor deja de responder,
+        // pasar solo a sin conexión (lo descargado) en vez de enseñar errores de "host no resuelve".
+        // El bucle de recuperación vuelve a conectar solo cuando el servidor regresa.
+        scope.launch {
+            var misses = 0
+            var seenSignal = app.naviamp.domain.network.ForkNetworkSignal.events.value
+            while (true) {
+                // v29: se despierta al momento con el aviso de red del sistema, o cada pocos segundos.
+                val woke = kotlinx.coroutines.withTimeoutOrNull(ForkServerProbe.IntervalMillis) {
+                    app.naviamp.domain.network.ForkNetworkSignal.events.first { it != seenSignal }
+                }
+                if (woke != null) seenSignal = woke
+                val runtime = connection.state.value
+                if (runtime.phase != NaviampConnectionPhase.Connected || runtime.isConnecting) {
+                    misses = 0
+                    continue
+                }
+                // Al cambiar de wifi a datos el sistema avisa "sin red" un instante: esperar y volver a mirar.
+                if (app.naviamp.domain.network.ForkNetworkSignal.available == false) delay(1_500L)
+                val networkMissing = networkDisconnected()
+                val reachable = networkMissing.not() && (ForkServerProbe.probe?.invoke() ?: true)
+                misses = if (reachable) 0 else misses + 1
+                if (networkMissing || misses >= ForkServerProbe.MissesBeforeOffline) {
+                    misses = 0
+                    enterOfflineMode()
+                }
+            }
+        }
         // Turning Offline Mode off needs no watch: the recovery loop retries once it is off.
         scope.launch {
             stateStore.state.map { offlineModeEnabled() }.distinctUntilChanged().collect { enabled ->
@@ -282,9 +312,16 @@ class NaviampCoreConnectionController(
         var failures = 0
         var waitedMillis = 0L
         var networkWasMissing = networkDisconnected()
+        var seenSignal = app.naviamp.domain.network.ForkNetworkSignal.events.value
         while (currentCoroutineContext().isActive) {
             val runtime = connection.state.value
             if (!runtime.offline || runtime.sourceId != sourceId) return
+            // v29: ha vuelto la red según el sistema → reintentar ya, sin esperar al siguiente plazo.
+            val signal = app.naviamp.domain.network.ForkNetworkSignal.events.value
+            if (signal != seenSignal) {
+                seenSignal = signal
+                if (app.naviamp.domain.network.ForkNetworkSignal.available == true) networkWasMissing = true
+            }
             val missing = networkDisconnected()
             if (offlineModeEnabled() || missing || runtime.isConnecting) {
                 networkWasMissing = networkWasMissing || missing

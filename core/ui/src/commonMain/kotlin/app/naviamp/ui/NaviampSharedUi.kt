@@ -2,8 +2,18 @@ package app.naviamp.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.only
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,6 +23,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,6 +46,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.NonRestartableComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -180,6 +192,7 @@ private fun NaviampSharedAppShellContent(
     val connected = connection.connected
     val editingConnection = connection.editingConnection
     val restoringConnection = connection.restoringConnection
+    androidx.compose.runtime.SideEffect { ForkUi.connectionScreen = !connected || editingConnection || restoringConnection }
     val connectionForm = connection.form
     val interfaceSettings = general.interfaceSettings
     val playbackSettings = playback.settings
@@ -218,8 +231,8 @@ private fun NaviampSharedAppShellContent(
     ) {
     NaviampApplicationUpdateEffect(
         enabled = supportsApplicationUpdates && interfaceSettings.checkForUpdates,
-        currentVersion = about.version,
-        channel = interfaceSettings.applicationUpdateChannel ?: defaultApplicationUpdateChannel(about.version),
+        currentVersion = ForkBuild.versionOr(about.version),
+        channel = interfaceSettings.applicationUpdateChannel ?: defaultApplicationUpdateChannel(ForkBuild.versionOr(about.version)),
         checker = applicationUpdateChecker,
     )
     val canShowNowPlaying = sharedCanShowNowPlaying(
@@ -330,19 +343,31 @@ private fun NaviampSharedAppShellContent(
                     }
                 },
                 base = {
-                    Column(
+                    // Fork: el contenido llega hasta abajo y la burbuja + barra flotan encima, translúcidas (como Spotify).
+                    Box(
                         modifier
                             .fillMaxSize()
-                            .naviampContentInsets(systemInsets = if (showFullNowPlaying) WindowInsets(0) else WindowInsets.safeDrawing),
+                            // Fork: abajo no se reserva sitio; la barra translúcida baja hasta el borde
+                            // (por detrás de los botones ◁ ○ ||| de Android) y añade ella el margen.
+                            .then(
+                                if (showFullNowPlaying) Modifier.naviampContentInsets(systemInsets = WindowInsets(0))
+                                else Modifier.naviampContentInsets(
+                                    systemInsets = WindowInsets.safeDrawing.only(
+                                        androidx.compose.foundation.layout.WindowInsetsSides.Top +
+                                            androidx.compose.foundation.layout.WindowInsetsSides.Horizontal,
+                                    ),
+                                    keyboardInsets = WindowInsets(0),
+                                ),
+                            ),
                     ) {
                         Column(
                             modifier = Modifier
-                                .weight(1f)
+                                .fillMaxSize()
                                 .then(
                                     if (showFullNowPlaying || routeUsesOwnScroll) {
                                         Modifier
                                     } else {
-                                        Modifier.verticalScroll(outerContentScrollState)
+                                        Modifier.verticalScroll(outerContentScrollState).padding(bottom = ForkUi.bottomOverlay)
                                     },
                                 )
                                 .padding(
@@ -353,7 +378,7 @@ private fun NaviampSharedAppShellContent(
                         ) {
                             val showingRouteConnectionForm = editingConnection && selectedRoute != SharedRoute.Settings
                             if (!showFullNowPlaying && (restoringConnection || !connected || showingRouteConnectionForm)) {
-                                Text("Naviamp", color = colors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                Text("Nazmo", color = colors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                 if (!connection.statusIsError) {
                                     Text(status, color = colors.secondaryText, fontSize = 13.sp)
                                 }
@@ -405,8 +430,38 @@ private fun NaviampSharedAppShellContent(
                             }
                         }
                         if (!showFullNowPlaying) {
+                            val forkDensity = androidx.compose.ui.platform.LocalDensity.current
+                            Column(
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .fillMaxWidth()
+                                    .onSizeChanged { size ->
+                                        ForkUi.bottomOverlay = with(forkDensity) { size.height.toDp() }
+                                    }
+                                    .background(
+                                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                                            0f to Color.Transparent,
+                                            0.3f to Color.Black.copy(alpha = 0.55f),
+                                            0.65f to Color.Black.copy(alpha = 0.88f),
+                                            1f to Color.Black,
+                                        ),
+                                    )
+                                    // Bloquea los toques: nada de pulsar lo que hay debajo de la barra.
+                                    .pointerInput(Unit) {
+                                        awaitPointerEventScope {
+                                            while (true) {
+                                                awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final)
+                                                    .changes.forEach { it.consume() }
+                                            }
+                                        }
+                                    }
+                                    .windowInsetsPadding(
+                                        androidx.compose.foundation.layout.WindowInsets.navigationBars
+                                            .union(androidx.compose.foundation.layout.WindowInsets.ime),
+                                    ),
+                            ) {
                             if (canShowNowPlaying && !editingConnection && !restoringConnection && nowPlaying != null) {
-                                NaviampFontSizeScope(interfaceSettings.nowPlayingFontSize, interfaceSettings.generalFontSize) {
+                                run {
                                     NaviampMiniNowPlaying(
                                         nowPlaying = nowPlaying,
                                         colors = colors,
@@ -424,15 +479,19 @@ private fun NaviampSharedAppShellContent(
                                     )
                                 }
                             }
-                            SharedBottomNavigationBar(
+                            if (!ForkUi.wideLayout && !ForkUi.connectionScreen) SharedBottomNavigationBar(
                                 colors = colors,
                                 selectedRoute = selectedRoute,
                                 supportsDownloads = supportsDownloads,
                                 onRouteSelected = {
+                                    ForkUi.routeJumped = true
                                     navigationActions.onCloseNowPlaying()
                                     navigationActions.onRouteSelected(it)
                                 },
                             )
+                            }
+                        } else {
+                            androidx.compose.runtime.SideEffect { ForkUi.bottomOverlay = 0.dp }
                         }
                     }
                 },
@@ -575,6 +634,37 @@ internal fun ConnectedContent(
     onCastSelectLocal: () -> Unit = {},
     onCreateRadioDj: () -> Unit = {},
 ) {
+    androidx.compose.runtime.SideEffect {
+        ForkUi.nowPlayingId = uiState.nowPlaying?.id
+        ForkUi.navigate = { route -> actions.navigationActions.onRouteSelected(route) }
+        // "Nazmo · datos" es interna: nunca se enseña (ni en Recientes).
+        val forkVisible = uiState.playlists.playlists.filterNot { it.title == app.naviamp.domain.settings.ForkCloud.PlaylistName }
+        ForkUi.playlistsByTitle = forkVisible.associateBy { it.title }
+        ForkUi.refreshPlaylists = actions.playlistsActions.onRefresh
+        ForkUi.mediaAction = actions.mediaActions.onMediaItemAction
+        ForkUi.allPlaylists = forkVisible
+        ForkUi.offline = uiState.connectionSettings.connection.offline
+        uiState.nowPlaying?.playlistChoices?.takeIf { it.isNotEmpty() }?.let { ForkUi.playlistChoices = it }
+        ForkUi.recentVersion = uiState.playlists.recentPlaylistIds.hashCode() * 31 + uiState.playlists.playlists.hashCode()
+    }
+    // Fork: al crear una radio, abrir su playlist "📻 Radio …" en vez de quedarse donde estaba.
+    val forkOpenRequest by app.naviamp.domain.settings.ForkRadioPlaylists.openRequests.collectAsState()
+    LaunchedEffect(forkOpenRequest?.second) {
+        if (forkOpenRequest != null) actions.playlistsActions.onRefresh()
+    }
+    LaunchedEffect(forkOpenRequest?.second, uiState.playlists.playlists) {
+        val request = forkOpenRequest ?: return@LaunchedEffect
+        val playlist = uiState.playlists.playlists.firstOrNull { it.title == request.first } ?: return@LaunchedEffect
+        app.naviamp.domain.settings.ForkRadioPlaylists.openRequests.value = null
+        actions.mediaActions.onMediaItemAction(playlist.playlistActionRequest(NaviampPlaylistMediaCommand.Select))
+    }
+    // Fork: si la radio que tienes abierta crece, se recarga en pantalla (sin salir y volver a entrar).
+    val forkGrown by app.naviamp.domain.settings.ForkRadioPlaylists.grown.collectAsState()
+    LaunchedEffect(forkGrown?.second) {
+        val grownId = forkGrown?.first ?: return@LaunchedEffect
+        val open = uiState.playlistDetail.selectedPlaylist ?: return@LaunchedEffect
+        if (open.id == grownId) actions.mediaActions.onMediaItemAction(open.playlistActionRequest(NaviampPlaylistMediaCommand.Select))
+    }
     val connectionActions = actions.connectionActions
     val valueActions = actions.valueActions
     val maintenanceActions = actions.maintenanceActions
@@ -608,6 +698,17 @@ internal fun ConnectedContent(
     val sonicMixBuilder = uiState.sonicMixBuilder
     val library = uiState.library
     val downloads = uiState.downloads
+    // v28: lo descargado y lo que se está descargando, para los menús (Borrar descarga) y el círculo de %.
+    LaunchedEffect(downloads.downloads, downloads.jobs) {
+        ForkUi.downloaded = downloads.downloads.associateBy { it.track.id }
+        ForkUi.downloadJobs = downloads.jobs.filter {
+            it.status == app.naviamp.domain.cache.DownloadJobStatus.Running || it.status == app.naviamp.domain.cache.DownloadJobStatus.Queued
+        }
+    }
+    androidx.compose.runtime.SideEffect {
+        ForkUi.removeDownload = { d -> downloadsActions.onTrackAction(DownloadedTrackActionRequest(d, DownloadedTrackAction.Remove)) }
+        ForkUi.playDownload = { d -> downloadsActions.onTrackAction(DownloadedTrackActionRequest(d, DownloadedTrackAction.Select)) }
+    }
     val playlists = uiState.playlists
     val playlistChoices = uiState.playlistChoices
     val radio = uiState.radio
@@ -687,6 +788,22 @@ internal fun ConnectedContent(
     LaunchedEffect(playlistDetail.selectedPlaylist?.id) {
         playlistDetailScrollState.scrollTo(0)
     }
+    // Fork (Nazmo): Atrás desde una playlist abierta desde otra (p. ej. la radio de una canción)
+    // vuelve a la playlist anterior, no a Inicio.
+    LaunchedEffect(playlistDetail.selectedPlaylist?.id) {
+        val now = playlistDetail.selectedPlaylist
+        val before = ForkUi.lastPlaylist
+        when {
+            ForkUi.routeJumped -> ForkUi.playlistStack.clear()
+            now != null && before != null && before.id != now.id -> ForkUi.playlistStack.add(before)
+            now == null && ForkUi.playlistStack.isNotEmpty() -> {
+                val back = ForkUi.playlistStack.removeAt(ForkUi.playlistStack.lastIndex)
+                actions.mediaActions.onMediaItemAction(back.playlistActionRequest(NaviampPlaylistMediaCommand.Select))
+            }
+        }
+        ForkUi.routeJumped = false
+        ForkUi.lastPlaylist = now
+    }
 
     val browseContent: @Composable () -> Unit = { when {
         albumDetail.selectedAlbum != null -> NaviampAlbumDetailContent(
@@ -724,6 +841,9 @@ internal fun ConnectedContent(
             scrollState = playlistDetailScrollState,
         )
         selectedRoute == SharedRoute.Settings -> routeStateHolder.SaveableStateProvider(SharedRoute.Settings.name) {
+          Column(modifier = Modifier.fillMaxSize()) {
+            // v31: los accesos solo en la portada de Ajustes, no dentro de cada apartado.
+            if (!ForkUi.settingsCategoryOpen) ForkSettingsShortcuts(colors) { route -> actions.navigationActions.onRouteSelected(route) }
             NaviampSettingsContent(
                 colors = colors,
                 desktopShortcutPlatform = uiState.capabilities.desktopShortcutPlatform,
@@ -740,6 +860,7 @@ internal fun ConnectedContent(
                 connectActions = actions.connectActions,
                 debugLog = uiState.debugLog,
             )
+          }
         }
         else -> when (selectedRoute) {
             SharedRoute.Home -> SharedHomeRoute(
@@ -788,7 +909,7 @@ internal fun ConnectedContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
                 ) {
                     ArtistMixBuilderContent(
                         colors = colors,
@@ -810,7 +931,7 @@ internal fun ConnectedContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
                 ) {
                     AlbumMixBuilderContent(
                         colors = colors,
@@ -832,7 +953,7 @@ internal fun ConnectedContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
                 ) {
                     GenreMixBuilderContent(
                         colors = colors,
@@ -854,7 +975,7 @@ internal fun ConnectedContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
                 ) {
                     SonicPathBuilderContent(
                         colors = colors,
@@ -886,7 +1007,7 @@ internal fun ConnectedContent(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState()).padding(bottom = ForkUi.bottomOverlay),
                 ) {
                     SonicMixBuilderContent(
                         colors = colors,
@@ -932,24 +1053,62 @@ internal fun ConnectedContent(
     }
     }
     var queueSelected by rememberSaveable { mutableStateOf(false) }
+    // v28: el "volver a Inicio" de Descargas solo vale mientras sigas en Descargas (o en sus ajustes).
+    LaunchedEffect(selectedRoute) {
+        if (selectedRoute != SharedRoute.Downloads && selectedRoute != SharedRoute.Settings) ForkUi.downloadsFromHome = false
+    }
     LaunchedEffect(selectedRoute, albumDetail.selectedAlbum?.id, artistDetail.selectedArtist?.id, playlistDetail.selectedPlaylist?.id) {
         queueSelected = false
     }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) {
+        // v27: cualquier pulsación fuera de un menú ⋮ abierto lo cierra.
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            ForkUi.openMenuDismiss?.let { close -> ForkUi.openMenuDismiss = null; close() }
+        }
+    }) {
         val wide = supportsPlayerWorkspace(maxWidth.value, maxHeight.value)
+        androidx.compose.runtime.SideEffect { ForkUi.wideLayout = wide }
         val layout = interfaceSettings.nowPlaying.wideLayout
         val docked = showFullNowPlaying && nowPlaying != null && wide && layout == WideNowPlayingLayout.Split
         LaunchedEffect(docked) { actions.navigationActions.onPlayerDockedChanged(docked) }
+        val forkSetLayout: (WideNowPlayingLayout) -> Unit = {
+            valueActions.onInterfaceSettingsChanged(interfaceSettings.copy(nowPlaying = interfaceSettings.nowPlaying.copy(wideLayout = it)))
+        }
+        // Fork (Nazmo): si se cierra el reproductor o pasa a pantalla completa, la cola deja de estar abierta (y el botón deja de verse verde).
+        LaunchedEffect(showFullNowPlaying, layout) {
+            if (!showFullNowPlaying || layout == WideNowPlayingLayout.Full) queueSelected = false
+        }
+        // v27: el estado del botón Cola se actualiza en cuanto cambia (antes dependía de que se redibujara otra cosa).
+        LaunchedEffect(queueSelected, showFullNowPlaying, layout) {
+            ForkUi.queueOpen = queueSelected && showFullNowPlaying && layout != WideNowPlayingLayout.Full
+        }
+        androidx.compose.runtime.SideEffect {
+            ForkUi.toggleQueue = {
+                if (layout == WideNowPlayingLayout.Full) {
+                    forkSetLayout(WideNowPlayingLayout.Split)
+                    queueSelected = true
+                } else {
+                    queueSelected = !queueSelected
+                }
+            }
+        }
         if (showFullNowPlaying && nowPlaying != null) {
-            NaviampPlayerWorkspace(wide, layout, onLayoutChanged = {
-                valueActions.onInterfaceSettingsChanged(interfaceSettings.copy(nowPlaying = interfaceSettings.nowPlaying.copy(wideLayout = it)))
-            }, player = { panelLayout ->
-                NaviampFontSizeScope(interfaceSettings.nowPlayingFontSize, interfaceSettings.generalFontSize) {
-                    FullNowPlaying(nowPlaying, playbackProgress, colors, nowPlayingPlayerColors,
-                        visualizerBandsProvider, selectedVisualizer, nowPlayingActions, interfaceSettings.nowPlaying, panelLayout)
+            NaviampPlayerWorkspace(wide, layout, onLayoutChanged = forkSetLayout, player = { panelLayout ->
+                Box(Modifier.fillMaxSize()) {
+                    NaviampFontSizeScope(interfaceSettings.nowPlayingFontSize, interfaceSettings.generalFontSize) {
+                        FullNowPlaying(nowPlaying, playbackProgress, colors, nowPlayingPlayerColors,
+                            visualizerBandsProvider, selectedVisualizer, nowPlayingActions, interfaceSettings.nowPlaying, panelLayout)
+                    }
                 }
             }, browser = {
-                Column(Modifier.fillMaxSize()) {
+              Row(Modifier.fillMaxSize()) {
+                ForkNavigationRail(colors, selectedRoute) { route ->
+                    ForkUi.routeJumped = true
+                    queueSelected = false
+                    actions.navigationActions.onRouteSelected(route)
+                }
+                Column(Modifier.weight(1f).fillMaxHeight()) {
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         NaviampReadableContent(
                             colors,
@@ -964,13 +1123,17 @@ internal fun ConnectedContent(
                             } else browseContent()
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    SharedBottomNavigationBar(colors, selectedRoute, shellChrome.supportsDownloads,
-                        onRouteSelected = { queueSelected = false; actions.navigationActions.onRouteSelected(it) },
-                        queueSelected = queueSelected, onQueueSelected = { queueSelected = true },
-                        bottomPadding = 4.dp)
                 }
+              }
             })
+        } else if (wide) {
+            // Fork: en pantalla ancha, barra lateral también antes de reproducir nada.
+            Row(Modifier.fillMaxSize()) {
+                if (!ForkUi.connectionScreen) ForkNavigationRail(colors, selectedRoute) { route -> ForkUi.routeJumped = true; actions.navigationActions.onRouteSelected(route) }
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    NaviampReadableContent(colors, keepDarkSurface = selectedRoute == SharedRoute.Settings, content = browseContent)
+                }
+            }
         } else {
             NaviampReadableContent(colors, keepDarkSurface = selectedRoute == SharedRoute.Settings, content = browseContent)
         }
@@ -1086,7 +1249,7 @@ private fun PullToRefreshRoute(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(scrollState),
+                    .verticalScroll(scrollState).padding(bottom = ForkUi.bottomOverlay),
             ) {
                 content()
             }
@@ -1108,7 +1271,17 @@ private fun FullNowPlaying(
     displaySettings: app.naviamp.domain.settings.NowPlayingDisplaySettings,
     panelLayout: NaviampPlayerPanelLayout = NaviampPlayerPanelLayout.Adaptive,
 ) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    // Fork: fondo del color de la carátula, oscurecido (como Spotify).
+    val forkTint = playerColors.backgroundMid
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                androidx.compose.ui.graphics.Brush.verticalGradient(
+                    listOf(forkTint.mix(Color.Black, 0.30f), forkTint.mix(Color.Black, 0.62f), colors.background),
+                ),
+            ),
+    ) {
         NaviampNowPlayingPanel(
             panelLayout = panelLayout,
             contentInsets = WindowInsets.safeDrawing,
@@ -1241,6 +1414,7 @@ private fun PlaceholderRoute(colors: NaviampColors, route: SharedRoute) {
     }
 }
 
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 fun NaviampMiniNowPlaying(
     nowPlaying: NowPlayingUi,
@@ -1249,13 +1423,25 @@ fun NaviampMiniNowPlaying(
     actions: NaviampNowPlayingActions,
     modifier: Modifier = Modifier,
 ) {
+    // Fork: mini reproductor flotante estilo Spotify, con el color de la carátula.
+    var forkTint by remember { mutableStateOf(Color(0xFF2A2A2A)) }
+    LaunchedEffect(nowPlaying.coverArtUrl) {
+        val url = nowPlaying.coverArtUrl ?: return@LaunchedEffect
+        runCatching { naviampCoverArtPlayerColors(url, colors) }.getOrNull()?.let { palette ->
+            forkTint = palette.backgroundMid.mix(Color.Black, 0.35f)
+        }
+    }
+    // Tamaño fijo, como la burbuja de Spotify: no crece con el tamaño de letra del sistema.
+    val forkFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier
             .fillMaxWidth()
-            .background(Color.Black.copy(alpha = 0.22f))
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+            .padding(horizontal = 8.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(forkTint)
+            .padding(start = 7.dp, end = 2.dp, top = 7.dp, bottom = 7.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -1264,33 +1450,47 @@ fun NaviampMiniNowPlaying(
                 .weight(1f)
                 .clickable(onClick = onOpen),
         ) {
-            NaviampCoverArt(nowPlaying.coverArtUrl, colors, 40.dp, 5.dp, mediaKind = if (nowPlaying.isLive) SharedMediaItemKind.RadioStation else SharedMediaItemKind.Track)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(
-                    naviampMediaText(nowPlaying.displaySubtitle()).ifBlank { stringResource(Res.string.misc2_nothing_playing) },
-                    color = colors.secondaryText,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    fontSize = 11.sp,
-                )
+            NaviampCoverArt(nowPlaying.coverArtUrl, colors, 50.dp, 5.dp, mediaKind = if (nowPlaying.isLive) SharedMediaItemKind.RadioStation else SharedMediaItemKind.Track)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 Text(
                     naviampMediaText(nowPlaying.displayTitle()).ifBlank { stringResource(Res.string.misc2_queue_is_empty) },
                     color = colors.primaryText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
+                    fontSize = (15.5f / forkFontScale).sp,
+                    lineHeight = (19f / forkFontScale).sp,
+                )
+                Text(
+                    naviampMediaText(nowPlaying.displaySubtitle()).ifBlank { stringResource(Res.string.misc2_nothing_playing) },
+                    color = colors.secondaryText,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    fontSize = (14f / forkFontScale).sp,
+                    lineHeight = (17f / forkFontScale).sp,
                 )
             }
         }
-        NaviampPlaybackDirection { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(naviampTouchTargetGap(38.dp))) {
-        MiniPlayerIconButton(
-            colors = colors,
-            enabled = nowPlaying.hasPrevious,
-            icon = NaviampTransportIcons.Previous,
-            contentDescription = stringResource(Res.string.transport_previous),
-            onClick = { actions.playback(NowPlayingPlaybackAction.Previous) },
-        )
+        NaviampPlaybackDirection { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(0.dp)) {
+        // Fork (Nazmo): toque = me gusta; mantener pulsado = añadir a playlist.
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(46.dp)
+                .clip(androidx.compose.foundation.shape.CircleShape)
+                .combinedClickable(
+                    enabled = nowPlaying.canFavorite,
+                    onLongClick = { actions.currentTrack(NowPlayingCurrentTrackAction.AddToPlaylist) },
+                    onClick = { actions.currentTrack(NowPlayingCurrentTrackAction.ToggleFavorite) },
+                ),
+        ) {
+            Icon(
+                if (nowPlaying.favoriteActive) NaviampTransportIcons.HeartFilled else NaviampTransportIcons.Heart,
+                contentDescription = "Me gusta",
+                tint = if (nowPlaying.favoriteActive) colors.favorite else colors.primaryText,
+                modifier = Modifier.size(24.dp),
+            )
+        }
         MiniPlayerIconButton(
             colors = colors,
             enabled = nowPlaying.canPlayPause,
@@ -1305,6 +1505,7 @@ fun NaviampMiniNowPlaying(
                     actions.playback(NowPlayingPlaybackAction.PlayCurrent)
                 }
             },
+            size = 46.dp,
         )
         MiniPlayerIconButton(
             colors = colors,
@@ -1312,7 +1513,34 @@ fun NaviampMiniNowPlaying(
             icon = NaviampTransportIcons.Next,
             contentDescription = stringResource(Res.string.transport_next),
             onClick = { actions.playback(NowPlayingPlaybackAction.Next) },
+            size = 46.dp,
         )
         } }
+    }
+}
+
+
+// Fork: accesos a las pantallas quitadas de la barra inferior, arriba del todo en Ajustes.
+@Composable
+private fun ForkSettingsShortcuts(colors: NaviampColors, onRouteSelected: (SharedRoute) -> Unit) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+    ) {
+        listOf(SharedRoute.Downloads, SharedRoute.Library, SharedRoute.Radio).forEach { route ->
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(colors.controlSurface)
+                    .clickable { onRouteSelected(route) }
+                    .padding(vertical = 12.dp),
+            ) {
+                Icon(route.icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(24.dp))
+                Text(stringResource(route.label), color = colors.primaryText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+            }
+        }
     }
 }
