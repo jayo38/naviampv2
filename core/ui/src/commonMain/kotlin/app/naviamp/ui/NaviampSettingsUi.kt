@@ -365,11 +365,26 @@ fun NaviampSharedSettingsContent(
     LaunchedEffect(selectedCategory) {
         ForkUi.settingsCategoryOpen = selectedCategory != null
         djEditorOpen = false
+        if (selectedCategory == null) {
+            ForkUi.settingsEntryTitle = null
+            ForkUi.settingsDirect = false
+            ForkUi.settingsExperienceMode = null
+        }
+    }
+    // v48: una subpágina abierta directamente (Radio y mixes, actualizaciones, buscador) vuelve con Atrás a la
+    // lista principal, sin pasar por la página que la contiene.
+    var forkSawSub by remember { mutableStateOf(false) }
+    LaunchedEffect(ForkUi.settingsSubTitle, selectedCategory) {
+        if (selectedCategory == null) forkSawSub = false
+        else if (ForkUi.settingsSubTitle != null) forkSawSub = true
+        else if (forkSawSub && ForkUi.settingsDirect) { forkSawSub = false; selectedCategory = null }
     }
     // v34: cada pantalla de Ajustes recuerda su scroll al volver; y la nueva entra deslizándose desde la derecha.
     val forkScreenKey = (selectedCategory?.name ?: "") + "/" + (ForkUi.settingsSubTitle ?: "")
     val forkScrollMemory = remember { mutableMapOf<String, Int>() }
-    val forkSlide = remember { androidx.compose.animation.core.Animatable(0f) }
+    val forkSlide = ForkUi.settingsSlide
+    // Si se salió de Ajustes a mitad de animación, al volver se empieza en su sitio.
+    LaunchedEffect(Unit) { if (forkSlide.value != 0f) forkSlide.snapTo(0f) }
     var forkPrevKey by remember { mutableStateOf(forkScreenKey) }
     LaunchedEffect(forkScreenKey) {
         val old = forkPrevKey
@@ -378,11 +393,18 @@ fun NaviampSharedSettingsContent(
             val back = depth(forkScreenKey) < depth(old)
             if (back) forkScrollMemory.remove(old)
             forkPrevKey = forkScreenKey
-            // v46: más suave (280 ms, frena al final) y la nueva empieza un poco desplazada, no fuera de pantalla.
-            forkSlide.snapTo(if (back) -0.25f else 0.45f)
+            // v48: se desliza TODO el lateral (cabecera, accesos de arriba y lista), más despacio y sin "pluf";
+            // al volver atrás tarda un poco más. El botón responde al momento: solo cambia la animación.
+            forkSlide.snapTo(if (back) -0.30f else 0.38f)
             androidx.compose.runtime.withFrameNanos { }
             contentScrollState.scrollTo(forkScrollMemory[forkScreenKey] ?: 0)
-            forkSlide.animateTo(0f, androidx.compose.animation.core.tween(durationMillis = 280, easing = androidx.compose.animation.core.LinearOutSlowInEasing))
+            forkSlide.animateTo(
+                0f,
+                androidx.compose.animation.core.tween(
+                    durationMillis = if (back) 460 else 400,
+                    easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f),
+                ),
+            )
         }
         androidx.compose.runtime.snapshotFlow { contentScrollState.value }.collect { forkScrollMemory[forkScreenKey] = it }
     }
@@ -403,6 +425,7 @@ fun NaviampSharedSettingsContent(
         verticalArrangement = Arrangement.spacedBy(2.dp),
         modifier = modifier
             .fillMaxSize()
+            .graphicsLayer { forkSettingsSlideLayer() }
             .background(colors.background.copy(alpha = 0.82f), RoundedCornerShape(12.dp))
             .padding(vertical = 4.dp),
     ) {
@@ -424,7 +447,6 @@ fun NaviampSharedSettingsContent(
                 .weight(1f)
                 .fillMaxWidth()
                 .onGloballyPositioned { contentViewport = it.boundsInRoot() }
-                .graphicsLayer { translationX = forkSlide.value * size.width; alpha = 1f - kotlin.math.abs(forkSlide.value) * 1.2f }
                 .verticalScroll(contentScrollState).padding(bottom = ForkUi.bottomOverlay + 32.dp),
         ) {
         ForkUi.settingsSubTitle?.let { ForkUi.settingsSubtitles[it] }?.takeIf { it.isNotBlank() }?.let { forkExplain ->
@@ -626,26 +648,60 @@ fun NaviampSharedSettingsContent(
                     ) {
                         forkQuery = ""
                         ForkUi.settingsJump = hit.jump
+                        ForkUi.settingsDirect = hit.jump != null
+                        ForkUi.settingsEntryTitle = if (hit.category == NaviampSettingsCategory.Experience && hit.jump == null) "Aspecto" else null
+                        ForkUi.settingsExperienceMode = if (hit.category == NaviampSettingsCategory.Experience && hit.jump == null) "Aspecto" else null
                         selectedCategory = hit.category
                     }
                 }
             } else {
                 // v43: globos con la estructura aprobada; algunas filas son accesos directos a una subpágina.
                 class ForkEntry(val category: NaviampSettingsCategory, val jump: String? = null, val title: String? = null, val subtitle: String? = null)
+                // v48: "Comprobar actualizaciones" en su propio globo, justo debajo del buscador y algo distinto.
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(colors.accent.copy(alpha = 0.22f))
+                        .border(1.dp, colors.accent.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+                        .forkSoftClick(true) {
+                            ForkUi.settingsJump = "Updates"
+                            ForkUi.settingsDirect = true
+                            ForkUi.settingsEntryTitle = "Comprobar actualizaciones"
+                            selectedCategory = NaviampSettingsCategory.Experience
+                        }
+                        .heightIn(min = 58.dp)
+                        .padding(horizontal = 12.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.size(36.dp).background(colors.accent, RoundedCornerShape(999.dp)),
+                    ) {
+                        Icon(NaviampIcons.Refresh, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("Comprobar actualizaciones", color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text("Tienes Nazmo " + ForkBuild.versionOr(about.version), color = colors.secondaryText, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    Icon(NaviampIcons.ChevronRight, contentDescription = null, tint = colors.secondaryText, modifier = Modifier.size(22.dp))
+                }
+                // v48: cada globo abre una página propia con su título; "Experiencia" ya no aparece.
                 val forkGroups = listOf(
-                    listOf(ForkEntry(NaviampSettingsCategory.Source), ForkEntry(NaviampSettingsCategory.Devices)),
-                    listOf(ForkEntry(NaviampSettingsCategory.Headphones)),
+                    listOf(ForkEntry(NaviampSettingsCategory.Source)),
+                    listOf(ForkEntry(NaviampSettingsCategory.Headphones), ForkEntry(NaviampSettingsCategory.Devices)),
                     listOf(ForkEntry(NaviampSettingsCategory.Playback, title = "Sonido", subtitle = "Calidad, fundido, ecualizador, salida")),
                     listOf(
-                        ForkEntry(NaviampSettingsCategory.Experience, "Player", "Reproductor", "Pantalla, letras, gestos, minirreproductor"),
+                        ForkEntry(NaviampSettingsCategory.Experience, "#Reproductor", "Reproductor", "Pantalla, letras, gestos, al abrir"),
                         ForkEntry(NaviampSettingsCategory.Experience, "Radio", "Radio y mixes", "Cómo se hacen las radios"),
                     ),
                     listOf(
-                        ForkEntry(NaviampSettingsCategory.Experience, title = "Aspecto", subtitle = "Fondo, colores, fuente, Inicio, álbumes, artista"),
+                        ForkEntry(NaviampSettingsCategory.Experience, "#Aspecto", "Aspecto", "Fondo, colores, fuente, Inicio, álbumes, artista"),
                         ForkEntry(NaviampSettingsCategory.Language),
                     ),
                     listOf(ForkEntry(NaviampSettingsCategory.Downloads), ForkEntry(NaviampSettingsCategory.AudioCache)),
-                    listOf(ForkEntry(NaviampSettingsCategory.Experience, "Updates", "Notificaciones y actualizaciones", "Avisos de versión nueva")),
                     listOf(ForkEntry(NaviampSettingsCategory.About, title = "Ayuda y Acerca de"), ForkEntry(NaviampSettingsCategory.Debugging, title = "Avanzado")),
                 ).map { group -> group.filter { it.category in forkVisible || it.category == NaviampSettingsCategory.Headphones } }.filter { it.isNotEmpty() }
                 forkGroups.forEach { group ->
@@ -668,7 +724,12 @@ fun NaviampSharedSettingsContent(
                                     else -> languagePack.categorySubtitle(category)
                                 },
                                 onClick = {
-                                    ForkUi.settingsJump = entry.jump
+                                    // "#Algo" = página propia hecha con una parte de la antigua Experiencia.
+                                    val mode = entry.jump?.takeIf { it.startsWith("#") }?.drop(1)
+                                    ForkUi.settingsJump = entry.jump?.takeIf { mode == null }
+                                    ForkUi.settingsExperienceMode = mode
+                                    ForkUi.settingsDirect = mode == null && entry.jump != null
+                                    ForkUi.settingsEntryTitle = entry.title
                                     selectedCategory = category
                                 },
                             )
@@ -964,16 +1025,20 @@ fun NaviampExperienceSettingsSection(
             )
         }
     } ?: run {
-        if (showQueueBehavior) {
+        // v48: "Aspecto" y "Reproductor" son páginas propias; Radio y actualizaciones tienen su globo.
+        val forkMode = ForkUi.settingsExperienceMode
+        val forkPlayer = forkMode != "Aspecto"
+        val forkLook = forkMode != "Reproductor"
+        if (showQueueBehavior && forkPlayer) {
             SettingsRow(
-                title = ExperienceSettingsPage.Player.title(),
+                title = if (forkMode == "Reproductor") "Pantalla del reproductor" else ExperienceSettingsPage.Player.title(),
                 subtitle = ExperienceSettingsPage.Player.subtitle(),
                 colors = colors,
             ) {
                 selectedSection = ExperienceSettingsPage.Player
             }
         }
-        if (showLrclibLyrics) {
+        if (showLrclibLyrics && forkPlayer) {
             SettingsRow(
                 colors = colors,
                 title = stringResource(Res.string.settings_lyrics_title),
@@ -983,7 +1048,7 @@ fun NaviampExperienceSettingsSection(
                 selectedSection = ExperienceSettingsPage.Lyrics
             }
         }
-        run {
+        if (forkMode == null) {
             SettingsRow(
                 title = ExperienceSettingsPage.Radio.title(),
                 subtitle = ExperienceSettingsPage.Radio.subtitle(),
@@ -993,6 +1058,7 @@ fun NaviampExperienceSettingsSection(
                 selectedSection = ExperienceSettingsPage.Radio
             }
         }
+        if (forkLook) {
         SettingsRow(
             title = ExperienceSettingsPage.AppBackground.title(),
             subtitle = ExperienceSettingsPage.AppBackground.subtitle(),
@@ -1051,6 +1117,19 @@ fun NaviampExperienceSettingsSection(
                 onInterfaceSettingsChanged(interfaceSettings.copy(showAlbumInformation = enabled).normalized())
             },
         )
+        if (showTooltipPreference) {
+            SettingsCheckboxRow(
+                colors = colors,
+                checked = interfaceSettings.showDesktopTooltips,
+                label = stringResource(Res.string.settings2_show_hover_tooltips),
+                subtitle = stringResource(Res.string.settings2_show_hover_tooltips_subtitle),
+                onCheckedChange = { enabled ->
+                    onInterfaceSettingsChanged(interfaceSettings.copy(showDesktopTooltips = enabled).normalized())
+                },
+            )
+        }
+        }
+        if (forkPlayer) {
         SettingsRow(
             title = ExperienceSettingsPage.SwipeActions.title(),
             subtitle = ExperienceSettingsPage.SwipeActions.subtitle(),
@@ -1078,18 +1157,8 @@ fun NaviampExperienceSettingsSection(
                 onCheckedChange = { onInterfaceSettingsChanged(interfaceSettings.copy(keepScreenAwake = it)) },
             )
         }
-        if (showTooltipPreference) {
-            SettingsCheckboxRow(
-                colors = colors,
-                checked = interfaceSettings.showDesktopTooltips,
-                label = stringResource(Res.string.settings2_show_hover_tooltips),
-                subtitle = stringResource(Res.string.settings2_show_hover_tooltips_subtitle),
-                onCheckedChange = { enabled ->
-                    onInterfaceSettingsChanged(interfaceSettings.copy(showDesktopTooltips = enabled).normalized())
-                },
-            )
         }
-        SettingsRow(
+        if (forkMode == null) SettingsRow(
             title = ExperienceSettingsPage.Updates.title(),
             subtitle = ExperienceSettingsPage.Updates.subtitle(),
             colors = colors,
@@ -1124,8 +1193,9 @@ private fun ArtistExperienceSettings(
             onInterfaceSettingsChanged(interfaceSettings.copy(showArtistTopTracks = enabled).normalized())
         },
     )
-    Column(Modifier.fillMaxWidth().padding(horizontal = SettingsRowHorizontalPadding).testTag("artist_top_tracks_limit")) {
+    Column(Modifier.forkGlobe().padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp).testTag("artist_top_tracks_limit")) {
         DetentIntSettingsSlider(
+            globe = false,
             colors = colors,
             title = stringResource(Res.string.settings_artist_top_tracks_limit),
             value = interfaceSettings.normalized().artistTopTracksLimit,
@@ -1244,6 +1314,29 @@ private fun UpdateNotificationSettings(
     interfaceSettings: InterfaceSettings,
     onInterfaceSettingsChanged: (InterfaceSettings) -> Unit,
 ) {
+    // v48: al entrar desde el globo "Comprobar actualizaciones" se comprueba al momento, con botón para repetir.
+    val forkScope = androidx.compose.runtime.rememberCoroutineScope()
+    val forkUri = androidx.compose.ui.platform.LocalUriHandler.current
+    val forkDesktop = LocalNaviampWindowController.current != null
+    LaunchedEffect(Unit) { if (ForkUpdate.available == null && !ForkUpdate.busy) ForkUpdate.check(manual = true) }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.forkGlobe().padding(horizontal = SettingsRowHorizontalPadding, vertical = 12.dp),
+    ) {
+        Text("Tienes Nazmo ${ForkUpdate.currentVersion}", color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        val update = ForkUpdate.available
+        if (update != null) {
+            Text("Hay una versión nueva: ${update.name}", color = colors.primaryText, fontSize = 16.sp)
+            PrimarySettingsButton("Actualizar", colors, enabled = !ForkUpdate.busy) {
+                ForkUpdate.install(update, forkDesktop) { forkUri.openUri(it) }
+            }
+        } else {
+            PrimarySettingsButton("Comprobar otra vez", colors, enabled = !ForkUpdate.busy) {
+                forkScope.launch { ForkUpdate.check(manual = true) }
+            }
+        }
+        ForkUpdate.status?.let { Text(it, color = colors.secondaryText, fontSize = 15.sp) }
+    }
     SettingsCheckboxRow(
         colors = colors,
         checked = interfaceSettings.checkForUpdates,
@@ -1255,8 +1348,7 @@ private fun UpdateNotificationSettings(
     )
     // v34: las actualizaciones son las de Nazmo (Releases de jayo38/nazmo), sin canales estable/beta de Naviamp.
     Text(
-        "Nazmo mira al abrirse (y una vez al día) si hay una versión nueva en GitHub (jayo38/nazmo) y te pregunta si quieres instalarla. " +
-            "También puedes comprobarlo a mano en Ajustes → Acerca de.",
+        "Nazmo mira al abrirse (y una vez al día) si hay una versión nueva en GitHub (jayo38/nazmo) y te pregunta si quieres instalarla.",
         color = colors.secondaryText,
         fontSize = 13.sp,
         modifier = Modifier.padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp),
@@ -1506,12 +1598,12 @@ private fun CompactBackgroundSlider(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = SettingsRowHorizontalPadding, vertical = 3.dp),
+            .forkGlobe()
+            .padding(horizontal = SettingsRowHorizontalPadding, vertical = 6.dp),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, color = colors.primaryText, fontSize = SettingsDetailRowTitleSize)
-            Text(valueText, color = colors.secondaryText, fontSize = SettingsDetailRowSubtitleSize)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(label, color = colors.primaryText, fontSize = SettingsDetailRowTitleSize, modifier = Modifier.weight(1f))
+            Text(valueText, color = colors.secondaryText, fontSize = SettingsDetailRowSubtitleSize, maxLines = 1, softWrap = false)
         }
         Slider(
             value = value.coerceIn(valueRange.start, valueRange.endInclusive),
@@ -2511,6 +2603,13 @@ private fun PlaybackSettings.radioSummary(): String =
         stringResource(Res.string.settings_related_sonic_autoplay).takeIf { sonicAutoplayEnabled },
     ).joinToString(", ")
 
+/** v48: misma capa para todo Ajustes (también el banner de accesos de arriba, en NaviampSharedUi). */
+internal fun androidx.compose.ui.graphics.GraphicsLayerScope.forkSettingsSlideLayer() {
+    val v = ForkUi.settingsSlide.value
+    translationX = v * size.width
+    alpha = (1f - kotlin.math.abs(v) * 1.5f).coerceIn(0f, 1f)
+}
+
 @Composable
 private fun SettingsDetailHeader(
     category: NaviampSettingsCategory,
@@ -2519,8 +2618,11 @@ private fun SettingsDetailHeader(
     onBack: () -> Unit,
 ) {
     // v31b: una sola barra, siempre del mismo alto (sin saltos): ← + ruta pequeña + título de lo abierto.
-    val forkCategory = languagePack.categoryLabel(category)
-    val forkSubTitle = ForkUi.settingsSubTitle
+    // v48: el título es el del globo pulsado ("Aspecto", "Reproductor"…), nunca "Experiencia".
+    val forkCategory = ForkUi.settingsEntryTitle
+        ?: if (category == NaviampSettingsCategory.Experience) "Aspecto" else languagePack.categoryLabel(category)
+    val forkDirect = ForkUi.settingsDirect
+    val forkSubTitle = ForkUi.settingsSubTitle?.let { sub -> if (forkDirect && ForkUi.settingsEntryTitle != null) ForkUi.settingsEntryTitle else sub }
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -2531,7 +2633,7 @@ private fun SettingsDetailHeader(
         }
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(
-                if (forkSubTitle != null) "Ajustes › $forkCategory" else "Ajustes",
+                if (forkSubTitle != null && !forkDirect) "Ajustes › $forkCategory" else "Ajustes",
                 color = colors.secondaryText, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             Text(forkSubTitle ?: forkCategory, color = colors.primaryText, fontSize = SettingsCategoryTitleSize, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -2847,7 +2949,7 @@ internal object ForkAboutText {
         "Nazmo 42" to listOf(
             "Al actualizar se ve una barra con lo que lleva descargado.",
             "Ajustes vuelve a empezar desde arriba al entrar, y sin minirreproductor.",
-            "Transparencia del minirreproductor (Ajustes → Experiencia → Reproductor), con vista previa.",
+            "Transparencia del minirreproductor (Ajustes → Reproductor → Pantalla del reproductor), con vista previa.",
             "Cascos de un botón: doble pulsación = siguiente, triple = anterior.",
         ),
         "Nazmo 41" to listOf(
@@ -3552,18 +3654,24 @@ private fun DetentIntSettingsSlider(
     valueLabel: @Composable (Int) -> String,
     onValueChanged: (Int) -> Unit,
     verticalFocusNavigation: Boolean = false,
+    globe: Boolean = true,
 ) {
     val focusManager = LocalFocusManager.current
     val normalizedDetents = detents.distinct().sorted()
     val selectedIndex = normalizedDetents.indexOf(value).takeIf { it >= 0 } ?: 0
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    // v48: en su globo, como el resto de opciones (salvo que ya vaya dentro de uno).
+    Column(
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = if (globe) Modifier.forkGlobe().padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp) else Modifier,
+    ) {
+        // v48: el título ocupa lo que sobra y el valor ("10 pistas") va siempre en una línea (salía en vertical).
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, color = colors.secondaryText, fontSize = 12.sp)
-            Text(valueLabel(normalizedDetents.getOrElse(selectedIndex) { value }), color = colors.primaryText, fontSize = 12.sp)
+            Text(title, color = colors.primaryText, fontSize = SettingsDetailRowTitleSize, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(valueLabel(normalizedDetents.getOrElse(selectedIndex) { value }), color = colors.secondaryText, fontSize = 13.sp, maxLines = 1, softWrap = false)
         }
         Slider(
             modifier = Modifier.semantics { contentDescription = title }.onPreviewKeyEvent { event ->
@@ -3595,6 +3703,7 @@ private fun DetentByteSettingsSlider(
     valueBytes: Long,
     detents: List<Long>,
     onValueChanged: (Long) -> Unit,
+    globe: Boolean = true,
 ) {
     val normalizedDetents = detents.distinct().sorted()
     val selectedIndex = normalizedDetents.indexOf(valueBytes).takeIf { it >= 0 }
@@ -3602,14 +3711,17 @@ private fun DetentByteSettingsSlider(
             kotlin.math.abs(normalizedDetents[index] - valueBytes)
         }
         ?: 0
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = if (globe) Modifier.forkGlobe().padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp) else Modifier,
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(title, color = colors.secondaryText, fontSize = 12.sp)
-            Text(normalizedDetents.getOrElse(selectedIndex) { valueBytes }.storageBytesLabel(), color = colors.primaryText, fontSize = 12.sp)
+            Text(title, color = colors.primaryText, fontSize = SettingsDetailRowTitleSize, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(normalizedDetents.getOrElse(selectedIndex) { valueBytes }.storageBytesLabel(), color = colors.secondaryText, fontSize = 13.sp, maxLines = 1, softWrap = false)
         }
         Slider(
             enabled = normalizedDetents.size > 1,
@@ -4575,17 +4687,14 @@ internal fun SelectableSettingsRow(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    // v48: cada opción en su globo (antes todo negro y no se veía dónde acababa cada una).
     Row(
         modifier = Modifier
-            .padding(horizontal = SettingsRowHorizontalPadding)
-            .fillMaxWidth()
-            .background(
-                color = if (selected && enabled) Color.White.copy(alpha = 0.18f) else colors.background.copy(alpha = 0f),
-                shape = RoundedCornerShape(6.dp),
-            )
+            .forkGlobe()
+            .background(if (selected && enabled) Color.White.copy(alpha = 0.10f) else Color.Transparent)
             .semantics { this.selected = selected }
             .forkSoftClick(enabled, onClick)
-            .padding(horizontal = 8.dp, vertical = SettingsDetailRowVerticalPadding),
+            .padding(horizontal = SettingsRowHorizontalPadding, vertical = ForkGlobeRowVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -4616,14 +4725,10 @@ private fun SelectableTextOption(
 ) {
     Row(
         modifier = Modifier
-            .padding(horizontal = SettingsRowHorizontalPadding)
-            .fillMaxWidth()
-            .background(
-                color = if (selected && enabled) Color.White.copy(alpha = 0.18f) else colors.background.copy(alpha = 0f),
-                shape = RoundedCornerShape(6.dp),
-            )
+            .forkGlobe()
+            .background(if (selected && enabled) Color.White.copy(alpha = 0.10f) else Color.Transparent)
             .forkSoftClick(enabled, onClick)
-            .padding(horizontal = 8.dp, vertical = SettingsDetailRowVerticalPadding),
+            .padding(horizontal = SettingsRowHorizontalPadding, vertical = ForkGlobeRowVerticalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -5681,8 +5786,9 @@ internal fun RadioSettingsSection(
     verticalFocusNavigation: Boolean = false,
 ) {
     RadioSimilarityChoices(colors, playbackSettings, supportsSonicSimilarity, onPlaybackSettingsChanged)
-    Column(Modifier.fillMaxWidth().padding(horizontal = SettingsRowHorizontalPadding)) {
+    Column(Modifier.forkGlobe().padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp)) {
         DetentIntSettingsSlider(
+            globe = false,
             colors = colors,
             title = stringResource(Res.string.settings_related_radio_minimum),
             verticalFocusNavigation = verticalFocusNavigation,
@@ -5705,8 +5811,9 @@ internal fun RadioSettingsSection(
                 onPlaybackSettingsChanged(playbackSettings.copy(sonicAutoplayEnabled = enabled))
             },
         )
-        Column(Modifier.fillMaxWidth().padding(horizontal = SettingsRowHorizontalPadding)) {
+        Column(Modifier.forkGlobe().padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp)) {
             DetentIntSettingsSlider(
+                globe = false,
                 colors = colors,
                 title = stringResource(Res.string.settings_related_autoplay_minimum),
                 verticalFocusNavigation = verticalFocusNavigation,
@@ -6438,12 +6545,20 @@ private fun forkSettingsIndex(
 ): List<ForkSettingsHit> {
     val hits = mutableListOf<ForkSettingsHit>()
     categories.forEach { c ->
-        hits += ForkSettingsHit(c, null, languagePack.categoryLabel(c), "", languagePack.categorySubtitle(c) + " " + forkExtraWords(c.name))
+        val label = if (c == NaviampSettingsCategory.Experience) "Aspecto" else languagePack.categoryLabel(c)
+        hits += ForkSettingsHit(c, null, label, "", languagePack.categorySubtitle(c) + " " + forkExtraWords(c.name))
     }
     val exp = NaviampSettingsCategory.Experience
     if (exp in categories) ExperienceSettingsPage.entries
         .filter { it != ExperienceSettingsPage.KeyboardShortcuts || showShortcuts }
-        .forEach { hits += ForkSettingsHit(exp, it.name, it.title(), languagePack.categoryLabel(exp), it.subtitle() + " " + forkExtraWords(it.name)) }
+        .forEach {
+            val parent = when (it) {
+                ExperienceSettingsPage.Player, ExperienceSettingsPage.Lyrics, ExperienceSettingsPage.SwipeActions -> "Reproductor"
+                ExperienceSettingsPage.Radio, ExperienceSettingsPage.Updates -> ""
+                else -> "Aspecto"
+            }
+            hits += ForkSettingsHit(exp, it.name, it.title(), parent, it.subtitle() + " " + forkExtraWords(it.name))
+        }
     val play = NaviampSettingsCategory.Playback
     if (play in categories) NaviampPlaybackSettingsSection.entries
         .forEach { hits += ForkSettingsHit(play, it.name, it.title(), languagePack.categoryLabel(play), it.subtitle() + " " + forkExtraWords(it.name)) }

@@ -13,6 +13,8 @@ import app.naviamp.android.playback.AndroidFocusedBassPlaybackEngine
 import app.naviamp.presentation.NaviampCore
 import app.naviamp.presentation.createNaviampCore
 import app.naviamp.presentation.externalPlaybackBridge
+import app.naviamp.presentation.playbackServiceRetentionDecisions
+import kotlinx.coroutines.flow.collect
 import app.naviamp.ui.NaviampApplicationUpdateChecker
 import app.naviamp.ui.defaultNaviampApplicationUpdateChecker
 import kotlinx.coroutines.CoroutineScope
@@ -49,8 +51,25 @@ class AndroidNaviampApplicationRuntime private constructor(context: Context) {
     val externalPlayback = core.externalPlaybackBridge()
     val applicationUpdateChecker: NaviampApplicationUpdateChecker? = defaultNaviampApplicationUpdateChecker()
 
+    /**
+     * Nazmo (v48): arranque/parada del servicio de reproduccion (notificacion, pantalla de bloqueo, cascos).
+     * Antes vivia en la Activity y se paraba tras solo 1 s sin cancion (p. ej. al cargar la siguiente con
+     * el servidor lento). Luego Android NO deja volver a arrancarlo en segundo plano: la musica seguia sin
+     * notificacion y los cascos dejaban de funcionar hasta abrir la app. Ahora vive con la app y espera
+     * 3 minutos de parada real antes de quitar el servicio.
+     */
+    val playbackServiceLifecycle = app.naviamp.presentation.NaviampPlaybackServiceLifecycleCoordinator(
+        start = { appContext.startNaviampPlaybackService() },
+        stop = { appContext.stopService(AndroidNaviampPlaybackService.refreshIntent(appContext)); Unit },
+    )
+
     init {
         AndroidNaviampPlaybackRuntime.install(externalPlayback)
+        scope.launch {
+            externalPlayback.snapshots
+                .playbackServiceRetentionDecisions(releaseGracePeriodMillis = 180_000L)
+                .collect(playbackServiceLifecycle::retentionChanged)
+        }
         if (core.state.value.shell.connectionSettings.currentSourceId != null) {
             scope.launch { core.maintainProviderSession() }
         }

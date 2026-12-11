@@ -60,6 +60,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
@@ -865,14 +866,11 @@ internal fun ConnectedContent(
           Column(modifier = Modifier.fillMaxSize()) {
             // v31: los accesos solo en la portada de Ajustes, no dentro de cada apartado.
             // v46: el banner Descargas/Biblioteca/Radio entra y sale con suavidad (antes daba un salto) y se puede quitar.
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !ForkUi.settingsCategoryOpen && ForkUi.settingsShortcuts,
-                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(260)) +
-                    androidx.compose.animation.expandVertically(androidx.compose.animation.core.tween(280)),
-                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)) +
-                    androidx.compose.animation.shrinkVertically(androidx.compose.animation.core.tween(260)),
-            ) {
-                ForkSettingsShortcuts(colors) { route -> actions.navigationActions.onRouteSelected(route) }
+            // v48: sin subir/bajar: entra y sale POR EL LADO junto con el resto de Ajustes (misma capa).
+            if (!ForkUi.settingsCategoryOpen && ForkUi.settingsShortcuts) {
+                Box(Modifier.graphicsLayer { forkSettingsSlideLayer() }) {
+                    ForkSettingsShortcuts(colors) { route -> actions.navigationActions.onRouteSelected(route) }
+                }
             }
             NaviampSettingsContent(
                 colors = colors,

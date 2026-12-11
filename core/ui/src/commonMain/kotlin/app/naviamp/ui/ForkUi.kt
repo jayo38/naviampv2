@@ -92,6 +92,14 @@ object ForkUi {
     }
     var settingsSubBack by mutableStateOf<(() -> Unit)?>(null)
     var settingsCategoryOpen by mutableStateOf(false)
+    /** v48: título de la página abierta desde la lista principal ("Aspecto", "Reproductor"…). */
+    var settingsEntryTitle by mutableStateOf<String?>(null)
+    /** v48: la subpágina se abrió directa (globo o buscador): Atrás vuelve a la lista principal. */
+    var settingsDirect by mutableStateOf(false)
+    /** v48: qué parte de la antigua "Experiencia" se enseña: "Aspecto", "Reproductor" o null (todo). */
+    var settingsExperienceMode by mutableStateOf<String?>(null)
+    /** v48: desplazamiento de TODO Ajustes (cabecera, accesos y lista) al cambiar de pantalla. */
+    val settingsSlide = androidx.compose.animation.core.Animatable(0f)
     /** v42: en Ajustes el minirreproductor se oculta, salvo en la pantalla que ajusta su transparencia (vista previa). */
     var settingsMiniPreview by mutableStateOf(false)
     init {

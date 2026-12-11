@@ -7,17 +7,12 @@ import android.os.Build
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import app.naviamp.presentation.NaviampCore
 import app.naviamp.presentation.NaviampCoreExternalPlaybackBridge
-import app.naviamp.presentation.externalPlaybackBridge
-import app.naviamp.presentation.playbackServiceRetentionDecisions
-import app.naviamp.presentation.NaviampPlaybackServiceLifecycleCoordinator
-import kotlinx.coroutines.flow.collect
 
 /** Process-local handoff between the mounted Core owner and Android's service lifecycle. */
 object AndroidNaviampPlaybackRuntime {
@@ -35,17 +30,15 @@ object AndroidNaviampPlaybackRuntime {
     fun bridge(): NaviampCoreExternalPlaybackBridge? = activeBridge
 }
 
-/** Keeps Android's foreground service aligned with Core's external-playback retention decision. */
+/**
+ * Keeps Android's foreground service aligned with Core's external-playback retention decision.
+ * Nazmo (v48): la decision vive en el runtime de la app (sobrevive a la Activity); aqui solo se
+ * avisa de si la app esta visible, para reintentar un arranque que Android rechazo en segundo plano.
+ */
 @Composable
 fun AndroidNaviampPlaybackLifecycle(core: NaviampCore, lifecycle: Lifecycle) {
     val context = LocalContext.current.applicationContext
-    val bridge = androidx.compose.runtime.remember(core) { core.externalPlaybackBridge() }
-    val coordinator = remember(bridge, context) {
-        NaviampPlaybackServiceLifecycleCoordinator(
-            start = { context.startNaviampPlaybackService() },
-            stop = { context.stopService(AndroidNaviampPlaybackService.refreshIntent(context)); Unit },
-        )
-    }
+    val coordinator = remember(context) { AndroidNaviampApplicationRuntime.get(context).playbackServiceLifecycle }
     DisposableEffect(lifecycle, coordinator) {
         val observer = LifecycleEventObserver { _, _ ->
             coordinator.visibilityChanged(lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED))
@@ -56,9 +49,6 @@ fun AndroidNaviampPlaybackLifecycle(core: NaviampCore, lifecycle: Lifecycle) {
             lifecycle.removeObserver(observer)
             coordinator.visibilityChanged(false)
         }
-    }
-    LaunchedEffect(bridge, coordinator) {
-        bridge.snapshots.playbackServiceRetentionDecisions().collect(coordinator::retentionChanged)
     }
 }
 
