@@ -1307,6 +1307,12 @@ private fun AppBackgroundSettings(
     }
 
     if (interfaceSettings.appBackgroundStyle == AppBackgroundStyle.SingleColor) {
+        // Nazmo (v41): colores rápidos de fondo.
+        SettingsSectionTitle("Colores rápidos", colors)
+        ForkColorSwatches(ForkTheme.BackgroundPresets, interfaceSettings.singleColorHex) { hex ->
+            onInterfaceSettingsChanged(interfaceSettings.copy(singleColorHex = hex).normalized())
+        }
+        SettingsSectionTitle("Personalizado", colors)
         var colorDraft by remember(interfaceSettings.singleColorHex) {
             mutableStateOf(interfaceSettings.singleColorHex)
         }
@@ -1352,10 +1358,13 @@ private fun AppBackgroundSettings(
             valueText = "${(hsv[0] * 360f).toInt()}°",
             colors = colors,
             onValueChange = { hue ->
+                // Nazmo (v41): con un gris (sin saturación) el tono no se notaba; se le da algo de color.
+                val forkSat = if (hsv[1] < 0.15f) 0.45f else hsv[1]
+                val forkVal = if (hsv[2] < 0.16f) 0.16f else hsv[2]
                 onInterfaceSettingsChanged(
                     interfaceSettings.copy(
                         singleColorHex = naviampColorToHex(
-                            naviampColorFromHsv(hue / 360f, hsv[1], hsv[2]),
+                            naviampColorFromHsv(hue / 360f, forkSat, forkVal),
                         ),
                     ).normalized(),
                 )
@@ -1379,8 +1388,8 @@ private fun AppBackgroundSettings(
         )
         CompactBackgroundSlider(
             label = stringResource(Res.string.tv_brightness),
-            value = hsv[2] * 100f,
-            valueRange = 8f..70f,
+            value = (hsv[2] * 100f).coerceIn(5f, ForkMaxBackgroundBrightness * 100f),
+            valueRange = 5f..(ForkMaxBackgroundBrightness * 100f),
             valueText = "${(hsv[2] * 100f).toInt()}%",
             colors = colors,
             onValueChange = { brightness ->
@@ -1393,6 +1402,53 @@ private fun AppBackgroundSettings(
                 )
             },
         )
+    }
+
+    // Nazmo (v41): color de acento (botones, ❤, canción que suena…). Verde por defecto.
+    SettingsSectionTitle("Color de acento", colors)
+    Text(
+        "El color de los botones, los ❤ y la canción que suena.",
+        color = colors.secondaryText,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(horizontal = SettingsRowHorizontalPadding, vertical = 4.dp),
+    )
+    ForkColorSwatches(ForkTheme.AccentPresets, interfaceSettings.accentColorHex) { hex ->
+        onInterfaceSettingsChanged(interfaceSettings.copy(accentColorHex = hex).normalized())
+    }
+}
+
+/** Nazmo (v41): fila de círculos de color para elegir; el elegido lleva un aro blanco y su nombre debajo. */
+@Composable
+private fun ForkColorSwatches(presets: List<Pair<String, String>>, selectedHex: String, onSelected: (String) -> Unit) {
+    androidx.compose.foundation.layout.FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = SettingsRowHorizontalPadding, vertical = 8.dp),
+    ) {
+        presets.forEach { (name, hex) ->
+            val selected = hex.equals(selectedHex, ignoreCase = true)
+            val color = naviampColorFromHex(hex) ?: Color.Gray
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.width(68.dp).forkSoftClick { onSelected(hex) }.padding(vertical = 4.dp),
+            ) {
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .border(if (selected) 3.dp else 1.dp, if (selected) Color.White else Color.White.copy(alpha = 0.25f), RoundedCornerShape(999.dp))
+                        .padding(if (selected) 5.dp else 1.dp)
+                        .background(color, RoundedCornerShape(999.dp)),
+                )
+                Text(
+                    name,
+                    color = if (selected) Color.White else Color.White.copy(alpha = 0.7f),
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
     }
 }
 
@@ -2680,6 +2736,10 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 41" to listOf(
+            "Elige el color de la app (acento): verde, azul, morado, rosa… en Ajustes → Fondo.",
+            "Fondo: colores rápidos, y el tono ya cambia aunque partas del negro.",
+        ),
         "Nazmo 40" to listOf(
             "Windows: versión portable en un solo archivo .exe, sin instalar ni descomprimir.",
             "Las actualizaciones del móvil se publican antes.",
@@ -6224,7 +6284,7 @@ private fun forkExtraWords(jump: String): String = when (jump) {
     "Radio" -> "radio mix canciones parecidas similares"
     "Lyrics" -> "letra letras lyrics karaoke"
     "Font" -> "fuente letra tipo tamaño texto font"
-    "AppBackground" -> "fondo color aspecto tema background"
+    "AppBackground" -> "fondo color colores aspecto tema acento verde background accent"
     "Albums" -> "albumes discos portadas"
     "ArtistDetails" -> "artista pagina artist"
     "HomeScreen" -> "inicio home secciones portada"

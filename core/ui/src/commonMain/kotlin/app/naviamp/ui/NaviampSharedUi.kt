@@ -219,6 +219,8 @@ private fun NaviampSharedAppShellContent(
     val audioCacheLocations = cache.audioCacheLocations
     val selectedDownloadLocationId = cache.selectedDownloadLocationId
     val selectedAudioCacheLocationId = cache.selectedAudioCacheLocationId
+    val forkAccent = naviampColorFromHex(interfaceSettings.accentColorHex) ?: ForkTheme.Default
+    androidx.compose.runtime.SideEffect { if (ForkTheme.accentState.value != forkAccent) ForkTheme.accentState.value = forkAccent }
     val colors = NaviampColors.Dark
     NaviampFontSizeScope(
         fontSize = interfaceSettings.generalFontSize,

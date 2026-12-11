@@ -189,6 +189,8 @@ data class InterfaceSettings(
     val auroraAngleDegrees: Int = 45,
     val albumBlurRadiusDp: Int = DefaultAlbumBlurRadiusDp,
     val singleColorHex: String = DefaultSingleColorHex,
+    /** Nazmo (v41): color de acento (botones, ❤, canción que suena). Verde tipo Spotify por defecto. */
+    val accentColorHex: String = DefaultAccentColorHex,
     val albumCollectionLayout: AlbumCollectionLayout = AlbumCollectionLayout.List,
     val albumSortOrder: AlbumSortOrder = AlbumSortOrder.ReleaseYearDescending,
     val libraryAlbumSortOrder: LibraryAlbumSortOrder = LibraryAlbumSortOrder.Title,
@@ -211,6 +213,7 @@ data class InterfaceSettings(
         auroraAngleDegrees = auroraAngleDegrees.coerceIn(0, 180),
         albumBlurRadiusDp = albumBlurRadiusDp.coerceIn(MinAlbumBlurRadiusDp, MaxAlbumBlurRadiusDp),
         singleColorHex = normalizedSingleColorHex(singleColorHex),
+        accentColorHex = normalizedAccentColorHex(accentColorHex),
         nowPlaying = nowPlaying.normalized(),
         albumArtworkOverrides = albumArtworkOverrides.mapNotNull(AlbumArtworkOverride::normalized)
             .distinctBy { it.sourceId to it.albumId },
@@ -360,6 +363,13 @@ enum class AuroraTone(val label: String) {
 }
 
 const val DefaultSingleColorHex = "#121212"
+const val DefaultAccentColorHex = "#1DB954"
+
+/** Nazmo (v41): "#RRGGBB" válido o el verde por defecto. */
+fun normalizedAccentColorHex(value: String): String {
+    val digits = value.trim().removePrefix("#")
+    return if (digits.length == 6 && digits.all { it.isDigit() || it.lowercaseChar() in 'a'..'f' }) "#${digits.uppercase()}" else DefaultAccentColorHex
+}
 const val MinAlbumBlurRadiusDp = 8
 const val MaxAlbumBlurRadiusDp = 48
 const val DefaultAlbumBlurRadiusDp = 28

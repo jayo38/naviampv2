@@ -34,8 +34,12 @@ internal fun naviampAppBackgroundUi(
     albumPlayerColors: NaviampPlayerColors,
     colors: NaviampColors,
 ): NaviampAppBackgroundUi {
-    val singleColor = naviampColorFromHex(interfaceSettings.singleColorHex)
+    val forkRaw = naviampColorFromHex(interfaceSettings.singleColorHex)
         ?: naviampColorFromHex(DefaultSingleColorHex)!!
+    // Nazmo (v41): el fondo nunca pasa del 40 % de brillo, así los globos y textos se siguen viendo bien.
+    val singleColor = naviampColorToHsv(forkRaw).let { hsv ->
+        if (hsv[2] > ForkMaxBackgroundBrightness) naviampColorFromHsv(hsv[0], hsv[1], ForkMaxBackgroundBrightness) else forkRaw
+    }
     val playerColors = when (interfaceSettings.appBackgroundStyle) {
         AppBackgroundStyle.SingleColor -> NaviampPlayerColors.fromSingleColor(singleColor, colors)
         AppBackgroundStyle.Aurora -> albumPlayerColors.withAuroraTone(interfaceSettings.auroraTone)
@@ -119,3 +123,6 @@ fun NaviampAlbumBlurBackground(
         )
     }
 }
+
+/** Nazmo (v41): brillo máximo del fondo de un solo color. */
+internal const val ForkMaxBackgroundBrightness = 0.40f

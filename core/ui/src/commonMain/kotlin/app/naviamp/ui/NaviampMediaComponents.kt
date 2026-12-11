@@ -2324,7 +2324,7 @@ internal fun ForkDownloadedBadge(trackId: String) {
         modifier = Modifier
             .size(18.dp)
             .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(Color(0xFF1DB954)),
+            .background(NaviampColors.Dark.accent),
     ) {
         androidx.compose.material3.Icon(
             NaviampIcons.Downloads,
@@ -2348,14 +2348,14 @@ internal fun ForkDownloadRing(progress: Float, size: Dp, modifier: Modifier = Mo
         val ringSize = (size * 0.55f).coerceAtLeast(18.dp)
         if (progress < 0f) {
             androidx.compose.material3.CircularProgressIndicator(
-                color = Color(0xFF1DB954),
+                color = NaviampColors.Dark.accent,
                 strokeWidth = 3.dp,
                 modifier = Modifier.size(ringSize),
             )
         } else {
             androidx.compose.material3.CircularProgressIndicator(
                 progress = { progress },
-                color = Color(0xFF1DB954),
+                color = NaviampColors.Dark.accent,
                 trackColor = Color.White.copy(alpha = 0.25f),
                 strokeWidth = 3.dp,
                 modifier = Modifier.size(ringSize),

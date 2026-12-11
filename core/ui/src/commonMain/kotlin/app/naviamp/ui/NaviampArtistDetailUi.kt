@@ -324,7 +324,7 @@ private fun ArtistDetailContent(
         // Los artistas similares se cargan solos (antes había que pulsar un botón).
         if (!detail.similarArtistsExpanded) onFindSimilarArtists()
     }
-    val forkGreen = Color(0xFF1DB954)
+    val forkGreen = NaviampColors.Dark.accent
     val forkPopularAlbumTitles = detail.popularTracks.map { it.meta }.toSet()
     // "Álbumes populares": primero los que tienen canciones populares; luego el resto.
     val forkAlbums = displayedAlbums.sortedByDescending { album -> forkPopularAlbumTitles.any { it.isNotBlank() && it.contains(album.title) } }
@@ -928,7 +928,7 @@ private fun ForkArtistLikedScreen(
                         .padding(start = 8.dp)
                         .size(58.dp)
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(if (tracks.isNotEmpty()) Color(0xFF1DB954) else colors.mutedText)
+                        .background(if (tracks.isNotEmpty()) NaviampColors.Dark.accent else colors.mutedText)
                         .clickable(enabled = tracks.isNotEmpty()) { play(false) },
                 ) {
                     Icon(NaviampTransportIcons.Play, contentDescription = "Reproducir", tint = Color.Black, modifier = Modifier.size(32.dp))

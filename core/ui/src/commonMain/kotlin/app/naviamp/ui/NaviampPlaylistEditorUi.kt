@@ -477,7 +477,7 @@ fun StandardPlaylistManagementList(
                         swipeRight = if (capabilities.canAddToQueue) TrackSwipeActionVisual(
                             label = NaviampLabel.Resource(Res.string.playlist_item_add_queue),
                             icon = NaviampIcons.Queue,
-                            background = androidx.compose.ui.graphics.Color(0xFF1DB954),
+                            background = NaviampColors.Dark.accent,
                             onTriggered = {
                                 onTrackAction(SharedTrackRowActionRequest(currentTracksById[entry.track.id] ?: entry.track, SharedTrackRowAction.AddToQueue))
                             },

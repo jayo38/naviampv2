@@ -815,7 +815,7 @@ private fun PlaylistDetailContent(
                             .padding(start = 8.dp)
                             .size(56.dp)
                             .clip(androidx.compose.foundation.shape.CircleShape)
-                            .background(if (forkCanPlay) androidx.compose.ui.graphics.Color(0xFF1DB954) else colors.mutedText)
+                            .background(if (forkCanPlay) NaviampColors.Dark.accent else colors.mutedText)
                             .clickable(enabled = forkCanPlay) { ForkUi.playingFrom = detail.playlist.title to detail.tracks.map { it.id }.toSet(); onPlayPlaylist() },
                     ) {
                         Icon(

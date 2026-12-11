@@ -41,18 +41,22 @@ data class NaviampColors(
     val favorite: Color = Color(0xFFEF5350),
 ) {
     companion object {
-        val Dark = NaviampColors(
-            background = Color(0xFF121212),
-            primaryText = Color.White,
-            secondaryText = Color(0xFFB3B3B3),
-            mutedText = Color(0xFF7A7A7A),
-            border = Color(0xFF282828),
-            accent = Color(0xFF1DB954),
-            onAccent = Color.Black,
-            controlSurface = Color(0xFF181818),
-            albumArtPlaceholder = Color(0xFF282828),
-            favorite = Color(0xFF1DB954),
-        )
+        // Nazmo (v41): el acento lo elige el usuario (Ajustes → Fondo y colores); por defecto, verde.
+        val Dark: NaviampColors get() {
+            val accent = ForkTheme.accentState.value
+            return NaviampColors(
+                background = Color(0xFF121212),
+                primaryText = Color.White,
+                secondaryText = Color(0xFFB3B3B3),
+                mutedText = Color(0xFF7A7A7A),
+                border = Color(0xFF282828),
+                accent = accent,
+                onAccent = ForkTheme.onAccent(accent),
+                controlSurface = Color(0xFF181818),
+                albumArtPlaceholder = Color(0xFF282828),
+                favorite = accent,
+            )
+        }
 
         val Light = NaviampColors(
             background = Color(0xFFF8F9FB),
@@ -1792,4 +1796,23 @@ data class NaviampLibrarySyncStatusUi(
 enum class SharedPlaylistSortMode(val label: String, val labelResource: StringResource) {
     Alphabetical("A-Z", Res.string.playlists_sort_alphabetical),
     RecentlyPlayed("Recent", Res.string.mix_bias_recent),
+}
+
+/** Nazmo (v41): color de acento elegido por el usuario (se fija desde la pantalla principal). */
+internal object ForkTheme {
+    val Default = Color(0xFF1DB954)
+    val accentState = androidx.compose.runtime.mutableStateOf(Default)
+
+    /** Texto/icono encima del acento: negro si el acento es claro, blanco si es oscuro. */
+    fun onAccent(accent: Color): Color =
+        if (0.2126f * accent.red + 0.7152f * accent.green + 0.0722f * accent.blue > 0.42f) Color.Black else Color.White
+
+    val AccentPresets = listOf(
+        "Verde" to "#1DB954", "Azul" to "#2E77D0", "Turquesa" to "#14B8A6", "Morado" to "#9B5DE5",
+        "Rosa" to "#E8457C", "Rojo" to "#E5484D", "Naranja" to "#F28C28", "Amarillo" to "#F5C518",
+    )
+    val BackgroundPresets = listOf(
+        "Negro" to "#121212", "Azul noche" to "#0F1A2B", "Morado" to "#1E1430", "Verde bosque" to "#0F1F17",
+        "Granate" to "#2A1015", "Gris azulado" to "#1B2027", "Marrón" to "#21170F", "Petróleo" to "#0C2024",
+    )
 }
