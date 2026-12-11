@@ -63,6 +63,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -4181,28 +4182,68 @@ internal fun ForkRadioButton(
             else -> Unit
         }
     }
-    when (status) {
-        1 -> Box(contentAlignment = Alignment.Center, modifier = Modifier.requiredSize(buttonSize)) {
-            androidx.compose.material3.CircularProgressIndicator(
-                color = colors.accent,
-                strokeWidth = 2.5.dp,
-                modifier = Modifier.requiredSize(iconSize),
-            )
+    // v50: los cambios (icono → circulito → ✕ → icono) se funden y crecen suave, sin aparecer de golpe.
+    androidx.compose.animation.Crossfade(
+        targetState = status,
+        animationSpec = androidx.compose.animation.core.tween(280),
+        label = "radioButton",
+    ) { shown ->
+        val appear = remember { androidx.compose.animation.core.Animatable(if (shown == 0) 1f else 0.6f) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            appear.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.7f, stiffness = 380f))
         }
-        2 -> Box(contentAlignment = Alignment.Center, modifier = Modifier.requiredSize(buttonSize)) {
-            Icon(NaviampIcons.Close, contentDescription = contentDescription, tint = Color(0xFFE53935), modifier = Modifier.requiredSize(iconSize))
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.requiredSize(buttonSize).graphicsLayer { scaleX = appear.value; scaleY = appear.value },
+        ) {
+            when (shown) {
+                1 -> ForkSmoothSpinner(colors.accent, iconSize)
+                2 -> Icon(NaviampIcons.Close, contentDescription = contentDescription, tint = Color(0xFFE53935), modifier = Modifier.requiredSize(iconSize))
+                else -> NaviampTransportIconButton(
+                    enabled = enabled,
+                    icon = NaviampTransportIcons.Radio,
+                    contentDescription = contentDescription,
+                    colors = colors,
+                    buttonSize = buttonSize,
+                    iconSize = iconSize,
+                    onClick = {
+                        app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 1
+                        onClick()
+                    },
+                )
+            }
         }
-        else -> NaviampTransportIconButton(
-            enabled = enabled,
-            icon = NaviampTransportIcons.Radio,
-            contentDescription = contentDescription,
-            colors = colors,
-            buttonSize = buttonSize,
-            iconSize = iconSize,
-            onClick = {
-                app.naviamp.domain.settings.ForkRadioPlaylists.status.value = 1
-                onClick()
-            },
+    }
+}
+
+/** v50: circulito de carga que gira a velocidad constante (el de Material cambia de tamaño y parece ir a trompicones). */
+@Composable
+private fun ForkSmoothSpinner(color: Color, size: Dp) {
+    val spin = androidx.compose.animation.core.rememberInfiniteTransition(label = "spin")
+    val angle by spin.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(900, easing = androidx.compose.animation.core.LinearEasing),
+        ),
+        label = "angle",
+    )
+    androidx.compose.foundation.Canvas(Modifier.requiredSize(size).graphicsLayer { rotationZ = angle }) {
+        val stroke = 2.6.dp.toPx()
+        val inset = stroke / 2
+        drawArc(
+            color = color.copy(alpha = 0.22f),
+            startAngle = 0f, sweepAngle = 360f, useCenter = false,
+            topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+            size = androidx.compose.ui.geometry.Size(this.size.width - stroke, this.size.height - stroke),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(stroke),
+        )
+        drawArc(
+            color = color,
+            startAngle = -90f, sweepAngle = 100f, useCenter = false,
+            topLeft = androidx.compose.ui.geometry.Offset(inset, inset),
+            size = androidx.compose.ui.geometry.Size(this.size.width - stroke, this.size.height - stroke),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(stroke, cap = androidx.compose.ui.graphics.StrokeCap.Round),
         )
     }
 }
