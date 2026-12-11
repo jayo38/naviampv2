@@ -12,11 +12,11 @@
     <string name="tv_album_sort_title">Назва</string>
     <string name="tv_group_albums_by_release_type">Групувати альбоми за типом релізу</string>
     <string name="tv_group_albums_by_release_type_description">Показувати альбоми, EP, сингли та інші релізи в окремих розділах</string>
-    <string name="connect_setup_password_required">Введіть пароль джерела, щоб завершити налаштування. Naviamp перевірить його та безпечно збереже для майбутніх підключень.</string>
+    <string name="connect_setup_password_required">Введіть пароль джерела, щоб завершити налаштування. Nazmo перевірить його та безпечно збереже для майбутніх підключень.</string>
     <string name="connect_setup_code_consent">Показ коду дозволяє пристрою, на якому його введуть, створити пару та налаштувати цей пристрій зі своїм джерелом музики й налаштуваннями.</string>
     <string name="connect_setup_new_code_required">Покажіть новий код на телевізорі та повторіть створення пари, щоб завершити налаштування.</string>
     <string name="settings_keep_screen_awake">Не вимикати екран</string>
-    <string name="settings_keep_screen_awake_description">Запобігає автоматичному вимкненню екрана, поки Naviamp видимий. Сон системи, блокування екрана й таймери телевізора можуть діяти й надалі.</string>
+    <string name="settings_keep_screen_awake_description">Запобігає автоматичному вимкненню екрана, поки Nazmo видимий. Сон системи, блокування екрана й таймери телевізора можуть діяти й надалі.</string>
     <string name="settings_keep_screen_awake_failed">Не вдалося змінити запобігання вимкненню екрана. Вимкніть і знову ввімкніть цей параметр, щоб повторити спробу.</string>
     <string name="settings_now_playing_split_background_opacity">Непрозорість тла розділеного перегляду</string>
     <string name="settings_now_playing_split_background_opacity_value">%1$d%</string>
@@ -52,7 +52,7 @@
     <string name="diagnostics_failure_listen_submission">Надіслати прослуховування</string>
     <string name="library_sources_choose">Вибрати бібліотеки</string>
     <string name="library_sources_title">Бібліотеки</string>
-    <string name="library_sources_description">Виберіть бібліотеки, які відображатимуться в Naviamp.</string>
+    <string name="library_sources_description">Виберіть бібліотеки, які відображатимуться в Nazmo.</string>
     <string name="library_sources_loading">Завантаження бібліотек…</string>
     <string name="library_sources_empty">На цьому сервері немає бібліотек, які можна вибрати.</string>
     <string name="library_sources_save">Зберегти</string>
@@ -66,7 +66,7 @@
     <string name="settings_font_title">Шрифт</string>
     <string name="settings_font_subtitle">Шрифт і розмір тексту в усьому застосунку</string>
     <string name="settings_font_size_default_percent">%1$d% (типово)</string>
-    <string name="settings_font_nunito_sans_subtitle">Заокруглений шрифт Naviamp за замовчуванням.</string>
+    <string name="settings_font_nunito_sans_subtitle">Заокруглений шрифт Nazmo за замовчуванням.</string>
     <string name="settings_font_inter_subtitle">Нейтральний, менш заокруглений шрифт із цифрами однакової ширини.</string>
     <string name="settings_font_system">Системний</string>
     <string name="settings_font_system_subtitle">Використовує шрифт інтерфейсу цього пристрою.</string>
@@ -74,7 +74,7 @@
     <string name="settings_font_installed_subtitle">Використовуйте будь-яку родину шрифтів, встановлену на цьому комп’ютері.</string>
     <string name="settings_font_installed_search">Пошук встановлених шрифтів</string>
     <string name="settings_font_installed_empty">Немає відповідних встановлених шрифтів.</string>
-    <string name="settings_font_unavailable">Шрифт %1$s недоступний на цьому пристрої, тому Naviamp використовує Nunito Sans.</string>
+    <string name="settings_font_unavailable">Шрифт %1$s недоступний на цьому пристрої, тому Nazmo використовує Nunito Sans.</string>
     <string name="settings_font_preview_title">Попередній перегляд</string>
     <string name="settings_font_preview_sample">Кожен альбом, кожен виконавець, кожен трек.</string>
     <string name="description_less">Згорнути</string>
@@ -418,7 +418,7 @@
     <string name="discovery_action_unsupported">Цей сервер не підтримує цю дію.</string>
     <string name="discovery_action_uncertain">Не вдалося підтвердити результат. Перевірте Aurral перед повторною спробою.</string>
     <string name="discovery_samples_loading">Завантаження уривків…</string>
-    <string name="permission_local_network_usage">Naviamp підключається до ваших музичних серверів і знаходить пристрої відтворення в локальній мережі.</string>
+    <string name="permission_local_network_usage">Nazmo підключається до ваших музичних серверів і знаходить пристрої відтворення в локальній мережі.</string>
     <string name="now_playing_playback_position">Позиція відтворення</string>
     <string name="now_playing_volume">Гучність</string>
     <string name="settings_language_arabic_title">العربية</string>
@@ -436,7 +436,7 @@
     <string name="settings_language_russian_title">Русский</string>
     <string name="settings_language_turkish_title">Türkçe</string>
     <string name="settings_language_ukrainian_title">Українська</string>
-    <string name="settings_language_use_subtitle">Використовувати цю мову в Naviamp.</string>
+    <string name="settings_language_use_subtitle">Використовувати цю мову в Nazmo.</string>
     <string name="tv_keep_now_playing_controls_visible">Залишати елементи керування програвачем видимими</string>
     <string name="tv_keep_now_playing_controls_visible_description">Не приховувати елементи керування поточним відтворенням через кілька секунд</string>
     <string name="settings_square_album_artwork">Обкладинки з прямими кутами</string>
@@ -582,7 +582,7 @@
     <string name="tv_search_system_keyboard">Системна клавіатура</string>
     <string name="storage_location_app">Сховище застосунку</string>
     <string name="storage_location_custom">Власне</string>
-    <string name="connect_recovery_secure_storage">Naviamp не вдалося відкрити захищене сховище облікових даних цього пристрою. Розблокуйте системну в’язку ключів і спробуйте ще раз.</string>
+    <string name="connect_recovery_secure_storage">Nazmo не вдалося відкрити захищене сховище облікових даних цього пристрою. Розблокуйте системну в’язку ключів і спробуйте ще раз.</string>
     <string name="settings_sleep_timer_fade_title">Згасання таймера сну</string>
     <string name="settings_sleep_timer_fade_subtitle">Поступово зменшує гучність, перш ніж таймер сну призупинить відтворення.</string>
     <string name="settings_sleep_timer_fade_off_subtitle">Зупинити відтворення після завершення таймера.</string>
@@ -602,7 +602,7 @@
     <string name="something_new_nothing_unplayed">Не вдалося знайти трек, який ви ще не слухали.</string>
     <string name="something_new_nothing_unplayed_offline">Офлайн: не вдалося знайти завантажений трек, який ви ще не слухали.</string>
     <string name="something_new_no_downloads">Офлайн: завантажте музику, щоб увімкнути щось нове.</string>
-    <string name="something_new_no_play_counts">Цей сервер не повідомляє кількість прослуховувань, тому Naviamp не може визначити нові треки.</string>
+    <string name="something_new_no_play_counts">Цей сервер не повідомляє кількість прослуховувань, тому Nazmo не може визначити нові треки.</string>
     <string name="something_new_failed">Не вдалося завантажити треки для вибору.</string>
     <string name="something_new_from_downloads">Офлайн: відтворюється завантажений трек, який ви ще не слухали.</string>
     <string name="radio_offline">Ви офлайн. Для нових треків потрібне підключення до сервера.</string>
@@ -643,7 +643,7 @@
     <string name="connect_status_known_device_could_not_reconnect">Пристрою не вдалося повторно підключитися. Цей пристрій і далі готовий.</string>
     <string name="connect_status_connection_attempt_declined">Спробу підключення відхилено. Цей пристрій і далі готовий.</string>
     <string name="connect_status_connect_again_with_a_new_code">Підключіть %1$s знову: покажіть на ньому новий код і введіть його тут.</string>
-    <string name="connect_status_request_failed">Naviamp Connect не вдалося виконати запит.</string>
+    <string name="connect_status_request_failed">Nazmo Connect не вдалося виконати запит.</string>
     <string name="connect_status_incomplete_request_closed">Спробу підключення перервано до завершення. Цей пристрій і далі готовий.</string>
     <string name="connect_status_incomplete_request_timed_out">Час спроби підключення минув. Цей пристрій і далі готовий.</string>
     <string name="connect_status_connected_without_secure_reconnect">Підключено до %1$s, але цей пристрій не зміг зберегти підключення для автоматичного перепідключення.</string>
@@ -652,13 +652,13 @@
     <string name="connect_status_another_device_took_control">Інший пристрій перебрав керування цим пристроєм.</string>
     <string name="connect_status_reconnecting">З’єднання втрачено. Повторне підключення…</string>
     <string name="connect_status_could_not_create_code">Не вдалося створити захищений код. Спробуйте знову.</string>
-    <string name="connect_status_incompatible_version">Оновіть Naviamp на обох пристроях, щоб підключити їх.</string>
+    <string name="connect_status_incompatible_version">Оновіть Nazmo на обох пристроях, щоб підключити їх.</string>
     <string name="connect_status_code_not_verified">Код не збігається. Перевірте код на іншому пристрої та спробуйте знову.</string>
     <string name="connect_status_code_expired">Термін дії коду минув. Використайте новий код, показаний на іншому пристрої.</string>
     <string name="connect_status_too_many_attempts">Забагато спроб. Зачекайте трохи, а потім введіть новий код.</string>
     <string name="connect_status_device_no_longer_available">Цей пристрій більше недоступний.</string>
     <string name="connect_status_invalid_request">Інший пристрій надіслав запит, який ця версія не може обробити.</string>
-    <string name="connect_status_local_network_permission_required">Naviamp потрібен доступ до локальної мережі, щоб знайти ваші пристрої.</string>
+    <string name="connect_status_local_network_permission_required">Nazmo потрібен доступ до локальної мережі, щоб знайти ваші пристрої.</string>
     <string name="connect_status_discovery_failed">Не вдалося знайти пристрої в цій мережі.</string>
     <string name="connect_status_device_identity_changed">Пристрій у цій мережі змінив свій ідентифікатор. Підключіть його знову з новим кодом.</string>
     <string name="connect_status_playback_device_disconnected_before_confirming">Пристрій відтворення відключився до підтвердження.</string>
@@ -673,7 +673,7 @@
     <string name="connect_device_name">Назва пристрою</string>
     <string name="connect_save_device_name">Зберегти назву</string>
     <string name="connect_let_another_device_connect">Дозволити підключення іншого пристрою</string>
-    <string name="connect_show_code_instructions">На іншому пристрої відкрийте Naviamp → Налаштування → Пристрої → Підключити пристрій і введіть цей код.</string>
+    <string name="connect_show_code_instructions">На іншому пристрої відкрийте Nazmo → Налаштування → Пристрої → Підключити пристрій і введіть цей код.</string>
     <string name="connect_code_refreshes_in">Новий код через %1$s</string>
     <string name="connect_cant_connect">Не вдається підключитися?</string>
     <string name="connect_port">Порт %1$d</string>
@@ -752,9 +752,9 @@
     <string name="connect_status_no_accounts_to_copy">На %1$s немає облікових записів для копіювання.</string>
     <string name="connect_status_account_copy_failed">Не вдалося скопіювати ваші облікові записи. Спробуйте ще раз.</string>
     <string name="connect_link_confirm_title">Підключитися до %1$s?</string>
-    <string name="connect_link_confirm_body">Посилання відкрило Naviamp для підключення до %1$s. Продовжуйте, лише якщо це ваш пристрій і на ньому зараз показано код Naviamp.</string>
-    <string name="connect_status_qr_not_recognized">Цей QR-код не є кодом підключення Naviamp.</string>
-    <string name="connect_status_qr_needs_newer_version">Для цього QR-коду потрібна новіша версія Naviamp. Оновіть цей пристрій або введіть код.</string>
+    <string name="connect_link_confirm_body">Посилання відкрило Nazmo для підключення до %1$s. Продовжуйте, лише якщо це ваш пристрій і на ньому зараз показано код Nazmo.</string>
+    <string name="connect_status_qr_not_recognized">Цей QR-код не є кодом підключення Nazmo.</string>
+    <string name="connect_status_qr_needs_newer_version">Для цього QR-коду потрібна новіша версія Nazmo. Оновіть цей пристрій або введіть код.</string>
     <string name="connect_status_qr_is_this_device">Цей QR-код належить цьому пристрою. Відскануйте код на іншому пристрої.</string>
     <string name="connect_status_qr_device_not_found">Не вдається зв’язатися з %1$s. Переконайтеся, що обидва пристрої в одній мережі, або введіть код.</string>
     <string name="connect_status_qr_no_longer_shown">Цей QR-код замінено. Відскануйте код, який зараз показано на іншому пристрої, або введіть його.</string>
@@ -764,7 +764,7 @@
     <string name="connect_scan_qr_instructions">Наведіть камеру на QR-код на іншому пристрої.</string>
     <string name="connect_camera_denied">Доступ до камери вимкнено. Введіть код або дозвольте камеру в налаштуваннях системи.</string>
     <string name="connect_qr_description">QR-код для підключення до %1$s</string>
-    <string name="connect_show_code_or_scan_instructions">На іншому пристрої відкрийте Naviamp → Налаштування → Пристрої → Підключити пристрій і відскануйте цей QR-код або введіть код.</string>
+    <string name="connect_show_code_or_scan_instructions">На іншому пристрої відкрийте Nazmo → Налаштування → Пристрої → Підключити пристрій і відскануйте цей QR-код або введіть код.</string>
     <string name="connect_post_sign_in_from">Увійти на цьому пристрої з обліковими записами з %1$s</string>
     <string name="connect_post_choose">Вибрати облікові записи й налаштування</string>
     <string name="connect_post_include_settings">Включити мої налаштування</string>
@@ -850,8 +850,8 @@
     <string name="smart_playlist_no_matches">Немає збігів</string>
     <string name="smart_playlist_not_in_library">Немає в бібліотеці</string>
     <string name="smart_playlist_operator">Оператор</string>
-    <string name="smart_playlist_password_message_edit">Щоб змінити цей розумний список відтворення, потрібен оновлений API-токен Navidrome. Введіть пароль один раз, і Naviamp збереже новий токен.</string>
-    <string name="smart_playlist_password_message_save">Для змін у розумних списках відтворення потрібен API-токен Navidrome. Введіть пароль один раз, і Naviamp збереже токен для наступних змін.</string>
+    <string name="smart_playlist_password_message_edit">Щоб змінити цей розумний список відтворення, потрібен оновлений API-токен Navidrome. Введіть пароль один раз, і Nazmo збереже новий токен.</string>
+    <string name="smart_playlist_password_message_save">Для змін у розумних списках відтворення потрібен API-токен Navidrome. Введіть пароль один раз, і Nazmo збереже токен для наступних змін.</string>
     <string name="smart_playlist_password_required">Введіть пароль Navidrome, щоб зберігати розумні списки відтворення.</string>
     <string name="smart_playlist_password_title">Пароль Navidrome</string>
     <string name="smart_playlist_preview_failed">Не вдалося переглянути цей розумний список відтворення.</string>
@@ -953,10 +953,10 @@
     <string name="misc2_start_popular_tracks_radio">Запустити радіо популярних треків</string>
     <string name="misc2_add_popular_tracks_to_queue">Додати популярні треки до черги</string>
     <string name="misc2_view_in_browser">Переглянути в браузері</string>
-    <string name="misc2_preparing_core">Підготовка Naviamp Core…</string>
+    <string name="misc2_preparing_core">Підготовка Nazmo Core…</string>
     <string name="misc2_enlarged_image">Збільшене зображення</string>
     <string name="misc2_clear_search">Очистити пошук</string>
-    <string name="misc2_update_available_title">Доступне оновлення Naviamp</string>
+    <string name="misc2_update_available_title">Доступне оновлення Nazmo</string>
     <string name="misc2_update_available_message">Доступна версія %1$s. Зараз у вас %2$s.</string>
     <string name="misc2_view_release">Переглянути випуск</string>
     <string name="misc2_later">Пізніше</string>
@@ -1030,12 +1030,12 @@
     <string name="settings2_keyboard_shortcuts_title">Комбінації клавіш</string>
     <string name="settings2_swipe_actions_title">Дії під час гортання</string>
     <string name="settings2_update_notifications_title">Сповіщення про оновлення</string>
-    <string name="settings2_app_background_subtitle">Виберіть фон за Naviamp</string>
+    <string name="settings2_app_background_subtitle">Виберіть фон за Nazmo</string>
     <string name="settings2_albums_subtitle">Виберіть, як показувати колекції альбомів</string>
     <string name="settings2_home_screen_subtitle">Виберіть список, сітку або карусель для кожного розділу головної</string>
     <string name="settings2_keyboard_shortcuts_subtitle">Налаштуйте глобальні комбінації клавіш на комп'ютері</string>
     <string name="settings2_swipe_actions_subtitle">Виберіть жести; дії й надалі доступні в меню «Інші дії» кожного треку</string>
-    <string name="settings2_update_notifications_subtitle">Виберіть, чи повідомляє Naviamp про стабільні або бета-версії</string>
+    <string name="settings2_update_notifications_subtitle">Виберіть, чи повідомляє Nazmo про стабільні або бета-версії</string>
     <string name="settings2_update_channel_stable">Стабільна</string>
     <string name="settings2_update_channel_beta">Бета</string>
     <string name="settings2_notify_updates">Сповіщати про оновлення</string>
@@ -1043,7 +1043,7 @@
     <string name="settings2_release_channel">Канал випусків</string>
     <string name="settings2_update_channel_stable_subtitle">Сповіщати лише про готові публічні випуски.</string>
     <string name="settings2_update_channel_beta_subtitle">Сповіщати про бета-версії та готові публічні випуски.</string>
-    <string name="settings2_background_aurora_subtitle">Динамічний градієнт Naviamp у кольорах альбому</string>
+    <string name="settings2_background_aurora_subtitle">Динамічний градієнт Nazmo у кольорах альбому</string>
     <string name="settings2_background_album_blur_subtitle">Заповнити застосунок сильно розмитою обкладинкою поточного альбому</string>
     <string name="settings2_background_single_color_subtitle">Використовувати один власний темний колір у всьому застосунку</string>
     <string name="settings2_color_hex">Колір (hex)</string>
@@ -1061,7 +1061,7 @@
     <string name="settings2_album_sort_oldest">Рік випуску — спочатку старі</string>
     <string name="settings2_album_sort_newest">Рік випуску — спочатку нові</string>
     <string name="settings2_global_shortcuts">Глобальні комбінації клавіш</string>
-    <string name="settings2_global_shortcuts_subtitle">Дозволити ці комбінації, поки Naviamp запущено, навіть якщо його вікно не у фокусі</string>
+    <string name="settings2_global_shortcuts_subtitle">Дозволити ці комбінації, поки Nazmo запущено, навіть якщо його вікно не у фокусі</string>
     <string name="settings2_shortcuts_off">Глобальні комбінації вимкнено</string>
     <string name="settings2_shortcut_waiting">Очікування реєстрації</string>
     <string name="settings2_shortcut_registered">Зареєстровано</string>
@@ -1077,7 +1077,7 @@
     <string name="settings2_shortcut_next_track">Наступний трек</string>
     <string name="settings2_shortcut_volume_up">Гучніше</string>
     <string name="settings2_shortcut_volume_down">Тихіше</string>
-    <string name="settings2_shortcut_bring_to_front">Вивести Naviamp на передній план</string>
+    <string name="settings2_shortcut_bring_to_front">Вивести Nazmo на передній план</string>
     <string name="settings2_home_section_subtitle">Виберіть, чи показувати цей розділ і як його розташувати</string>
     <string name="settings2_home_screen_section">Головний екран</string>
     <string name="settings2_home_layout_carousel">Карусель</string>
@@ -1275,8 +1275,8 @@
     <string name="settings_sync_status_imported_password">Налаштування імпортовано. Введіть пароль Navidrome, щоб завершити підключення.</string>
     <string name="settings_sync_status_exported_local">Синхронізація налаштувань експортувала локальні налаштування.</string>
     <string name="settings_sync_status_up_to_date">Синхронізація налаштувань актуальна.</string>
-    <string name="settings_sync_status_newer_version">Файл синхронізації налаштувань створено новішою версією Naviamp.</string>
-    <string name="settings_sync_status_choose_setup">Виберіть спосіб налаштування Naviamp.</string>
+    <string name="settings_sync_status_newer_version">Файл синхронізації налаштувань створено новішою версією Nazmo.</string>
+    <string name="settings_sync_status_choose_setup">Виберіть спосіб налаштування Nazmo.</string>
     <string name="settings_sync_status_choose_folder">Спочатку виберіть теку синхронізації налаштувань.</string>
     <string name="settings_sync_status_auto_enabled">Автосинхронізацію ввімкнено.</string>
     <string name="settings_sync_status_auto_disabled">Автосинхронізацію вимкнено.</string>
@@ -1285,8 +1285,8 @@
     <string name="settings_sync_status_exported_to">Налаштування експортовано до %1$s.</string>
     <string name="settings_sync_status_auto_exported_to">Налаштування автоматично експортовано до %1$s.</string>
     <string name="settings_sync_picker_choose_folder">Виберіть теку синхронізації налаштувань</string>
-    <string name="settings_sync_picker_import">Імпорт налаштувань Naviamp</string>
-    <string name="settings_sync_picker_export">Експорт налаштувань Naviamp</string>
+    <string name="settings_sync_picker_import">Імпорт налаштувань Nazmo</string>
+    <string name="settings_sync_picker_export">Експорт налаштувань Nazmo</string>
     <string name="connection_server_url_username_required">Введіть URL сервера та ім'я користувача.</string>
     <string name="connection_password_first_time_required">Введіть пароль для початкового налаштування.</string>
     <string name="connection_provider_unavailable">Цей тип сервера поки не підтримується.</string>
@@ -1578,7 +1578,7 @@
     </plurals>
     <string name="lyrics_status_grabbing">Пошук тексту пісні...</string>
     <string name="lyrics_status_loading">Завантаження тексту пісні...</string>
-    <string name="settings_sync_choose_location_again">Naviamp більше не може відкрити місце синхронізації налаштувань. Виберіть його знову.</string>
+    <string name="settings_sync_choose_location_again">Nazmo більше не може відкрити місце синхронізації налаштувань. Виберіть його знову.</string>
     <string name="debug_log_title">Журнал налагодження</string>
     <string name="debug_log_enabled_hint">Записує більше подробиць для усунення несправностей. Збої записуються завжди.</string>
     <string name="debug_log_summary_none">Збоїв не зафіксовано.</string>
@@ -1592,8 +1592,8 @@
     <string name="debug_report_save">Зберегти</string>
     <string name="debug_report_copied">Звіт скопійовано</string>
     <string name="debug_report_privacy_note">Перевірте перед надсиланням. Адреси серверів, імена користувачів і паролі ніколи не включаються; назви музики включаються.</string>
-    <string name="crash_notice_unexpected">Naviamp неочікувано закрився.</string>
-    <string name="crash_notice_memory">Android закрив Naviamp під час використання, ймовірно, щоб звільнити пам’ять.</string>
+    <string name="crash_notice_unexpected">Nazmo неочікувано закрився.</string>
+    <string name="crash_notice_memory">Android закрив Nazmo під час використання, ймовірно, щоб звільнити пам’ять.</string>
     <string name="crash_notice_view_report">Переглянути звіт</string>
     <string name="aurora_tone">Тон аврори</string>
     <string name="aurora_tone_light">Світлий</string>
@@ -1617,9 +1617,9 @@
     <string name="settings_language_system_title">Системна</string>
     <string name="settings_language_system_subtitle">Використовувати мову цього пристрою.</string>
     <string name="settings_language_english_title">English</string>
-    <string name="settings_language_english_subtitle">Використовувати англійську в Naviamp.</string>
+    <string name="settings_language_english_subtitle">Використовувати англійську в Nazmo.</string>
     <string name="settings_language_spanish_title">Español</string>
-    <string name="settings_language_spanish_subtitle">Використовувати іспанську в Naviamp.</string>
+    <string name="settings_language_spanish_subtitle">Використовувати іспанську в Nazmo.</string>
     <string name="settings_category_source_title">Джерело</string>
     <string name="settings_category_source_subtitle">Сервери та медіатеки</string>
     <string name="settings_category_language_title">Мова</string>
@@ -1667,7 +1667,7 @@
     <string name="settings_lyrics_timing_word">Синхронізація слів</string>
     <string name="settings_lyrics_timing_word_subtitle">Надавати перевагу пословній синхронізації, а менш докладні тексти використовувати як запасний варіант.</string>
     <string name="settings_lyrics_download_timing">Синхронізація під час завантаження</string>
-    <string name="settings_lyrics_download_timing_subtitle">Виберіть рівень деталізації синхронізації, який Naviamp шукатиме й зберігатиме.</string>
+    <string name="settings_lyrics_download_timing_subtitle">Виберіть рівень деталізації синхронізації, який Nazmo шукатиме й зберігатиме.</string>
     <string name="settings_lyrics_display_timing">Синхронізація під час показу</string>
     <string name="settings_lyrics_display_timing_subtitle">Виберіть, як збережені тексти показуються під час відтворення.</string>
     <string name="settings_lyrics_display_match_download">Як під час завантаження</string>
@@ -1676,7 +1676,7 @@
     <string name="settings_lyrics_display_synced_subtitle">Показувати рядки з часовими мітками без пословного підсвічування.</string>
     <string name="settings_lyrics_display_word_subtitle">Показувати пословне підсвічування, коли воно доступне.</string>
     <string name="settings_lyrics_search_order">Порядок пошуку</string>
-    <string name="settings_lyrics_search_order_subtitle">Виберіть, де Naviamp шукатиме тексти насамперед.</string>
+    <string name="settings_lyrics_search_order_subtitle">Виберіть, де Nazmo шукатиме тексти насамперед.</string>
     <string name="settings_lyrics_summary_download">Онлайн</string>
     <string name="settings_lyrics_summary_display">Показ: %1$s</string>
     <string name="lyrics_display_text">Текст</string>
@@ -1720,7 +1720,7 @@
     <string name="settings_sync_title">Синхронізація налаштувань</string>
     <string name="settings_sync_subtitle">Синхронізація налаштувань через теку</string>
     <string name="settings_sync_subtitle_period">Синхронізація налаштувань через теку.</string>
-    <string name="settings_sync_description">Використовуйте теку, якою керує Nextcloud, Dropbox, Syncthing, FolderSync або інший застосунок для синхронізації файлів. Naviamp зберігає локальну копію й синхронізує цей файл, коли це дозволяє провайдер.</string>
+    <string name="settings_sync_description">Використовуйте теку, якою керує Nextcloud, Dropbox, Syncthing, FolderSync або інший застосунок для синхронізації файлів. Nazmo зберігає локальну копію й синхронізує цей файл, коли це дозволяє провайдер.</string>
     <string name="settings_sync_auto_sync">Автосинхронізація змін</string>
     <string name="settings_sync_choose_folder">Вибрати теку синхронізації</string>
     <string name="settings_sync_now">Синхронізувати зараз</string>
@@ -2079,10 +2079,10 @@
     <string name="tv_track_title_label">Трек:</string>
     <string name="connect_remote_unavailable">Вибраний пристрій відтворення недоступний. Підключіться знову або виберіть інший вихід.</string>
     <string name="connect_connection_timed_out">Пристрій відтворення перестав відповідати. Повторне підключення…</string>
-    <string name="connect_recovery_permission">Доступ до локальної мережі заборонено. У системних налаштуваннях дозвольте Naviamp доступ до локальної мережі, якщо такий дозвіл доступний, а потім поверніться й повторіть спробу.</string>
-    <string name="connect_recovery_discovery">Naviamp не вдалося виконати пошук у локальній мережі. Переконайтеся, що обидва пристрої в одній мережі та що мережа дозволяє пристроям обмінюватися даними, а потім повторіть спробу.</string>
+    <string name="connect_recovery_permission">Доступ до локальної мережі заборонено. У системних налаштуваннях дозвольте Nazmo доступ до локальної мережі, якщо такий дозвіл доступний, а потім поверніться й повторіть спробу.</string>
+    <string name="connect_recovery_discovery">Nazmo не вдалося виконати пошук у локальній мережі. Переконайтеся, що обидва пристрої в одній мережі та що мережа дозволяє пристроям обмінюватися даними, а потім повторіть спробу.</string>
     <string name="connect_recovery_advertising">Цей пристрій не вдалося зробити доступним для створення пари. Перевірте його підключення до мережі та повторіть спробу.</string>
-    <string name="connect_recovery_settings_failed">Не вдалося відкрити системні налаштування. Відкрийте дозволи Naviamp у системних налаштуваннях, а потім поверніться й повторіть спробу.</string>
+    <string name="connect_recovery_settings_failed">Не вдалося відкрити системні налаштування. Відкрийте дозволи Nazmo у системних налаштуваннях, а потім поверніться й повторіть спробу.</string>
     <string name="connect_recovery_open_settings">Відкрити системні налаштування</string>
     <string name="connect_recovery_retry">Повторити підключення</string>
     <string name="tv_sources">Джерела</string>
@@ -2095,15 +2095,15 @@
     <string name="tv_diagnostics">Діагностика</string>
     <string name="tv_connection_and_local_health">Підключення та локальний стан</string>
     <string name="tv_version_and_build_information">Відомості про версію та збірку</string>
-    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Naviamp Connect недоступний на цьому пристрої.</string>
+    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Nazmo Connect недоступний на цьому пристрої.</string>
     <string name="tv_name_this_device">Назвіть цей пристрій</string>
     <string name="tv_friendly_name">Зрозуміла назва</string>
     <string name="tv_device_name">Назва пристрою</string>
-    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">Назва, яку бачать інші пристрої Naviamp під час підключення.</string>
+    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">Назва, яку бачать інші пристрої Nazmo під час підключення.</string>
     <string name="tv_disconnect_this_controller_while_playback_continues_on_the_target">Відключити цей пульт, поки відтворення триває на цільовому пристрої.</string>
     <string name="tv_disconnect">Відключити</string>
-    <string name="tv_find_naviamp_targets">Знайти цілі Naviamp</string>
-    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Шукати в цій локальній мережі пристрої Naviamp, готові до створення пари.</string>
+    <string name="tv_find_naviamp_targets">Знайти цілі Nazmo</string>
+    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Шукати в цій локальній мережі пристрої Nazmo, готові до створення пари.</string>
     <string name="tv_pair">Створити пару</string>
     <string name="tv_update_required">Потрібне оновлення</string>
     <string name="tv_trusted">Довірений</string>
@@ -2161,8 +2161,8 @@
     <string name="tv_line_synced">Синхронізація за рядками</string>
     <string name="tv_word_synced">Синхронізація за словами</string>
     <string name="tv_match_preferred_lyrics">Відповідати бажаному тексту</string>
-    <string name="tv_restoring_naviamp_tv">Відновлення Naviamp</string>
-    <string name="tv_set_up_naviamp_tv">Налаштування Naviamp</string>
+    <string name="tv_restoring_naviamp_tv">Відновлення Nazmo</string>
+    <string name="tv_set_up_naviamp_tv">Налаштування Nazmo</string>
     <string name="tv_set_up_from_a_phone_or_computer">Налаштуйте з телефона або комп'ютера</string>
     <string name="tv_album">Альбом</string>
     <string name="tv_artist">Виконавець</string>
@@ -2264,7 +2264,7 @@
     <string name="connect_status_looking_for_device_start_pairing_mode_on_the_tv_if_needed">Пошук %1$s… За потреби запустіть режим створення пари на пристрої.</string>
     <string name="connect_status_securely_reconnecting_to_device">Безпечне повторне підключення до %1$s…</string>
     <string name="connect_status_the_trusted_tv_did_not_start_a_compatible_control_session">Довірений телевізор не розпочав сумісний сеанс керування.</string>
-    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Не вдалося безпечно підключитися повторно до %1$s. Naviamp повторить спробу, коли пристрій стане доступним.</string>
+    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Не вдалося безпечно підключитися повторно до %1$s. Nazmo повторить спробу, коли пристрій стане доступним.</string>
     <string name="connect_status_enter_the_six_digit_code_shown_on_device">Введіть шестизначний код, показаний на %1$s.</string>
     <string name="connect_status_enter_all_six_digits_shown_on_the_tv">Введіть усі шість цифр, показаних на пристрої.</string>
     <string name="connect_status_the_paired_device_did_not_start_a_compatible_control_session">Спарений пристрій не розпочав сумісний сеанс керування.</string>
@@ -2283,7 +2283,7 @@
     <string name="connect_status_the_tv_did_not_pause_so_its_queue_was_left_in_place">Пристрій не призупинив відтворення, тому його чергу залишено без змін.</string>
     <string name="connect_status_this_device_could_not_resolve_every_track_so_the_tv_kept_playback_authority">Цей пристрій не зміг визначити кожен трек, тому керування відтворенням залишилося за пристроєм.</string>
     <string name="connect_status_the_tv_queue_is_now_playing_on_this_device">Черга пристрою тепер відтворюється на цьому пристрої.</string>
-    <string name="tv_paired_device">Спарений пристрій Naviamp</string>
-    <string name="connect_target_default_name">Naviamp</string>
+    <string name="tv_paired_device">Спарений пристрій Nazmo</string>
+    <string name="connect_target_default_name">Nazmo</string>
     <string name="tv_alphabetical_sort">A–Z</string>
 </resources>

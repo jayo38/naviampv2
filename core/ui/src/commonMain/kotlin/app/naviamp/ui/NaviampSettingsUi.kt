@@ -2611,6 +2611,18 @@ internal object ForkAboutText {
     )
 
     val Changelog = listOf(
+        "Nazmo 36" to listOf(
+            "\"Nazmo\" en vez de \"Naviamp\" en todos los idiomas (salvo los créditos).",
+        ),
+        "Nazmo 35" to listOf(
+            "Página de artista nueva, estilo Spotify: foto grande con su color de fondo, Play y Aleatorio grandes, ❤ bajo el nombre y ⋮ arriba.",
+            "Lo último, Populares (6 y \"Ver más\"), Álbumes populares, Artistas similares, Apariciones en y \"Acerca de\".",
+        ),
+        "Nazmo 34" to listOf(
+            "Ajustes: recuerdan por dónde ibas al volver y la pantalla nueva entra deslizándose desde la derecha.",
+            "Ajustes como los del móvil: título y valor debajo en gris; la explicación va dentro.",
+            "Avisos de actualización: solo los de Nazmo, y se pueden desactivar.",
+        ),
         "Versión 25" to listOf(
             "Aviso de versión nueva al abrir la app y botón Actualizar que descarga e instala.",
             "Comprobar actualizaciones en Acerca de.",

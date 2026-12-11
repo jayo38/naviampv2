@@ -10,11 +10,11 @@
     <string name="tv_album_sort_title">Título</string>
     <string name="tv_group_albums_by_release_type">Agrupar álbuns por tipo de lançamento</string>
     <string name="tv_group_albums_by_release_type_description">Mostrar álbuns, EPs, singles e outros lançamentos em seções separadas</string>
-    <string name="connect_setup_password_required">Digite a senha da sua fonte para concluir a configuração. O Naviamp a valida e salva com segurança para conexões futuras.</string>
+    <string name="connect_setup_password_required">Digite a senha da sua fonte para concluir a configuração. O Nazmo a valida e salva com segurança para conexões futuras.</string>
     <string name="connect_setup_code_consent">Exibir um código permite que o dispositivo que o digitar se emparelhe e configure este dispositivo com sua fonte de música e suas configurações.</string>
     <string name="connect_setup_new_code_required">Exiba um novo código na TV e emparelhe novamente para concluir a configuração.</string>
     <string name="settings_keep_screen_awake">Manter a tela ligada</string>
-    <string name="settings_keep_screen_awake_description">Impede que a tela desligue automaticamente enquanto o Naviamp estiver visível. Suspensão do sistema, bloqueios e temporizadores da TV ainda podem ser aplicados.</string>
+    <string name="settings_keep_screen_awake_description">Impede que a tela desligue automaticamente enquanto o Nazmo estiver visível. Suspensão do sistema, bloqueios e temporizadores da TV ainda podem ser aplicados.</string>
     <string name="settings_keep_screen_awake_failed">Não foi possível alterar a prevenção do desligamento da tela. Desative e ative esta opção para tentar novamente.</string>
     <string name="settings_now_playing_split_background_opacity">Opacidade do fundo da visualização dividida</string>
     <string name="settings_now_playing_split_background_opacity_value">%1$d%</string>
@@ -50,7 +50,7 @@
     <string name="diagnostics_failure_listen_submission">Enviar reprodução</string>
     <string name="library_sources_choose">Escolher bibliotecas</string>
     <string name="library_sources_title">Bibliotecas</string>
-    <string name="library_sources_description">Escolha quais bibliotecas aparecem no Naviamp.</string>
+    <string name="library_sources_description">Escolha quais bibliotecas aparecem no Nazmo.</string>
     <string name="library_sources_loading">Carregando bibliotecas…</string>
     <string name="library_sources_empty">Este servidor não tem bibliotecas selecionáveis.</string>
     <string name="library_sources_save">Salvar</string>
@@ -64,7 +64,7 @@
     <string name="settings_font_title">Fonte</string>
     <string name="settings_font_subtitle">Fonte e tamanhos de texto de todo o app</string>
     <string name="settings_font_size_default_percent">%1$d% (padrão)</string>
-    <string name="settings_font_nunito_sans_subtitle">A fonte arredondada padrão do Naviamp.</string>
+    <string name="settings_font_nunito_sans_subtitle">A fonte arredondada padrão do Nazmo.</string>
     <string name="settings_font_inter_subtitle">Uma fonte neutra e menos arredondada, com números de largura fixa.</string>
     <string name="settings_font_system">Sistema</string>
     <string name="settings_font_system_subtitle">Usa a fonte da interface deste dispositivo.</string>
@@ -72,7 +72,7 @@
     <string name="settings_font_installed_subtitle">Use qualquer família de fontes instalada neste computador.</string>
     <string name="settings_font_installed_search">Pesquisar fontes instaladas</string>
     <string name="settings_font_installed_empty">Nenhuma fonte instalada corresponde.</string>
-    <string name="settings_font_unavailable">%1$s não está disponível neste dispositivo, então o Naviamp está usando Nunito Sans.</string>
+    <string name="settings_font_unavailable">%1$s não está disponível neste dispositivo, então o Nazmo está usando Nunito Sans.</string>
     <string name="settings_font_preview_title">Prévia</string>
     <string name="settings_font_preview_sample">Cada álbum, cada artista, cada faixa.</string>
     <string name="description_less">Menos</string>
@@ -416,7 +416,7 @@
     <string name="discovery_action_unsupported">Este servidor não oferece suporte a esta ação.</string>
     <string name="discovery_action_uncertain">Não foi possível confirmar o resultado. Confira no Aurral antes de tentar novamente.</string>
     <string name="discovery_samples_loading">Carregando prévias…</string>
-    <string name="permission_local_network_usage">O Naviamp se conecta aos seus servidores de música e encontra dispositivos de reprodução na sua rede local.</string>
+    <string name="permission_local_network_usage">O Nazmo se conecta aos seus servidores de música e encontra dispositivos de reprodução na sua rede local.</string>
     <string name="now_playing_playback_position">Posição de reprodução</string>
     <string name="now_playing_volume">Volume</string>
     <string name="settings_language_arabic_title">العربية</string>
@@ -434,7 +434,7 @@
     <string name="settings_language_russian_title">Русский</string>
     <string name="settings_language_turkish_title">Türkçe</string>
     <string name="settings_language_ukrainian_title">Українська</string>
-    <string name="settings_language_use_subtitle">Usar este idioma no Naviamp.</string>
+    <string name="settings_language_use_subtitle">Usar este idioma no Nazmo.</string>
     <string name="tv_keep_now_playing_controls_visible">Manter os controles do player visíveis</string>
     <string name="tv_keep_now_playing_controls_visible_description">Não ocultar os controles da reprodução atual após alguns segundos</string>
     <string name="settings_square_album_artwork">Capas com cantos retos</string>
@@ -465,9 +465,9 @@
     <string name="settings_language_system_title">Padrão do sistema</string>
     <string name="settings_language_system_subtitle">Usa o idioma deste dispositivo.</string>
     <string name="settings_language_english_title">Inglês</string>
-    <string name="settings_language_english_subtitle">Usar inglês no Naviamp.</string>
+    <string name="settings_language_english_subtitle">Usar inglês no Nazmo.</string>
     <string name="settings_language_spanish_title">Espanhol</string>
-    <string name="settings_language_spanish_subtitle">Usar espanhol no Naviamp.</string>
+    <string name="settings_language_spanish_subtitle">Usar espanhol no Nazmo.</string>
     <string name="settings_category_source_title">Fonte</string>
     <string name="settings_category_source_subtitle">Servidores e bibliotecas</string>
     <string name="settings_category_language_title">Idioma</string>
@@ -524,7 +524,7 @@
     <string name="settings_lyrics_timing_word">Por palavra</string>
     <string name="settings_lyrics_timing_word_subtitle">Prefere sincronia palavra por palavra, com letras menos detalhadas como alternativa.</string>
     <string name="settings_lyrics_download_timing">Sincronia do download</string>
-    <string name="settings_lyrics_download_timing_subtitle">Escolha o nível de sincronia que o Naviamp deve buscar e salvar.</string>
+    <string name="settings_lyrics_download_timing_subtitle">Escolha o nível de sincronia que o Nazmo deve buscar e salvar.</string>
     <string name="settings_lyrics_display_timing">Sincronia da exibição</string>
     <string name="settings_lyrics_display_timing_subtitle">Escolha como as letras salvas são exibidas durante a reprodução.</string>
     <string name="settings_lyrics_display_match_download">Igual ao download</string>
@@ -533,7 +533,7 @@
     <string name="settings_lyrics_display_synced_subtitle">Exibe linhas sincronizadas sem destaque palavra por palavra.</string>
     <string name="settings_lyrics_display_word_subtitle">Exibe o destaque palavra por palavra quando disponível.</string>
     <string name="settings_lyrics_search_order">Ordem da busca</string>
-    <string name="settings_lyrics_search_order_subtitle">Escolha onde o Naviamp procura as letras primeiro.</string>
+    <string name="settings_lyrics_search_order_subtitle">Escolha onde o Nazmo procura as letras primeiro.</string>
     <string name="settings_lyrics_summary_download">Online</string>
     <string name="settings_lyrics_summary_display">Exibição: %1$s</string>
     <string name="lyrics_display_text">Texto</string>
@@ -578,7 +578,7 @@
     <string name="settings_sync_title">Sincronização de configurações</string>
     <string name="settings_sync_subtitle">Sincronização de configurações por pasta</string>
     <string name="settings_sync_subtitle_period">Sincronização de configurações por pasta.</string>
-    <string name="settings_sync_description">Use uma pasta gerenciada pelo Nextcloud, Dropbox, Syncthing, FolderSync ou outro app de sincronização de arquivos. O Naviamp mantém uma cópia local e sincroniza este arquivo quando o provedor permitir.</string>
+    <string name="settings_sync_description">Use uma pasta gerenciada pelo Nextcloud, Dropbox, Syncthing, FolderSync ou outro app de sincronização de arquivos. O Nazmo mantém uma cópia local e sincroniza este arquivo quando o provedor permitir.</string>
     <string name="settings_sync_auto_sync">Sincronizar alterações automaticamente</string>
     <string name="settings_sync_choose_folder">Escolher pasta de sincronização</string>
     <string name="settings_sync_now">Sincronizar agora</string>
@@ -965,11 +965,11 @@
     <string name="tv_track_title_label">Faixa:</string>
     <string name="connect_remote_unavailable">O dispositivo de reprodução selecionado está indisponível. Reconecte ou escolha outra saída.</string>
     <string name="connect_connection_timed_out">O dispositivo de reprodução parou de responder. Reconectando…</string>
-    <string name="connect_recovery_permission">O acesso à rede local foi negado. Nas configurações do sistema, permita que o Naviamp acesse a rede local, se essa permissão estiver disponível, depois volte e tente novamente.</string>
-    <string name="connect_recovery_discovery">O Naviamp não conseguiu pesquisar a rede local. Verifique se os dois dispositivos estão na mesma rede e se ela permite a comunicação entre dispositivos, depois tente novamente.</string>
+    <string name="connect_recovery_permission">O acesso à rede local foi negado. Nas configurações do sistema, permita que o Nazmo acesse a rede local, se essa permissão estiver disponível, depois volte e tente novamente.</string>
+    <string name="connect_recovery_discovery">O Nazmo não conseguiu pesquisar a rede local. Verifique se os dois dispositivos estão na mesma rede e se ela permite a comunicação entre dispositivos, depois tente novamente.</string>
     <string name="connect_recovery_advertising">Este dispositivo não conseguiu se disponibilizar para pareamento. Verifique a conexão de rede dele e tente novamente.</string>
-    <string name="connect_recovery_secure_storage">O Naviamp não conseguiu abrir o armazenamento seguro de credenciais deste dispositivo. Desbloqueie o chaveiro do sistema e tente novamente.</string>
-    <string name="connect_recovery_settings_failed">Não foi possível abrir as configurações do sistema. Abra as permissões do Naviamp nas configurações do sistema, depois volte e tente novamente.</string>
+    <string name="connect_recovery_secure_storage">O Nazmo não conseguiu abrir o armazenamento seguro de credenciais deste dispositivo. Desbloqueie o chaveiro do sistema e tente novamente.</string>
+    <string name="connect_recovery_settings_failed">Não foi possível abrir as configurações do sistema. Abra as permissões do Nazmo nas configurações do sistema, depois volte e tente novamente.</string>
     <string name="connect_recovery_open_settings">Abrir configurações do sistema</string>
     <string name="connect_recovery_retry">Tentar conexão novamente</string>
     <string name="tv_sources">Fontes</string>
@@ -982,15 +982,15 @@
     <string name="tv_diagnostics">Diagnóstico</string>
     <string name="tv_connection_and_local_health">Conexão e integridade local</string>
     <string name="tv_version_and_build_information">Informações de versão e build</string>
-    <string name="tv_naviamp_connect_is_unavailable_on_this_device">O Naviamp Connect não está disponível neste dispositivo.</string>
+    <string name="tv_naviamp_connect_is_unavailable_on_this_device">O Nazmo Connect não está disponível neste dispositivo.</string>
     <string name="tv_name_this_device">Dar nome a este dispositivo</string>
     <string name="tv_friendly_name">Nome amigável</string>
     <string name="tv_device_name">Nome do dispositivo</string>
-    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">O nome que outros dispositivos Naviamp veem ao se conectar.</string>
+    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">O nome que outros dispositivos Nazmo veem ao se conectar.</string>
     <string name="tv_disconnect_this_controller_while_playback_continues_on_the_target">Desconecta este controle enquanto a reprodução continua no destino.</string>
     <string name="tv_disconnect">Desconectar</string>
-    <string name="tv_find_naviamp_targets">Encontrar destinos Naviamp</string>
-    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Procura nesta rede local dispositivos Naviamp prontos para parear.</string>
+    <string name="tv_find_naviamp_targets">Encontrar destinos Nazmo</string>
+    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Procura nesta rede local dispositivos Nazmo prontos para parear.</string>
     <string name="tv_pair">Parear</string>
     <string name="tv_update_required">Atualização necessária</string>
     <string name="tv_trusted">Confiável</string>
@@ -1048,8 +1048,8 @@
     <string name="tv_line_synced">Por linha</string>
     <string name="tv_word_synced">Por palavra</string>
     <string name="tv_match_preferred_lyrics">Igual às letras preferidas</string>
-    <string name="tv_restoring_naviamp_tv">Restaurando o Naviamp</string>
-    <string name="tv_set_up_naviamp_tv">Configurar o Naviamp</string>
+    <string name="tv_restoring_naviamp_tv">Restaurando o Nazmo</string>
+    <string name="tv_set_up_naviamp_tv">Configurar o Nazmo</string>
     <string name="tv_keyboard_navigation_hint">Pressione Selecionar em um campo para abrir o teclado da TV. Escolha Avançar para continuar ou use Voltar ou Esc para fechar o teclado.</string>
     <string name="tv_set_up_from_a_phone_or_computer">Configurar por um celular ou computador</string>
     <string name="tv_album">Álbum</string>
@@ -1187,7 +1187,7 @@
     <string name="connect_status_known_device_could_not_reconnect">Um dispositivo não conseguiu se reconectar. Este dispositivo continua pronto.</string>
     <string name="connect_status_connection_attempt_declined">Uma tentativa de conexão foi recusada. Este dispositivo continua pronto.</string>
     <string name="connect_status_connect_again_with_a_new_code">Conecte %1$s novamente: mostre um novo código nele e digite-o aqui.</string>
-    <string name="connect_status_request_failed">O Naviamp Connect não conseguiu concluir a solicitação.</string>
+    <string name="connect_status_request_failed">O Nazmo Connect não conseguiu concluir a solicitação.</string>
     <string name="connect_status_incomplete_request_closed">Uma tentativa de conexão foi encerrada antes de terminar. Este dispositivo continua pronto.</string>
     <string name="connect_status_incomplete_request_timed_out">Uma tentativa de conexão expirou. Este dispositivo continua pronto.</string>
     <string name="connect_status_connected_without_secure_reconnect">Conectado a %1$s, mas este dispositivo não conseguiu salvá-lo para reconexão automática.</string>
@@ -1196,13 +1196,13 @@
     <string name="connect_status_another_device_took_control">Outro dispositivo assumiu o controle deste dispositivo.</string>
     <string name="connect_status_reconnecting">Conexão perdida. Reconectando…</string>
     <string name="connect_status_could_not_create_code">Não foi possível criar um código seguro. Tente novamente.</string>
-    <string name="connect_status_incompatible_version">Atualize o Naviamp nos dois dispositivos para conectá-los.</string>
+    <string name="connect_status_incompatible_version">Atualize o Nazmo nos dois dispositivos para conectá-los.</string>
     <string name="connect_status_code_not_verified">Esse código não corresponde. Confira o código no outro dispositivo e tente novamente.</string>
     <string name="connect_status_code_expired">O código expirou. Use o novo código exibido no outro dispositivo.</string>
     <string name="connect_status_too_many_attempts">Muitas tentativas. Aguarde um momento e tente o novo código.</string>
     <string name="connect_status_device_no_longer_available">Esse dispositivo não está mais disponível.</string>
     <string name="connect_status_invalid_request">O outro dispositivo enviou uma solicitação que esta versão não consegue processar.</string>
-    <string name="connect_status_local_network_permission_required">O Naviamp precisa de acesso à rede local para encontrar seus dispositivos.</string>
+    <string name="connect_status_local_network_permission_required">O Nazmo precisa de acesso à rede local para encontrar seus dispositivos.</string>
     <string name="connect_status_discovery_failed">Não foi possível procurar dispositivos nesta rede.</string>
     <string name="connect_status_device_identity_changed">Um dispositivo nesta rede mudou de identidade. Conecte-o novamente com um novo código.</string>
     <string name="connect_status_playback_device_disconnected_before_confirming">O dispositivo de reprodução se desconectou antes de confirmar.</string>
@@ -1217,7 +1217,7 @@
     <string name="connect_device_name">Nome do dispositivo</string>
     <string name="connect_save_device_name">Salvar nome</string>
     <string name="connect_let_another_device_connect">Permitir que outro dispositivo se conecte</string>
-    <string name="connect_show_code_instructions">No outro dispositivo, abra o Naviamp → Configurações → Dispositivos → Conectar um dispositivo e digite este código.</string>
+    <string name="connect_show_code_instructions">No outro dispositivo, abra o Nazmo → Configurações → Dispositivos → Conectar um dispositivo e digite este código.</string>
     <string name="connect_code_refreshes_in">Novo código em %1$s</string>
     <string name="connect_cant_connect">Não consegue conectar?</string>
     <string name="connect_port">Porta %1$d</string>
@@ -1253,7 +1253,7 @@
     <string name="connect_status_looking_for_device_start_pairing_mode_on_the_tv_if_needed">Procurando %1$s… Inicie o modo de pareamento no dispositivo, se necessário.</string>
     <string name="connect_status_securely_reconnecting_to_device">Reconectando a %1$s com segurança…</string>
     <string name="connect_status_the_trusted_tv_did_not_start_a_compatible_control_session">A TV confiável não iniciou uma sessão de controle compatível.</string>
-    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Não foi possível reconectar a %1$s com segurança. O Naviamp tentará novamente quando o dispositivo estiver disponível.</string>
+    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Não foi possível reconectar a %1$s com segurança. O Nazmo tentará novamente quando o dispositivo estiver disponível.</string>
     <string name="connect_status_enter_the_six_digit_code_shown_on_device">Digite o código de seis dígitos exibido em %1$s.</string>
     <string name="connect_status_enter_all_six_digits_shown_on_the_tv">Digite todos os seis dígitos exibidos no dispositivo.</string>
     <string name="connect_status_the_paired_device_did_not_start_a_compatible_control_session">O dispositivo pareado não iniciou uma sessão de controle compatível.</string>
@@ -1272,8 +1272,8 @@
     <string name="connect_status_the_tv_did_not_pause_so_its_queue_was_left_in_place">O dispositivo não pausou, então a fila dele foi mantida.</string>
     <string name="connect_status_this_device_could_not_resolve_every_track_so_the_tv_kept_playback_authority">Este dispositivo não conseguiu resolver todas as faixas, então o outro dispositivo manteve o controle da reprodução.</string>
     <string name="connect_status_the_tv_queue_is_now_playing_on_this_device">A fila do dispositivo agora está tocando neste dispositivo.</string>
-    <string name="tv_paired_device">Dispositivo Naviamp pareado</string>
-    <string name="connect_target_default_name">Naviamp</string>
+    <string name="tv_paired_device">Dispositivo Nazmo pareado</string>
+    <string name="connect_target_default_name">Nazmo</string>
     <string name="tv_alphabetical_sort">A–Z</string>
     <plurals name="tv_item_count">
         <item quantity="one">%1$d item</item>
@@ -1405,7 +1405,7 @@
     <string name="something_new_nothing_unplayed">Não foi encontrada nenhuma faixa que você ainda não ouviu.</string>
     <string name="something_new_nothing_unplayed_offline">Offline: não foi encontrada nenhuma faixa baixada que você ainda não ouviu.</string>
     <string name="something_new_no_downloads">Offline: baixe músicas para tocar algo novo.</string>
-    <string name="something_new_no_play_counts">Este servidor não informa contagens de reprodução, então o Naviamp não consegue saber quais faixas são novas.</string>
+    <string name="something_new_no_play_counts">Este servidor não informa contagens de reprodução, então o Nazmo não consegue saber quais faixas são novas.</string>
     <string name="something_new_failed">Não foi possível carregar faixas para escolher.</string>
     <string name="something_new_from_downloads">Offline: tocando uma faixa baixada que você ainda não ouviu.</string>
     <string name="radio_offline">Você está offline. Para adicionar mais faixas é preciso conexão com o seu servidor.</string>
@@ -1468,9 +1468,9 @@
     <string name="connect_status_no_accounts_to_copy">%1$s não tem contas para copiar.</string>
     <string name="connect_status_account_copy_failed">Não foi possível copiar suas contas. Tente novamente.</string>
     <string name="connect_link_confirm_title">Conectar a %1$s?</string>
-    <string name="connect_link_confirm_body">Um link abriu o Naviamp para conectar a %1$s. Continue apenas se esse dispositivo for seu e estiver exibindo um código do Naviamp agora.</string>
-    <string name="connect_status_qr_not_recognized">Esse QR code não é um código de conexão do Naviamp.</string>
-    <string name="connect_status_qr_needs_newer_version">Esse QR code precisa de uma versão mais recente do Naviamp. Atualize este dispositivo ou digite o código.</string>
+    <string name="connect_link_confirm_body">Um link abriu o Nazmo para conectar a %1$s. Continue apenas se esse dispositivo for seu e estiver exibindo um código do Nazmo agora.</string>
+    <string name="connect_status_qr_not_recognized">Esse QR code não é um código de conexão do Nazmo.</string>
+    <string name="connect_status_qr_needs_newer_version">Esse QR code precisa de uma versão mais recente do Nazmo. Atualize este dispositivo ou digite o código.</string>
     <string name="connect_status_qr_is_this_device">Esse QR code é deste dispositivo. Escaneie o código exibido no outro dispositivo.</string>
     <string name="connect_status_qr_device_not_found">Não foi possível alcançar %1$s. Verifique se os dois dispositivos estão na mesma rede ou digite o código.</string>
     <string name="connect_status_qr_no_longer_shown">Esse QR code foi substituído. Escaneie o código exibido agora no outro dispositivo ou digite-o.</string>
@@ -1480,7 +1480,7 @@
     <string name="connect_scan_qr_instructions">Aponte a câmera para o QR code no outro dispositivo.</string>
     <string name="connect_camera_denied">O acesso à câmera está desativado. Digite o código ou permita a câmera nas configurações do sistema.</string>
     <string name="connect_qr_description">QR code para conectar a %1$s</string>
-    <string name="connect_show_code_or_scan_instructions">No outro dispositivo, abra o Naviamp → Configurações → Dispositivos → Conectar um dispositivo e escaneie este QR code ou digite o código.</string>
+    <string name="connect_show_code_or_scan_instructions">No outro dispositivo, abra o Nazmo → Configurações → Dispositivos → Conectar um dispositivo e escaneie este QR code ou digite o código.</string>
     <string name="connect_post_sign_in_from">Entrar neste dispositivo com contas de %1$s</string>
     <string name="connect_post_choose">Escolher contas e configurações</string>
     <string name="connect_post_include_settings">Incluir minhas configurações</string>
@@ -1566,8 +1566,8 @@
     <string name="smart_playlist_no_matches">Nenhum resultado</string>
     <string name="smart_playlist_not_in_library">Não está na biblioteca</string>
     <string name="smart_playlist_operator">Operador</string>
-    <string name="smart_playlist_password_message_edit">Para editar esta playlist inteligente é preciso um token de API do Navidrome atualizado. Digite sua senha uma vez e o Naviamp salvará o novo token.</string>
-    <string name="smart_playlist_password_message_save">Alterações em playlists inteligentes precisam de um token de API do Navidrome. Digite sua senha uma vez e o Naviamp salvará o token para as próximas edições.</string>
+    <string name="smart_playlist_password_message_edit">Para editar esta playlist inteligente é preciso um token de API do Navidrome atualizado. Digite sua senha uma vez e o Nazmo salvará o novo token.</string>
+    <string name="smart_playlist_password_message_save">Alterações em playlists inteligentes precisam de um token de API do Navidrome. Digite sua senha uma vez e o Nazmo salvará o token para as próximas edições.</string>
     <string name="smart_playlist_password_required">Digite sua senha do Navidrome para ativar o salvamento de playlists inteligentes.</string>
     <string name="smart_playlist_password_title">Senha do Navidrome</string>
     <string name="smart_playlist_preview_failed">Não foi possível pré-visualizar esta playlist inteligente.</string>
@@ -1669,10 +1669,10 @@
     <string name="misc2_start_popular_tracks_radio">Iniciar rádio de faixas populares</string>
     <string name="misc2_add_popular_tracks_to_queue">Adicionar faixas populares à fila</string>
     <string name="misc2_view_in_browser">Ver no navegador</string>
-    <string name="misc2_preparing_core">Preparando o Naviamp Core…</string>
+    <string name="misc2_preparing_core">Preparando o Nazmo Core…</string>
     <string name="misc2_enlarged_image">Imagem ampliada</string>
     <string name="misc2_clear_search">Limpar pesquisa</string>
-    <string name="misc2_update_available_title">Atualização do Naviamp disponível</string>
+    <string name="misc2_update_available_title">Atualização do Nazmo disponível</string>
     <string name="misc2_update_available_message">%1$s está disponível. Você está usando a versão %2$s.</string>
     <string name="misc2_view_release">Ver versão</string>
     <string name="misc2_later">Mais tarde</string>
@@ -1746,12 +1746,12 @@
     <string name="settings2_keyboard_shortcuts_title">Atalhos de teclado</string>
     <string name="settings2_swipe_actions_title">Ações de deslizar</string>
     <string name="settings2_update_notifications_title">Notificações de atualização</string>
-    <string name="settings2_app_background_subtitle">Escolha o fundo por trás do Naviamp</string>
+    <string name="settings2_app_background_subtitle">Escolha o fundo por trás do Nazmo</string>
     <string name="settings2_albums_subtitle">Escolha como as coleções de álbuns são apresentadas</string>
     <string name="settings2_home_screen_subtitle">Escolha Lista, Grade ou Carrossel para cada seção do Início</string>
     <string name="settings2_keyboard_shortcuts_subtitle">Personalize os atalhos globais do computador</string>
     <string name="settings2_swipe_actions_subtitle">Escolha atalhos de gesto; as ações continuam disponíveis no menu Mais ações de cada faixa</string>
-    <string name="settings2_update_notifications_subtitle">Escolha se o Naviamp anuncia versões estáveis ou beta</string>
+    <string name="settings2_update_notifications_subtitle">Escolha se o Nazmo anuncia versões estáveis ou beta</string>
     <string name="settings2_update_channel_stable">Estável</string>
     <string name="settings2_update_channel_beta">Beta</string>
     <string name="settings2_notify_updates">Avisar sobre atualizações</string>
@@ -1759,7 +1759,7 @@
     <string name="settings2_release_channel">Canal de lançamento</string>
     <string name="settings2_update_channel_stable_subtitle">Avisar apenas quando houver uma versão pública final disponível.</string>
     <string name="settings2_update_channel_beta_subtitle">Avisar sobre versões beta e também versões públicas finais.</string>
-    <string name="settings2_background_aurora_subtitle">O degradê dinâmico do Naviamp com as cores do álbum</string>
+    <string name="settings2_background_aurora_subtitle">O degradê dinâmico do Nazmo com as cores do álbum</string>
     <string name="settings2_background_album_blur_subtitle">Preenche o app com a capa atual bem desfocada</string>
     <string name="settings2_background_single_color_subtitle">Usa uma única cor escura personalizada em todo o app</string>
     <string name="settings2_color_hex">Cor (hex)</string>
@@ -1777,7 +1777,7 @@
     <string name="settings2_album_sort_oldest">Ano de lançamento - mais antigos primeiro</string>
     <string name="settings2_album_sort_newest">Ano de lançamento - mais recentes primeiro</string>
     <string name="settings2_global_shortcuts">Atalhos de teclado globais</string>
-    <string name="settings2_global_shortcuts_subtitle">Permite estes atalhos enquanto o Naviamp estiver em execução, mesmo sem a janela em foco</string>
+    <string name="settings2_global_shortcuts_subtitle">Permite estes atalhos enquanto o Nazmo estiver em execução, mesmo sem a janela em foco</string>
     <string name="settings2_shortcuts_off">Os atalhos globais estão desativados</string>
     <string name="settings2_shortcut_waiting">Aguardando registro</string>
     <string name="settings2_shortcut_registered">Registrado</string>
@@ -1793,7 +1793,7 @@
     <string name="settings2_shortcut_next_track">Próxima faixa</string>
     <string name="settings2_shortcut_volume_up">Aumentar volume</string>
     <string name="settings2_shortcut_volume_down">Diminuir volume</string>
-    <string name="settings2_shortcut_bring_to_front">Trazer o Naviamp para a frente</string>
+    <string name="settings2_shortcut_bring_to_front">Trazer o Nazmo para a frente</string>
     <string name="settings2_home_section_subtitle">Escolha se esta seção aparece e como ela é organizada</string>
     <string name="settings2_home_screen_section">Tela inicial</string>
     <string name="settings2_home_layout_carousel">Carrossel</string>
@@ -1947,8 +1947,8 @@
     <string name="settings_sync_status_imported_password">Configurações importadas. Digite a senha do Navidrome para concluir a conexão.</string>
     <string name="settings_sync_status_exported_local">A sincronização exportou as configurações locais.</string>
     <string name="settings_sync_status_up_to_date">A sincronização de configurações está atualizada.</string>
-    <string name="settings_sync_status_newer_version">O arquivo de sincronização foi criado por uma versão mais recente do Naviamp.</string>
-    <string name="settings_sync_status_choose_setup">Escolha como configurar o Naviamp.</string>
+    <string name="settings_sync_status_newer_version">O arquivo de sincronização foi criado por uma versão mais recente do Nazmo.</string>
+    <string name="settings_sync_status_choose_setup">Escolha como configurar o Nazmo.</string>
     <string name="settings_sync_status_choose_folder">Escolha primeiro uma pasta de sincronização de configurações.</string>
     <string name="settings_sync_status_auto_enabled">Sincronização automática ativada.</string>
     <string name="settings_sync_status_auto_disabled">Sincronização automática desativada.</string>
@@ -1957,8 +1957,8 @@
     <string name="settings_sync_status_exported_to">Configurações exportadas para %1$s.</string>
     <string name="settings_sync_status_auto_exported_to">Configurações exportadas automaticamente para %1$s.</string>
     <string name="settings_sync_picker_choose_folder">Escolher pasta de sincronização de configurações</string>
-    <string name="settings_sync_picker_import">Importar configurações do Naviamp</string>
-    <string name="settings_sync_picker_export">Exportar configurações do Naviamp</string>
+    <string name="settings_sync_picker_import">Importar configurações do Nazmo</string>
+    <string name="settings_sync_picker_export">Exportar configurações do Nazmo</string>
     <string name="connection_server_url_username_required">Digite a URL do servidor e o nome de usuário.</string>
     <string name="connection_password_first_time_required">Digite uma senha para a configuração inicial.</string>
     <string name="connection_provider_unavailable">Este tipo de servidor ainda não é compatível.</string>
@@ -2244,7 +2244,7 @@
     </plurals>
     <string name="lyrics_status_grabbing">Buscando letras...</string>
     <string name="lyrics_status_loading">Carregando letras...</string>
-    <string name="settings_sync_choose_location_again">O Naviamp não consegue mais abrir o local de sincronização das configurações. Escolha-o novamente.</string>
+    <string name="settings_sync_choose_location_again">O Nazmo não consegue mais abrir o local de sincronização das configurações. Escolha-o novamente.</string>
     <string name="debug_log_title">Registro de depuração</string>
     <string name="debug_log_enabled_hint">Registra mais detalhes para solução de problemas. Falhas são sempre registradas.</string>
     <string name="debug_log_summary_none">Nenhuma falha registrada.</string>
@@ -2258,7 +2258,7 @@
     <string name="debug_report_save">Salvar</string>
     <string name="debug_report_copied">Relatório copiado</string>
     <string name="debug_report_privacy_note">Revise antes de enviar. Endereços de servidor, nomes de usuário e senhas nunca são incluídos; títulos de músicas são.</string>
-    <string name="crash_notice_unexpected">O Naviamp foi fechado inesperadamente.</string>
-    <string name="crash_notice_memory">O Android fechou o Naviamp durante o uso, provavelmente para liberar memória.</string>
+    <string name="crash_notice_unexpected">O Nazmo foi fechado inesperadamente.</string>
+    <string name="crash_notice_memory">O Android fechou o Nazmo durante o uso, provavelmente para liberar memória.</string>
     <string name="crash_notice_view_report">Ver relatório</string>
 </resources>

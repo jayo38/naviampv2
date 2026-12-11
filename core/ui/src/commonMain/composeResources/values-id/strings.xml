@@ -12,11 +12,11 @@
     <string name="tv_album_sort_title">Judul</string>
     <string name="tv_group_albums_by_release_type">Kelompokkan album menurut jenis rilisan</string>
     <string name="tv_group_albums_by_release_type_description">Tampilkan album, EP, singel, dan rilisan lain dalam bagian terpisah</string>
-    <string name="connect_setup_password_required">Masukkan kata sandi sumber Anda untuk menyelesaikan penyiapan. Naviamp memvalidasi dan menyimpannya dengan aman untuk koneksi berikutnya.</string>
+    <string name="connect_setup_password_required">Masukkan kata sandi sumber Anda untuk menyelesaikan penyiapan. Nazmo memvalidasi dan menyimpannya dengan aman untuk koneksi berikutnya.</string>
     <string name="connect_setup_code_consent">Menampilkan kode mengizinkan perangkat yang memasukkannya untuk berpasangan dan menyiapkan perangkat ini dengan sumber musik dan pengaturannya.</string>
     <string name="connect_setup_new_code_required">Tampilkan kode baru di TV dan pasangkan kembali untuk menyelesaikan penyiapan.</string>
     <string name="settings_keep_screen_awake">Biarkan layar menyala</string>
-    <string name="settings_keep_screen_awake_description">Mencegah layar tidur otomatis saat Naviamp terlihat. Tidur sistem, kunci layar, dan pengatur waktu TV mungkin tetap berlaku.</string>
+    <string name="settings_keep_screen_awake_description">Mencegah layar tidur otomatis saat Nazmo terlihat. Tidur sistem, kunci layar, dan pengatur waktu TV mungkin tetap berlaku.</string>
     <string name="settings_keep_screen_awake_failed">Pencegahan tidur layar tidak dapat diubah. Nonaktifkan lalu aktifkan pengaturan ini untuk mencoba lagi.</string>
     <string name="settings_now_playing_split_background_opacity">Opasitas latar belakang tampilan terbagi</string>
     <string name="settings_now_playing_split_background_opacity_value">%1$d%</string>
@@ -52,7 +52,7 @@
     <string name="diagnostics_failure_listen_submission">Kirim pemutaran</string>
     <string name="library_sources_choose">Pilih pustaka</string>
     <string name="library_sources_title">Pustaka</string>
-    <string name="library_sources_description">Pilih pustaka yang muncul di Naviamp.</string>
+    <string name="library_sources_description">Pilih pustaka yang muncul di Nazmo.</string>
     <string name="library_sources_loading">Memuat pustaka…</string>
     <string name="library_sources_empty">Server ini tidak memiliki pustaka yang dapat dipilih.</string>
     <string name="library_sources_save">Simpan</string>
@@ -66,7 +66,7 @@
     <string name="settings_font_title">Font</string>
     <string name="settings_font_subtitle">Jenis huruf dan ukuran teks untuk seluruh aplikasi</string>
     <string name="settings_font_size_default_percent">%1$d% (bawaan)</string>
-    <string name="settings_font_nunito_sans_subtitle">Font bulat bawaan Naviamp.</string>
+    <string name="settings_font_nunito_sans_subtitle">Font bulat bawaan Nazmo.</string>
     <string name="settings_font_inter_subtitle">Font netral yang tidak terlalu bulat, dengan angka berlebar tetap.</string>
     <string name="settings_font_system">Sistem</string>
     <string name="settings_font_system_subtitle">Mengikuti font antarmuka perangkat ini.</string>
@@ -74,7 +74,7 @@
     <string name="settings_font_installed_subtitle">Gunakan keluarga font apa pun yang terpasang di komputer ini.</string>
     <string name="settings_font_installed_search">Cari font terpasang</string>
     <string name="settings_font_installed_empty">Tidak ada font terpasang yang cocok.</string>
-    <string name="settings_font_unavailable">%1$s tidak tersedia di perangkat ini, jadi Naviamp menggunakan Nunito Sans.</string>
+    <string name="settings_font_unavailable">%1$s tidak tersedia di perangkat ini, jadi Nazmo menggunakan Nunito Sans.</string>
     <string name="settings_font_preview_title">Pratinjau</string>
     <string name="settings_font_preview_sample">Setiap album, setiap artis, setiap lagu.</string>
     <string name="description_less">Lebih sedikit</string>
@@ -418,7 +418,7 @@
     <string name="discovery_action_unsupported">Server ini tidak mendukung tindakan ini.</string>
     <string name="discovery_action_uncertain">Hasil tidak dapat dipastikan. Periksa di Aurral sebelum mencoba lagi.</string>
     <string name="discovery_samples_loading">Memuat cuplikan…</string>
-    <string name="permission_local_network_usage">Naviamp terhubung ke server musik Anda dan menemukan perangkat pemutaran di jaringan lokal Anda.</string>
+    <string name="permission_local_network_usage">Nazmo terhubung ke server musik Anda dan menemukan perangkat pemutaran di jaringan lokal Anda.</string>
     <string name="now_playing_playback_position">Posisi pemutaran</string>
     <string name="now_playing_volume">Volume</string>
     <string name="settings_language_arabic_title">العربية</string>
@@ -436,7 +436,7 @@
     <string name="settings_language_russian_title">Русский</string>
     <string name="settings_language_turkish_title">Türkçe</string>
     <string name="settings_language_ukrainian_title">Українська</string>
-    <string name="settings_language_use_subtitle">Gunakan bahasa ini untuk Naviamp.</string>
+    <string name="settings_language_use_subtitle">Gunakan bahasa ini untuk Nazmo.</string>
     <string name="tv_keep_now_playing_controls_visible">Biarkan kontrol pemutar tetap terlihat</string>
     <string name="tv_keep_now_playing_controls_visible_description">Jangan sembunyikan kontrol Sedang Diputar setelah beberapa detik</string>
     <string name="settings_square_album_artwork">Sampul album persegi</string>
@@ -582,7 +582,7 @@
     <string name="tv_search_system_keyboard">Papan ketik sistem</string>
     <string name="storage_location_app">Penyimpanan aplikasi</string>
     <string name="storage_location_custom">Kustom</string>
-    <string name="connect_recovery_secure_storage">Naviamp tidak dapat membuka penyimpanan kredensial aman perangkat ini. Buka kunci keyring sistem, lalu coba lagi.</string>
+    <string name="connect_recovery_secure_storage">Nazmo tidak dapat membuka penyimpanan kredensial aman perangkat ini. Buka kunci keyring sistem, lalu coba lagi.</string>
     <string name="settings_sleep_timer_fade_title">Peredupan pengatur waktu tidur</string>
     <string name="settings_sleep_timer_fade_subtitle">Menurunkan volume secara bertahap sebelum pengatur waktu tidur menjeda pemutaran.</string>
     <string name="settings_sleep_timer_fade_off_subtitle">Hentikan pemutaran saat pengatur waktu berakhir.</string>
@@ -602,7 +602,7 @@
     <string name="something_new_nothing_unplayed">Tidak menemukan lagu yang belum pernah Anda putar.</string>
     <string name="something_new_nothing_unplayed_offline">Offline: tidak menemukan lagu unduhan yang belum pernah Anda putar.</string>
     <string name="something_new_no_downloads">Offline: unduh musik untuk memutar sesuatu yang baru.</string>
-    <string name="something_new_no_play_counts">Server ini tidak melaporkan jumlah pemutaran, jadi Naviamp tidak dapat mengetahui lagu mana yang baru.</string>
+    <string name="something_new_no_play_counts">Server ini tidak melaporkan jumlah pemutaran, jadi Nazmo tidak dapat mengetahui lagu mana yang baru.</string>
     <string name="something_new_failed">Tidak dapat memuat lagu untuk dipilih.</string>
     <string name="something_new_from_downloads">Offline: memutar lagu unduhan yang belum pernah Anda putar.</string>
     <string name="radio_offline">Anda sedang offline. Lagu lainnya memerlukan koneksi ke server Anda.</string>
@@ -634,7 +634,7 @@
     <string name="connect_status_known_device_could_not_reconnect">Sebuah perangkat tidak dapat terhubung kembali. Perangkat ini masih siap.</string>
     <string name="connect_status_connection_attempt_declined">Upaya koneksi ditolak. Perangkat ini masih siap.</string>
     <string name="connect_status_connect_again_with_a_new_code">Hubungkan %1$s lagi: tampilkan kode baru di perangkat itu dan masukkan di sini.</string>
-    <string name="connect_status_request_failed">Naviamp Connect tidak dapat menyelesaikan permintaan.</string>
+    <string name="connect_status_request_failed">Nazmo Connect tidak dapat menyelesaikan permintaan.</string>
     <string name="connect_status_incomplete_request_closed">Upaya koneksi tertutup sebelum selesai. Perangkat ini masih siap.</string>
     <string name="connect_status_incomplete_request_timed_out">Waktu upaya koneksi habis. Perangkat ini masih siap.</string>
     <string name="connect_status_connected_without_secure_reconnect">Terhubung ke %1$s, tetapi perangkat ini tidak dapat menyimpannya untuk koneksi ulang otomatis.</string>
@@ -643,13 +643,13 @@
     <string name="connect_status_another_device_took_control">Perangkat lain mengambil alih kendali perangkat ini.</string>
     <string name="connect_status_reconnecting">Koneksi terputus. Menghubungkan ulang…</string>
     <string name="connect_status_could_not_create_code">Tidak dapat membuat kode aman. Coba lagi.</string>
-    <string name="connect_status_incompatible_version">Perbarui Naviamp di kedua perangkat untuk menghubungkannya.</string>
+    <string name="connect_status_incompatible_version">Perbarui Nazmo di kedua perangkat untuk menghubungkannya.</string>
     <string name="connect_status_code_not_verified">Kode tidak cocok. Periksa kode di perangkat lain, lalu coba lagi.</string>
     <string name="connect_status_code_expired">Kode sudah kedaluwarsa. Gunakan kode baru yang ditampilkan di perangkat lain.</string>
     <string name="connect_status_too_many_attempts">Terlalu banyak percobaan. Tunggu sebentar, lalu coba kode baru.</string>
     <string name="connect_status_device_no_longer_available">Perangkat itu tidak lagi tersedia.</string>
     <string name="connect_status_invalid_request">Perangkat lain mengirim permintaan yang tidak dapat ditangani versi ini.</string>
-    <string name="connect_status_local_network_permission_required">Naviamp memerlukan akses jaringan lokal untuk menemukan perangkat Anda.</string>
+    <string name="connect_status_local_network_permission_required">Nazmo memerlukan akses jaringan lokal untuk menemukan perangkat Anda.</string>
     <string name="connect_status_discovery_failed">Tidak dapat mencari perangkat di jaringan ini.</string>
     <string name="connect_status_device_identity_changed">Sebuah perangkat di jaringan ini mengubah identitasnya. Hubungkan lagi dengan kode baru.</string>
     <string name="connect_status_playback_device_disconnected_before_confirming">Perangkat pemutaran terputus sebelum mengonfirmasi.</string>
@@ -664,7 +664,7 @@
     <string name="connect_device_name">Nama perangkat</string>
     <string name="connect_save_device_name">Simpan nama</string>
     <string name="connect_let_another_device_connect">Izinkan perangkat lain terhubung</string>
-    <string name="connect_show_code_instructions">Di perangkat Anda yang lain, buka Naviamp → Pengaturan → Perangkat → Hubungkan perangkat, lalu masukkan kode ini.</string>
+    <string name="connect_show_code_instructions">Di perangkat Anda yang lain, buka Nazmo → Pengaturan → Perangkat → Hubungkan perangkat, lalu masukkan kode ini.</string>
     <string name="connect_code_refreshes_in">Kode baru dalam %1$s</string>
     <string name="connect_cant_connect">Tidak bisa terhubung?</string>
     <string name="connect_port">Port %1$d</string>
@@ -743,9 +743,9 @@
     <string name="connect_status_no_accounts_to_copy">%1$s tidak memiliki akun untuk disalin.</string>
     <string name="connect_status_account_copy_failed">Akun Anda tidak dapat disalin. Coba lagi.</string>
     <string name="connect_link_confirm_title">Hubungkan ke %1$s?</string>
-    <string name="connect_link_confirm_body">Sebuah tautan membuka Naviamp untuk terhubung ke %1$s. Lanjutkan hanya jika perangkat itu milik Anda dan sedang menampilkan kode Naviamp.</string>
-    <string name="connect_status_qr_not_recognized">Kode QR itu bukan kode sambungan Naviamp.</string>
-    <string name="connect_status_qr_needs_newer_version">Kode QR itu memerlukan versi Naviamp yang lebih baru. Perbarui perangkat ini atau masukkan kodenya saja.</string>
+    <string name="connect_link_confirm_body">Sebuah tautan membuka Nazmo untuk terhubung ke %1$s. Lanjutkan hanya jika perangkat itu milik Anda dan sedang menampilkan kode Nazmo.</string>
+    <string name="connect_status_qr_not_recognized">Kode QR itu bukan kode sambungan Nazmo.</string>
+    <string name="connect_status_qr_needs_newer_version">Kode QR itu memerlukan versi Nazmo yang lebih baru. Perbarui perangkat ini atau masukkan kodenya saja.</string>
     <string name="connect_status_qr_is_this_device">Kode QR itu milik perangkat ini. Pindai kode yang ditampilkan di perangkat lain.</string>
     <string name="connect_status_qr_device_not_found">Tidak dapat menjangkau %1$s. Pastikan kedua perangkat berada di jaringan yang sama, atau masukkan kodenya saja.</string>
     <string name="connect_status_qr_no_longer_shown">Kode QR itu sudah diganti. Pindai kode yang sekarang ditampilkan di perangkat lain, atau masukkan kodenya.</string>
@@ -755,7 +755,7 @@
     <string name="connect_scan_qr_instructions">Arahkan kamera ke kode QR di perangkat lain.</string>
     <string name="connect_camera_denied">Akses kamera nonaktif. Masukkan kodenya saja, atau izinkan kamera di pengaturan sistem.</string>
     <string name="connect_qr_description">Kode QR untuk terhubung ke %1$s</string>
-    <string name="connect_show_code_or_scan_instructions">Di perangkat Anda yang lain, buka Naviamp → Pengaturan → Perangkat → Hubungkan perangkat, lalu pindai kode QR ini atau masukkan kodenya.</string>
+    <string name="connect_show_code_or_scan_instructions">Di perangkat Anda yang lain, buka Nazmo → Pengaturan → Perangkat → Hubungkan perangkat, lalu pindai kode QR ini atau masukkan kodenya.</string>
     <string name="connect_post_sign_in_from">Masukkan perangkat ini dengan akun dari %1$s</string>
     <string name="connect_post_choose">Pilih akun dan pengaturan</string>
     <string name="connect_post_include_settings">Sertakan pengaturan saya</string>
@@ -841,8 +841,8 @@
     <string name="smart_playlist_no_matches">Tidak ada yang cocok</string>
     <string name="smart_playlist_not_in_library">Tidak ada di pustaka</string>
     <string name="smart_playlist_operator">Operator</string>
-    <string name="smart_playlist_password_message_edit">Mengedit daftar putar pintar ini memerlukan token API Navidrome yang diperbarui. Masukkan kata sandi sekali dan Naviamp akan menyimpan token baru.</string>
-    <string name="smart_playlist_password_message_save">Perubahan daftar putar pintar memerlukan token API Navidrome. Masukkan kata sandi sekali dan Naviamp akan menyimpan token untuk pengeditan berikutnya.</string>
+    <string name="smart_playlist_password_message_edit">Mengedit daftar putar pintar ini memerlukan token API Navidrome yang diperbarui. Masukkan kata sandi sekali dan Nazmo akan menyimpan token baru.</string>
+    <string name="smart_playlist_password_message_save">Perubahan daftar putar pintar memerlukan token API Navidrome. Masukkan kata sandi sekali dan Nazmo akan menyimpan token untuk pengeditan berikutnya.</string>
     <string name="smart_playlist_password_required">Masukkan kata sandi Navidrome untuk mengaktifkan penyimpanan daftar putar pintar.</string>
     <string name="smart_playlist_password_title">Kata sandi Navidrome</string>
     <string name="smart_playlist_preview_failed">Tidak dapat menampilkan pratinjau daftar putar pintar ini.</string>
@@ -944,10 +944,10 @@
     <string name="misc2_start_popular_tracks_radio">Mulai radio lagu populer</string>
     <string name="misc2_add_popular_tracks_to_queue">Tambahkan lagu populer ke antrean</string>
     <string name="misc2_view_in_browser">Lihat di browser</string>
-    <string name="misc2_preparing_core">Menyiapkan Naviamp Core…</string>
+    <string name="misc2_preparing_core">Menyiapkan Nazmo Core…</string>
     <string name="misc2_enlarged_image">Gambar diperbesar</string>
     <string name="misc2_clear_search">Hapus pencarian</string>
-    <string name="misc2_update_available_title">Pembaruan Naviamp tersedia</string>
+    <string name="misc2_update_available_title">Pembaruan Nazmo tersedia</string>
     <string name="misc2_update_available_message">%1$s tersedia. Anda saat ini menggunakan %2$s.</string>
     <string name="misc2_view_release">Lihat rilis</string>
     <string name="misc2_later">Nanti</string>
@@ -1021,12 +1021,12 @@
     <string name="settings2_keyboard_shortcuts_title">Pintasan Keyboard</string>
     <string name="settings2_swipe_actions_title">Tindakan Geser</string>
     <string name="settings2_update_notifications_title">Notifikasi Pembaruan</string>
-    <string name="settings2_app_background_subtitle">Pilih latar di belakang Naviamp</string>
+    <string name="settings2_app_background_subtitle">Pilih latar di belakang Nazmo</string>
     <string name="settings2_albums_subtitle">Pilih cara koleksi album ditampilkan</string>
     <string name="settings2_home_screen_subtitle">Pilih Daftar, Kisi, atau Korsel untuk setiap bagian Beranda</string>
     <string name="settings2_keyboard_shortcuts_subtitle">Sesuaikan pintasan global Desktop</string>
     <string name="settings2_swipe_actions_subtitle">Pilih pintasan gerakan; tindakan tetap tersedia di menu Tindakan lainnya pada setiap lagu</string>
-    <string name="settings2_update_notifications_subtitle">Pilih apakah Naviamp mengumumkan rilis stabil atau beta</string>
+    <string name="settings2_update_notifications_subtitle">Pilih apakah Nazmo mengumumkan rilis stabil atau beta</string>
     <string name="settings2_update_channel_stable">Stabil</string>
     <string name="settings2_update_channel_beta">Beta</string>
     <string name="settings2_notify_updates">Beri tahu saya tentang pembaruan</string>
@@ -1034,7 +1034,7 @@
     <string name="settings2_release_channel">Saluran rilis</string>
     <string name="settings2_update_channel_stable_subtitle">Beri tahu hanya saat rilis publik final tersedia.</string>
     <string name="settings2_update_channel_beta_subtitle">Beri tahu tentang rilis beta dan rilis publik final.</string>
-    <string name="settings2_background_aurora_subtitle">Gradasi warna album dinamis milik Naviamp</string>
+    <string name="settings2_background_aurora_subtitle">Gradasi warna album dinamis milik Nazmo</string>
     <string name="settings2_background_album_blur_subtitle">Isi aplikasi dengan sampul album saat ini yang sangat buram</string>
     <string name="settings2_background_single_color_subtitle">Gunakan satu warna gelap kustom di seluruh aplikasi</string>
     <string name="settings2_color_hex">Warna (hex)</string>
@@ -1052,7 +1052,7 @@
     <string name="settings2_album_sort_oldest">Tahun rilis - terlama dulu</string>
     <string name="settings2_album_sort_newest">Tahun rilis - terbaru dulu</string>
     <string name="settings2_global_shortcuts">Pintasan keyboard global</string>
-    <string name="settings2_global_shortcuts_subtitle">Izinkan pintasan ini saat Naviamp berjalan, bahkan saat jendelanya tidak sedang aktif</string>
+    <string name="settings2_global_shortcuts_subtitle">Izinkan pintasan ini saat Nazmo berjalan, bahkan saat jendelanya tidak sedang aktif</string>
     <string name="settings2_shortcuts_off">Pintasan global nonaktif</string>
     <string name="settings2_shortcut_waiting">Menunggu pendaftaran</string>
     <string name="settings2_shortcut_registered">Terdaftar</string>
@@ -1068,7 +1068,7 @@
     <string name="settings2_shortcut_next_track">Lagu berikutnya</string>
     <string name="settings2_shortcut_volume_up">Naikkan volume</string>
     <string name="settings2_shortcut_volume_down">Turunkan volume</string>
-    <string name="settings2_shortcut_bring_to_front">Bawa Naviamp ke depan</string>
+    <string name="settings2_shortcut_bring_to_front">Bawa Nazmo ke depan</string>
     <string name="settings2_home_section_subtitle">Pilih apakah bagian ini ditampilkan dan bagaimana tata letaknya</string>
     <string name="settings2_home_screen_section">Layar beranda</string>
     <string name="settings2_home_layout_carousel">Korsel</string>
@@ -1236,8 +1236,8 @@
     <string name="settings_sync_status_imported_password">Pengaturan diimpor. Masukkan kata sandi Navidrome untuk menyelesaikan koneksi.</string>
     <string name="settings_sync_status_exported_local">Sinkronisasi pengaturan mengekspor pengaturan lokal.</string>
     <string name="settings_sync_status_up_to_date">Sinkronisasi pengaturan sudah terbaru.</string>
-    <string name="settings_sync_status_newer_version">File sinkronisasi pengaturan dibuat oleh versi Naviamp yang lebih baru.</string>
-    <string name="settings_sync_status_choose_setup">Pilih cara menyiapkan Naviamp.</string>
+    <string name="settings_sync_status_newer_version">File sinkronisasi pengaturan dibuat oleh versi Nazmo yang lebih baru.</string>
+    <string name="settings_sync_status_choose_setup">Pilih cara menyiapkan Nazmo.</string>
     <string name="settings_sync_status_choose_folder">Pilih folder sinkronisasi pengaturan terlebih dahulu.</string>
     <string name="settings_sync_status_auto_enabled">Sinkronisasi otomatis diaktifkan.</string>
     <string name="settings_sync_status_auto_disabled">Sinkronisasi otomatis dinonaktifkan.</string>
@@ -1246,8 +1246,8 @@
     <string name="settings_sync_status_exported_to">Pengaturan diekspor ke %1$s.</string>
     <string name="settings_sync_status_auto_exported_to">Pengaturan diekspor otomatis ke %1$s.</string>
     <string name="settings_sync_picker_choose_folder">Pilih folder sinkronisasi pengaturan</string>
-    <string name="settings_sync_picker_import">Impor pengaturan Naviamp</string>
-    <string name="settings_sync_picker_export">Ekspor pengaturan Naviamp</string>
+    <string name="settings_sync_picker_import">Impor pengaturan Nazmo</string>
+    <string name="settings_sync_picker_export">Ekspor pengaturan Nazmo</string>
     <string name="connection_server_url_username_required">Masukkan URL server dan nama pengguna.</string>
     <string name="connection_password_first_time_required">Masukkan kata sandi untuk penyiapan pertama kali.</string>
     <string name="connection_provider_unavailable">Jenis server ini belum didukung.</string>
@@ -1530,7 +1530,7 @@
     </plurals>
     <string name="lyrics_status_grabbing">Mencari lirik...</string>
     <string name="lyrics_status_loading">Memuat lirik...</string>
-    <string name="settings_sync_choose_location_again">Naviamp tidak dapat lagi membuka lokasi sinkronisasi pengaturan. Pilih lagi.</string>
+    <string name="settings_sync_choose_location_again">Nazmo tidak dapat lagi membuka lokasi sinkronisasi pengaturan. Pilih lagi.</string>
     <string name="debug_log_title">Log debug</string>
     <string name="debug_log_enabled_hint">Mencatat lebih banyak detail untuk pemecahan masalah. Crash selalu dicatat.</string>
     <string name="debug_log_summary_none">Tidak ada crash yang tercatat.</string>
@@ -1544,8 +1544,8 @@
     <string name="debug_report_save">Simpan</string>
     <string name="debug_report_copied">Laporan disalin</string>
     <string name="debug_report_privacy_note">Periksa sebelum mengirim. Alamat server, nama pengguna, dan kata sandi tidak pernah disertakan; judul musik disertakan.</string>
-    <string name="crash_notice_unexpected">Naviamp tertutup secara tiba-tiba.</string>
-    <string name="crash_notice_memory">Android menutup Naviamp saat sedang digunakan, kemungkinan untuk membebaskan memori.</string>
+    <string name="crash_notice_unexpected">Nazmo tertutup secara tiba-tiba.</string>
+    <string name="crash_notice_memory">Android menutup Nazmo saat sedang digunakan, kemungkinan untuk membebaskan memori.</string>
     <string name="crash_notice_view_report">Lihat laporan</string>
     <string name="aurora_tone">Nuansa Aurora</string>
     <string name="aurora_tone_light">Terang</string>
@@ -1569,9 +1569,9 @@
     <string name="settings_language_system_title">Default sistem</string>
     <string name="settings_language_system_subtitle">Ikuti bahasa perangkat ini.</string>
     <string name="settings_language_english_title">Inggris</string>
-    <string name="settings_language_english_subtitle">Gunakan bahasa Inggris untuk Naviamp.</string>
+    <string name="settings_language_english_subtitle">Gunakan bahasa Inggris untuk Nazmo.</string>
     <string name="settings_language_spanish_title">Spanyol</string>
-    <string name="settings_language_spanish_subtitle">Gunakan bahasa Spanyol untuk Naviamp.</string>
+    <string name="settings_language_spanish_subtitle">Gunakan bahasa Spanyol untuk Nazmo.</string>
     <string name="settings_category_source_title">Sumber</string>
     <string name="settings_category_source_subtitle">Server dan pustaka</string>
     <string name="settings_category_language_title">Bahasa</string>
@@ -1619,7 +1619,7 @@
     <string name="settings_lyrics_timing_word">Sinkron per kata</string>
     <string name="settings_lyrics_timing_word_subtitle">Utamakan waktu per kata, dengan lirik yang kurang rinci sebagai cadangan.</string>
     <string name="settings_lyrics_download_timing">Waktu unduhan</string>
-    <string name="settings_lyrics_download_timing_subtitle">Pilih tingkat detail waktu yang dicari dan disimpan Naviamp.</string>
+    <string name="settings_lyrics_download_timing_subtitle">Pilih tingkat detail waktu yang dicari dan disimpan Nazmo.</string>
     <string name="settings_lyrics_display_timing">Waktu tampilan</string>
     <string name="settings_lyrics_display_timing_subtitle">Pilih cara lirik tersimpan ditampilkan saat pemutaran.</string>
     <string name="settings_lyrics_display_match_download">Samakan dengan unduhan</string>
@@ -1628,7 +1628,7 @@
     <string name="settings_lyrics_display_synced_subtitle">Tampilkan baris bertanda waktu tanpa sorotan per kata.</string>
     <string name="settings_lyrics_display_word_subtitle">Tampilkan sorotan per kata jika tersedia.</string>
     <string name="settings_lyrics_search_order">Urutan pencarian</string>
-    <string name="settings_lyrics_search_order_subtitle">Pilih tempat Naviamp mencari lirik lebih dulu.</string>
+    <string name="settings_lyrics_search_order_subtitle">Pilih tempat Nazmo mencari lirik lebih dulu.</string>
     <string name="settings_lyrics_summary_download">Online</string>
     <string name="settings_lyrics_summary_display">Tampilan: %1$s</string>
     <string name="lyrics_display_text">Teks</string>
@@ -1672,7 +1672,7 @@
     <string name="settings_sync_title">Sinkronisasi pengaturan</string>
     <string name="settings_sync_subtitle">Sinkronisasi pengaturan berbasis folder</string>
     <string name="settings_sync_subtitle_period">Sinkronisasi pengaturan berbasis folder.</string>
-    <string name="settings_sync_description">Gunakan folder yang dikelola Nextcloud, Dropbox, Syncthing, FolderSync, atau aplikasi sinkronisasi file lain. Naviamp menyimpan salinan lokal dan menyinkronkan file ini saat penyedia mengizinkannya.</string>
+    <string name="settings_sync_description">Gunakan folder yang dikelola Nextcloud, Dropbox, Syncthing, FolderSync, atau aplikasi sinkronisasi file lain. Nazmo menyimpan salinan lokal dan menyinkronkan file ini saat penyedia mengizinkannya.</string>
     <string name="settings_sync_auto_sync">Sinkronkan perubahan otomatis</string>
     <string name="settings_sync_choose_folder">Pilih folder sinkronisasi</string>
     <string name="settings_sync_now">Sinkronkan sekarang</string>
@@ -2031,10 +2031,10 @@
     <string name="tv_track_title_label">Lagu:</string>
     <string name="connect_remote_unavailable">Perangkat pemutaran yang dipilih tidak tersedia. Hubungkan kembali atau pilih keluaran lain.</string>
     <string name="connect_connection_timed_out">Perangkat pemutaran berhenti merespons. Menghubungkan kembali…</string>
-    <string name="connect_recovery_permission">Akses jaringan lokal ditolak. Di pengaturan sistem, izinkan Naviamp mengakses jaringan lokal jika izin tersebut tersedia, lalu kembali dan coba lagi.</string>
-    <string name="connect_recovery_discovery">Naviamp tidak dapat mencari di jaringan lokal. Pastikan kedua perangkat berada di jaringan yang sama dan jaringan mengizinkan perangkat saling berkomunikasi, lalu coba lagi.</string>
+    <string name="connect_recovery_permission">Akses jaringan lokal ditolak. Di pengaturan sistem, izinkan Nazmo mengakses jaringan lokal jika izin tersebut tersedia, lalu kembali dan coba lagi.</string>
+    <string name="connect_recovery_discovery">Nazmo tidak dapat mencari di jaringan lokal. Pastikan kedua perangkat berada di jaringan yang sama dan jaringan mengizinkan perangkat saling berkomunikasi, lalu coba lagi.</string>
     <string name="connect_recovery_advertising">Perangkat ini tidak dapat membuat dirinya tersedia untuk dipasangkan. Periksa koneksi jaringannya, lalu coba lagi.</string>
-    <string name="connect_recovery_settings_failed">Pengaturan sistem tidak dapat dibuka. Buka izin Naviamp dari pengaturan sistem, lalu kembali dan coba lagi.</string>
+    <string name="connect_recovery_settings_failed">Pengaturan sistem tidak dapat dibuka. Buka izin Nazmo dari pengaturan sistem, lalu kembali dan coba lagi.</string>
     <string name="connect_recovery_open_settings">Buka pengaturan sistem</string>
     <string name="connect_recovery_retry">Coba hubungkan lagi</string>
     <string name="tv_sources">Sumber</string>
@@ -2047,15 +2047,15 @@
     <string name="tv_diagnostics">Diagnostik</string>
     <string name="tv_connection_and_local_health">Koneksi dan kondisi lokal</string>
     <string name="tv_version_and_build_information">Informasi versi dan build</string>
-    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Naviamp Connect tidak tersedia di perangkat ini.</string>
+    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Nazmo Connect tidak tersedia di perangkat ini.</string>
     <string name="tv_name_this_device">Beri nama perangkat ini</string>
     <string name="tv_friendly_name">Nama ramah</string>
     <string name="tv_device_name">Nama perangkat</string>
-    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">Nama yang dilihat perangkat Naviamp lain saat terhubung.</string>
+    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">Nama yang dilihat perangkat Nazmo lain saat terhubung.</string>
     <string name="tv_disconnect_this_controller_while_playback_continues_on_the_target">Putuskan pengontrol ini sementara pemutaran berlanjut di perangkat target.</string>
     <string name="tv_disconnect">Putuskan</string>
-    <string name="tv_find_naviamp_targets">Cari target Naviamp</string>
-    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Cari perangkat Naviamp yang siap dipasangkan di jaringan lokal ini.</string>
+    <string name="tv_find_naviamp_targets">Cari target Nazmo</string>
+    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Cari perangkat Nazmo yang siap dipasangkan di jaringan lokal ini.</string>
     <string name="tv_pair">Pasangkan</string>
     <string name="tv_update_required">Perlu pembaruan</string>
     <string name="tv_trusted">Tepercaya</string>
@@ -2113,8 +2113,8 @@
     <string name="tv_line_synced">Tersinkron per baris</string>
     <string name="tv_word_synced">Tersinkron per kata</string>
     <string name="tv_match_preferred_lyrics">Cocokkan lirik pilihan</string>
-    <string name="tv_restoring_naviamp_tv">Memulihkan Naviamp</string>
-    <string name="tv_set_up_naviamp_tv">Siapkan Naviamp</string>
+    <string name="tv_restoring_naviamp_tv">Memulihkan Nazmo</string>
+    <string name="tv_set_up_naviamp_tv">Siapkan Nazmo</string>
     <string name="tv_set_up_from_a_phone_or_computer">Siapkan dari ponsel atau komputer</string>
     <string name="tv_album">Album</string>
     <string name="tv_artist">Artis</string>
@@ -2216,7 +2216,7 @@
     <string name="connect_status_looking_for_device_start_pairing_mode_on_the_tv_if_needed">Mencari %1$s… Mulai mode pemasangan di perangkat jika perlu.</string>
     <string name="connect_status_securely_reconnecting_to_device">Menghubungkan kembali ke %1$s dengan aman…</string>
     <string name="connect_status_the_trusted_tv_did_not_start_a_compatible_control_session">TV tepercaya tidak memulai sesi kontrol yang kompatibel.</string>
-    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Tidak dapat menghubungkan kembali ke %1$s dengan aman. Naviamp akan mencoba lagi saat perangkat tersedia.</string>
+    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Tidak dapat menghubungkan kembali ke %1$s dengan aman. Nazmo akan mencoba lagi saat perangkat tersedia.</string>
     <string name="connect_status_enter_the_six_digit_code_shown_on_device">Masukkan kode enam digit yang ditampilkan di %1$s.</string>
     <string name="connect_status_enter_all_six_digits_shown_on_the_tv">Masukkan keenam digit yang ditampilkan di perangkat.</string>
     <string name="connect_status_the_paired_device_did_not_start_a_compatible_control_session">Perangkat yang dipasangkan tidak memulai sesi kontrol yang kompatibel.</string>
@@ -2235,7 +2235,7 @@
     <string name="connect_status_the_tv_did_not_pause_so_its_queue_was_left_in_place">Perangkat tidak dijeda, sehingga antreannya dibiarkan apa adanya.</string>
     <string name="connect_status_this_device_could_not_resolve_every_track_so_the_tv_kept_playback_authority">Perangkat ini tidak dapat menyelesaikan setiap lagu, sehingga perangkat lain tetap mengendalikan pemutaran.</string>
     <string name="connect_status_the_tv_queue_is_now_playing_on_this_device">Antrean perangkat kini diputar di perangkat ini.</string>
-    <string name="tv_paired_device">Perangkat Naviamp yang dipasangkan</string>
-    <string name="connect_target_default_name">Naviamp</string>
+    <string name="tv_paired_device">Perangkat Nazmo yang dipasangkan</string>
+    <string name="connect_target_default_name">Nazmo</string>
     <string name="tv_alphabetical_sort">A–Z</string>
 </resources>

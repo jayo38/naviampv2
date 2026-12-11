@@ -3,6 +3,11 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 36 (v2.13.1-nz.036)
+- "Nazmo" en vez de "Naviamp" en todos los idiomas (salvo los créditos a goosepod).
+- Windows: la versión portable se llama ahora `Nazmo-portable-windows-x64.zip`.
+- Acerca de → Cambios incluye las versiones 34, 35 y 36.
+
 ## Nazmo 35 (v2.13.1-nz.035)
 - Página de artista nueva, estilo Spotify: foto grande con el color del artista de fondo, Play y Aleatorio grandes,
   ❤ bajo el nombre y el resto de opciones en el ⋮ de arriba a la derecha.

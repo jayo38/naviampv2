@@ -12,11 +12,11 @@
     <string name="tv_album_sort_title">Başlık</string>
     <string name="tv_group_albums_by_release_type">Albümleri yayın türüne göre grupla</string>
     <string name="tv_group_albums_by_release_type_description">Albümleri, EP’leri, single’ları ve diğer yayınları ayrı bölümlerde göster</string>
-    <string name="connect_setup_password_required">Kurulumu tamamlamak için kaynak parolanızı girin. Naviamp parolayı doğrular ve gelecekteki bağlantılar için güvenli şekilde kaydeder.</string>
+    <string name="connect_setup_password_required">Kurulumu tamamlamak için kaynak parolanızı girin. Nazmo parolayı doğrular ve gelecekteki bağlantılar için güvenli şekilde kaydeder.</string>
     <string name="connect_setup_code_consent">Kodun gösterilmesi, kodu giren cihazın eşleşmesine ve bu cihazı kendi müzik kaynağı ve ayarlarıyla kurmasına izin verir.</string>
     <string name="connect_setup_new_code_required">Kurulumu tamamlamak için TV’de yeni bir kod gösterin ve yeniden eşleştirin.</string>
     <string name="settings_keep_screen_awake">Ekranı açık tut</string>
-    <string name="settings_keep_screen_awake_description">Naviamp görünürken ekranın otomatik uykuya geçmesini önler. Sistem uykusu, ekran kilitleri ve TV zamanlayıcıları yine de devreye girebilir.</string>
+    <string name="settings_keep_screen_awake_description">Nazmo görünürken ekranın otomatik uykuya geçmesini önler. Sistem uykusu, ekran kilitleri ve TV zamanlayıcıları yine de devreye girebilir.</string>
     <string name="settings_keep_screen_awake_failed">Ekran uykusunu önleme ayarı değiştirilemedi. Yeniden denemek için bu ayarı kapatıp açın.</string>
     <string name="settings_now_playing_split_background_opacity">Bölünmüş görünüm arka plan opaklığı</string>
     <string name="settings_now_playing_split_background_opacity_value">%1$d%</string>
@@ -52,7 +52,7 @@
     <string name="diagnostics_failure_listen_submission">Dinlemeyi gönder</string>
     <string name="library_sources_choose">Kitaplıkları seç</string>
     <string name="library_sources_title">Kitaplıklar</string>
-    <string name="library_sources_description">Naviamp’ta görünecek kitaplıkları seçin.</string>
+    <string name="library_sources_description">Nazmo’ta görünecek kitaplıkları seçin.</string>
     <string name="library_sources_loading">Kitaplıklar yükleniyor…</string>
     <string name="library_sources_empty">Bu sunucuda seçilebilir kitaplık yok.</string>
     <string name="library_sources_save">Kaydet</string>
@@ -66,7 +66,7 @@
     <string name="settings_font_title">Yazı tipi</string>
     <string name="settings_font_subtitle">Uygulamanın tamamı için yazı tipi ve metin boyutları</string>
     <string name="settings_font_size_default_percent">%1$d% (varsayılan)</string>
-    <string name="settings_font_nunito_sans_subtitle">Naviamp’in varsayılan yuvarlak yazı tipi.</string>
+    <string name="settings_font_nunito_sans_subtitle">Nazmo’in varsayılan yuvarlak yazı tipi.</string>
     <string name="settings_font_inter_subtitle">Sabit genişlikte rakamlara sahip, nötr ve daha az yuvarlak bir yazı tipi.</string>
     <string name="settings_font_system">Sistem</string>
     <string name="settings_font_system_subtitle">Bu cihazın arayüz yazı tipini kullanır.</string>
@@ -74,7 +74,7 @@
     <string name="settings_font_installed_subtitle">Bu bilgisayarda yüklü herhangi bir yazı tipi ailesini kullanın.</string>
     <string name="settings_font_installed_search">Yüklü yazı tiplerinde ara</string>
     <string name="settings_font_installed_empty">Eşleşen yüklü yazı tipi yok.</string>
-    <string name="settings_font_unavailable">%1$s bu cihazda kullanılamıyor, bu yüzden Naviamp Nunito Sans kullanıyor.</string>
+    <string name="settings_font_unavailable">%1$s bu cihazda kullanılamıyor, bu yüzden Nazmo Nunito Sans kullanıyor.</string>
     <string name="settings_font_preview_title">Önizleme</string>
     <string name="settings_font_preview_sample">Her albüm, her sanatçı, her parça.</string>
     <string name="description_less">Daha az</string>
@@ -418,7 +418,7 @@
     <string name="discovery_action_unsupported">Bu sunucu bu işlemi desteklemiyor.</string>
     <string name="discovery_action_uncertain">Sonuç doğrulanamadı. Tekrar denemeden önce Aurral üzerinden kontrol edin.</string>
     <string name="discovery_samples_loading">Örnekler yükleniyor…</string>
-    <string name="permission_local_network_usage">Naviamp müzik sunucularınıza bağlanır ve yerel ağınızdaki oynatma cihazlarını bulur.</string>
+    <string name="permission_local_network_usage">Nazmo müzik sunucularınıza bağlanır ve yerel ağınızdaki oynatma cihazlarını bulur.</string>
     <string name="now_playing_playback_position">Çalma konumu</string>
     <string name="now_playing_volume">Ses düzeyi</string>
     <string name="settings_language_arabic_title">العربية</string>
@@ -436,7 +436,7 @@
     <string name="settings_language_russian_title">Русский</string>
     <string name="settings_language_turkish_title">Türkçe</string>
     <string name="settings_language_ukrainian_title">Українська</string>
-    <string name="settings_language_use_subtitle">Naviamp için bu dili kullan.</string>
+    <string name="settings_language_use_subtitle">Nazmo için bu dili kullan.</string>
     <string name="tv_keep_now_playing_controls_visible">Oynatıcı kontrollerini görünür tut</string>
     <string name="tv_keep_now_playing_controls_visible_description">Birkaç saniye sonra Şimdi Çalınıyor kontrollerini gizleme</string>
     <string name="settings_square_album_artwork">Dik köşeli albüm kapakları</string>
@@ -582,7 +582,7 @@
     <string name="tv_search_system_keyboard">Sistem klavyesi</string>
     <string name="storage_location_app">Uygulama depolama alanı</string>
     <string name="storage_location_custom">Özel</string>
-    <string name="connect_recovery_secure_storage">Naviamp bu cihazın güvenli kimlik bilgisi deposunu açamadı. Sistem anahtarlığının kilidini açın ve yeniden deneyin.</string>
+    <string name="connect_recovery_secure_storage">Nazmo bu cihazın güvenli kimlik bilgisi deposunu açamadı. Sistem anahtarlığının kilidini açın ve yeniden deneyin.</string>
     <string name="settings_sleep_timer_fade_title">Uyku zamanlayıcısında sesi kısma</string>
     <string name="settings_sleep_timer_fade_subtitle">Uyku zamanlayıcısı oynatmayı duraklatmadan önce sesi yavaş yavaş azaltır.</string>
     <string name="settings_sleep_timer_fade_off_subtitle">Zamanlayıcı bittiğinde oynatmayı durdur.</string>
@@ -602,7 +602,7 @@
     <string name="something_new_nothing_unplayed">Henüz dinlemediğiniz bir parça bulunamadı.</string>
     <string name="something_new_nothing_unplayed_offline">Çevrimdışı: henüz dinlemediğiniz indirilmiş bir parça bulunamadı.</string>
     <string name="something_new_no_downloads">Çevrimdışı: yeni bir şey çalmak için müzik indirin.</string>
-    <string name="something_new_no_play_counts">Bu sunucu çalma sayılarını bildirmiyor, bu nedenle Naviamp hangi parçaların yeni olduğunu bilemez.</string>
+    <string name="something_new_no_play_counts">Bu sunucu çalma sayılarını bildirmiyor, bu nedenle Nazmo hangi parçaların yeni olduğunu bilemez.</string>
     <string name="something_new_failed">Seçilecek parçalar yüklenemedi.</string>
     <string name="something_new_from_downloads">Çevrimdışı: henüz dinlemediğiniz indirilmiş bir parça çalınıyor.</string>
     <string name="radio_offline">Çevrimdışısınız. Daha fazla parça için sunucunuza bağlantı gerekiyor.</string>
@@ -637,7 +637,7 @@
     <string name="connect_status_known_device_could_not_reconnect">Bir cihaz yeniden bağlanamadı. Bu cihaz hâlâ hazır.</string>
     <string name="connect_status_connection_attempt_declined">Bir bağlantı denemesi reddedildi. Bu cihaz hâlâ hazır.</string>
     <string name="connect_status_connect_again_with_a_new_code">%1$s cihazına yeniden bağlanın: Cihazda yeni bir kod gösterin ve buraya girin.</string>
-    <string name="connect_status_request_failed">Naviamp Connect isteği tamamlayamadı.</string>
+    <string name="connect_status_request_failed">Nazmo Connect isteği tamamlayamadı.</string>
     <string name="connect_status_incomplete_request_closed">Bir bağlantı denemesi tamamlanmadan kapandı. Bu cihaz hâlâ hazır.</string>
     <string name="connect_status_incomplete_request_timed_out">Bir bağlantı denemesi zaman aşımına uğradı. Bu cihaz hâlâ hazır.</string>
     <string name="connect_status_connected_without_secure_reconnect">%1$s cihazına bağlanıldı ancak bu cihaz bağlantıyı otomatik yeniden bağlanma için kaydedemedi.</string>
@@ -646,13 +646,13 @@
     <string name="connect_status_another_device_took_control">Başka bir cihaz bu cihazın kontrolünü aldı.</string>
     <string name="connect_status_reconnecting">Bağlantı kesildi. Yeniden bağlanılıyor…</string>
     <string name="connect_status_could_not_create_code">Güvenli kod oluşturulamadı. Yeniden deneyin.</string>
-    <string name="connect_status_incompatible_version">Bağlamak için iki cihazda da Naviamp'ı güncelleyin.</string>
+    <string name="connect_status_incompatible_version">Bağlamak için iki cihazda da Nazmo'ı güncelleyin.</string>
     <string name="connect_status_code_not_verified">Kod eşleşmedi. Diğer cihazdaki kodu kontrol edip yeniden deneyin.</string>
     <string name="connect_status_code_expired">Kodun süresi doldu. Diğer cihazda gösterilen yeni kodu kullanın.</string>
     <string name="connect_status_too_many_attempts">Çok fazla deneme yapıldı. Biraz bekleyip yeni kodu deneyin.</string>
     <string name="connect_status_device_no_longer_available">Bu cihaz artık kullanılamıyor.</string>
     <string name="connect_status_invalid_request">Diğer cihaz, bu sürümün işleyemediği bir istek gönderdi.</string>
-    <string name="connect_status_local_network_permission_required">Naviamp'ın cihazlarınızı bulması için yerel ağ erişimine ihtiyacı var.</string>
+    <string name="connect_status_local_network_permission_required">Nazmo'ın cihazlarınızı bulması için yerel ağ erişimine ihtiyacı var.</string>
     <string name="connect_status_discovery_failed">Bu ağda cihaz aranamadı.</string>
     <string name="connect_status_device_identity_changed">Bu ağdaki bir cihazın kimliği değişti. Yeni bir kodla yeniden bağlayın.</string>
     <string name="connect_status_playback_device_disconnected_before_confirming">Oynatma cihazının bağlantısı onaylamadan önce kesildi.</string>
@@ -667,7 +667,7 @@
     <string name="connect_device_name">Cihaz adı</string>
     <string name="connect_save_device_name">Adı kaydet</string>
     <string name="connect_let_another_device_connect">Başka bir cihazın bağlanmasına izin ver</string>
-    <string name="connect_show_code_instructions">Diğer cihazınızda Naviamp → Ayarlar → Cihazlar → Cihaz bağla bölümünü açın ve bu kodu girin.</string>
+    <string name="connect_show_code_instructions">Diğer cihazınızda Nazmo → Ayarlar → Cihazlar → Cihaz bağla bölümünü açın ve bu kodu girin.</string>
     <string name="connect_code_refreshes_in">%1$s içinde yeni kod</string>
     <string name="connect_cant_connect">Bağlanamıyor musunuz?</string>
     <string name="connect_port">Bağlantı noktası %1$d</string>
@@ -746,9 +746,9 @@
     <string name="connect_status_no_accounts_to_copy">%1$s cihazında kopyalanacak hesap yok.</string>
     <string name="connect_status_account_copy_failed">Hesaplarınız kopyalanamadı. Tekrar deneyin.</string>
     <string name="connect_link_confirm_title">%1$s cihazına bağlanılsın mı?</string>
-    <string name="connect_link_confirm_body">Bir bağlantı, %1$s cihazına bağlanmak için Naviamp'ı açtı. Yalnızca bu cihaz sizinse ve şu anda bir Naviamp kodu gösteriyorsa devam edin.</string>
-    <string name="connect_status_qr_not_recognized">Bu QR kodu bir Naviamp bağlantı kodu değil.</string>
-    <string name="connect_status_qr_needs_newer_version">Bu QR kodu için daha yeni bir Naviamp sürümü gerekiyor. Bu cihazı güncelleyin veya kodu girin.</string>
+    <string name="connect_link_confirm_body">Bir bağlantı, %1$s cihazına bağlanmak için Nazmo'ı açtı. Yalnızca bu cihaz sizinse ve şu anda bir Nazmo kodu gösteriyorsa devam edin.</string>
+    <string name="connect_status_qr_not_recognized">Bu QR kodu bir Nazmo bağlantı kodu değil.</string>
+    <string name="connect_status_qr_needs_newer_version">Bu QR kodu için daha yeni bir Nazmo sürümü gerekiyor. Bu cihazı güncelleyin veya kodu girin.</string>
     <string name="connect_status_qr_is_this_device">Bu QR kodu bu cihaza ait. Diğer cihazda gösterilen kodu tarayın.</string>
     <string name="connect_status_qr_device_not_found">%1$s cihazına ulaşılamıyor. İki cihazın aynı ağda olduğunu kontrol edin veya kodu girin.</string>
     <string name="connect_status_qr_no_longer_shown">Bu QR kodu değiştirildi. Diğer cihazda şu anda gösterilen kodu tarayın veya girin.</string>
@@ -758,7 +758,7 @@
     <string name="connect_scan_qr_instructions">Kamerayı diğer cihazdaki QR koduna doğrultun.</string>
     <string name="connect_camera_denied">Kamera erişimi kapalı. Kodu girin veya sistem ayarlarından kameraya izin verin.</string>
     <string name="connect_qr_description">%1$s cihazına bağlanmak için QR kodu</string>
-    <string name="connect_show_code_or_scan_instructions">Diğer cihazınızda Naviamp → Ayarlar → Cihazlar → Cihaz bağla bölümünü açın, ardından bu QR kodunu tarayın veya kodu girin.</string>
+    <string name="connect_show_code_or_scan_instructions">Diğer cihazınızda Nazmo → Ayarlar → Cihazlar → Cihaz bağla bölümünü açın, ardından bu QR kodunu tarayın veya kodu girin.</string>
     <string name="connect_post_sign_in_from">Bu cihazda %1$s cihazındaki hesaplarla oturum aç</string>
     <string name="connect_post_choose">Hesapları ve ayarları seç</string>
     <string name="connect_post_include_settings">Ayarlarımı da ekle</string>
@@ -844,8 +844,8 @@
     <string name="smart_playlist_no_matches">Eşleşme yok</string>
     <string name="smart_playlist_not_in_library">Kitaplıkta yok</string>
     <string name="smart_playlist_operator">Operatör</string>
-    <string name="smart_playlist_password_message_edit">Bu akıllı çalma listesini düzenlemek için yenilenmiş bir Navidrome API belirteci gerekir. Şifrenizi bir kez girin, Naviamp yeni belirteci kaydeder.</string>
-    <string name="smart_playlist_password_message_save">Akıllı çalma listesi değişiklikleri için Navidrome API belirteci gerekir. Şifrenizi bir kez girin, Naviamp sonraki düzenlemeler için belirteci kaydeder.</string>
+    <string name="smart_playlist_password_message_edit">Bu akıllı çalma listesini düzenlemek için yenilenmiş bir Navidrome API belirteci gerekir. Şifrenizi bir kez girin, Nazmo yeni belirteci kaydeder.</string>
+    <string name="smart_playlist_password_message_save">Akıllı çalma listesi değişiklikleri için Navidrome API belirteci gerekir. Şifrenizi bir kez girin, Nazmo sonraki düzenlemeler için belirteci kaydeder.</string>
     <string name="smart_playlist_password_required">Akıllı çalma listelerini kaydetmek için Navidrome şifrenizi girin.</string>
     <string name="smart_playlist_password_title">Navidrome şifresi</string>
     <string name="smart_playlist_preview_failed">Bu akıllı çalma listesinin önizlemesi gösterilemedi.</string>
@@ -947,10 +947,10 @@
     <string name="misc2_start_popular_tracks_radio">Popüler parçalar radyosunu başlat</string>
     <string name="misc2_add_popular_tracks_to_queue">Popüler parçaları kuyruğa ekle</string>
     <string name="misc2_view_in_browser">Tarayıcıda görüntüle</string>
-    <string name="misc2_preparing_core">Naviamp Core hazırlanıyor…</string>
+    <string name="misc2_preparing_core">Nazmo Core hazırlanıyor…</string>
     <string name="misc2_enlarged_image">Büyütülmüş görsel</string>
     <string name="misc2_clear_search">Aramayı temizle</string>
-    <string name="misc2_update_available_title">Naviamp güncellemesi mevcut</string>
+    <string name="misc2_update_available_title">Nazmo güncellemesi mevcut</string>
     <string name="misc2_update_available_message">%1$s kullanılabilir. Şu anda %2$s sürümünü kullanıyorsunuz.</string>
     <string name="misc2_view_release">Sürümü görüntüle</string>
     <string name="misc2_later">Daha sonra</string>
@@ -1024,12 +1024,12 @@
     <string name="settings2_keyboard_shortcuts_title">Klavye Kısayolları</string>
     <string name="settings2_swipe_actions_title">Kaydırma Eylemleri</string>
     <string name="settings2_update_notifications_title">Güncelleme Bildirimleri</string>
-    <string name="settings2_app_background_subtitle">Naviamp'ın arkasındaki zemini seçin</string>
+    <string name="settings2_app_background_subtitle">Nazmo'ın arkasındaki zemini seçin</string>
     <string name="settings2_albums_subtitle">Albüm koleksiyonlarının nasıl gösterileceğini seçin</string>
     <string name="settings2_home_screen_subtitle">Her Ana sayfa bölümü için Liste, Izgara veya Döngü seçin</string>
     <string name="settings2_keyboard_shortcuts_subtitle">Genel masaüstü kısayollarını özelleştirin</string>
     <string name="settings2_swipe_actions_subtitle">Hareket kısayollarını seçin; eylemler her parçanın Diğer eylemler menüsünde kullanılabilir kalır</string>
-    <string name="settings2_update_notifications_subtitle">Naviamp'ın kararlı mı yoksa beta sürümleri mi duyuracağını seçin</string>
+    <string name="settings2_update_notifications_subtitle">Nazmo'ın kararlı mı yoksa beta sürümleri mi duyuracağını seçin</string>
     <string name="settings2_update_channel_stable">Kararlı</string>
     <string name="settings2_update_channel_beta">Beta</string>
     <string name="settings2_notify_updates">Güncellemeler hakkında bildir</string>
@@ -1037,7 +1037,7 @@
     <string name="settings2_release_channel">Sürüm kanalı</string>
     <string name="settings2_update_channel_stable_subtitle">Yalnızca tamamlanmış genel bir sürüm olduğunda bildir.</string>
     <string name="settings2_update_channel_beta_subtitle">Beta sürümleri ve tamamlanmış genel sürümler hakkında bildir.</string>
-    <string name="settings2_background_aurora_subtitle">Naviamp'ın albüm renklerine dayalı dinamik gradyanı</string>
+    <string name="settings2_background_aurora_subtitle">Nazmo'ın albüm renklerine dayalı dinamik gradyanı</string>
     <string name="settings2_background_album_blur_subtitle">Uygulamayı yoğun bulanıklaştırılmış geçerli albüm kapağıyla doldur</string>
     <string name="settings2_background_single_color_subtitle">Uygulama genelinde tek bir özel koyu renk kullan</string>
     <string name="settings2_color_hex">Renk (hex)</string>
@@ -1055,7 +1055,7 @@
     <string name="settings2_album_sort_oldest">Yayın yılı - önce en eski</string>
     <string name="settings2_album_sort_newest">Yayın yılı - önce en yeni</string>
     <string name="settings2_global_shortcuts">Genel klavye kısayolları</string>
-    <string name="settings2_global_shortcuts_subtitle">Naviamp çalışırken, penceresi odakta olmasa bile bu kısayollara izin ver</string>
+    <string name="settings2_global_shortcuts_subtitle">Nazmo çalışırken, penceresi odakta olmasa bile bu kısayollara izin ver</string>
     <string name="settings2_shortcuts_off">Genel kısayollar kapalı</string>
     <string name="settings2_shortcut_waiting">Kayıt bekleniyor</string>
     <string name="settings2_shortcut_registered">Kaydedildi</string>
@@ -1071,7 +1071,7 @@
     <string name="settings2_shortcut_next_track">Sonraki parça</string>
     <string name="settings2_shortcut_volume_up">Sesi yükselt</string>
     <string name="settings2_shortcut_volume_down">Sesi azalt</string>
-    <string name="settings2_shortcut_bring_to_front">Naviamp'ı öne getir</string>
+    <string name="settings2_shortcut_bring_to_front">Nazmo'ı öne getir</string>
     <string name="settings2_home_section_subtitle">Bu bölümün görünüp görünmeyeceğini ve düzenini seçin</string>
     <string name="settings2_home_screen_section">Ana ekran</string>
     <string name="settings2_home_layout_carousel">Döngü</string>
@@ -1249,8 +1249,8 @@
     <string name="settings_sync_status_imported_password">Ayarlar içe aktarıldı. Bağlantıyı tamamlamak için Navidrome parolasını girin.</string>
     <string name="settings_sync_status_exported_local">Ayar eşitleme yerel ayarları dışa aktardı.</string>
     <string name="settings_sync_status_up_to_date">Ayar eşitleme güncel.</string>
-    <string name="settings_sync_status_newer_version">Ayar eşitleme dosyası daha yeni bir Naviamp sürümüyle oluşturulmuş.</string>
-    <string name="settings_sync_status_choose_setup">Naviamp'ın nasıl kurulacağını seçin.</string>
+    <string name="settings_sync_status_newer_version">Ayar eşitleme dosyası daha yeni bir Nazmo sürümüyle oluşturulmuş.</string>
+    <string name="settings_sync_status_choose_setup">Nazmo'ın nasıl kurulacağını seçin.</string>
     <string name="settings_sync_status_choose_folder">Önce bir ayar eşitleme klasörü seçin.</string>
     <string name="settings_sync_status_auto_enabled">Otomatik eşitleme etkinleştirildi.</string>
     <string name="settings_sync_status_auto_disabled">Otomatik eşitleme devre dışı bırakıldı.</string>
@@ -1259,8 +1259,8 @@
     <string name="settings_sync_status_exported_to">Ayarlar dışa aktarıldı: %1$s.</string>
     <string name="settings_sync_status_auto_exported_to">Ayarlar otomatik olarak dışa aktarıldı: %1$s.</string>
     <string name="settings_sync_picker_choose_folder">Ayar eşitleme klasörünü seçin</string>
-    <string name="settings_sync_picker_import">Naviamp ayarlarını içe aktar</string>
-    <string name="settings_sync_picker_export">Naviamp ayarlarını dışa aktar</string>
+    <string name="settings_sync_picker_import">Nazmo ayarlarını içe aktar</string>
+    <string name="settings_sync_picker_export">Nazmo ayarlarını dışa aktar</string>
     <string name="connection_server_url_username_required">Bir sunucu URL'si ve kullanıcı adı girin.</string>
     <string name="connection_password_first_time_required">İlk kurulum için bir parola girin.</string>
     <string name="connection_provider_unavailable">Bu sunucu türü henüz desteklenmiyor.</string>
@@ -1546,7 +1546,7 @@
     </plurals>
     <string name="lyrics_status_grabbing">Şarkı sözleri aranıyor...</string>
     <string name="lyrics_status_loading">Şarkı sözleri yükleniyor...</string>
-    <string name="settings_sync_choose_location_again">Naviamp artık ayar eşitleme konumunu açamıyor. Konumu yeniden seçin.</string>
+    <string name="settings_sync_choose_location_again">Nazmo artık ayar eşitleme konumunu açamıyor. Konumu yeniden seçin.</string>
     <string name="debug_log_title">Hata ayıklama günlüğü</string>
     <string name="debug_log_enabled_hint">Sorun giderme için daha fazla ayrıntı kaydeder. Çökmeler her zaman kaydedilir.</string>
     <string name="debug_log_summary_none">Kaydedilmiş çökme yok.</string>
@@ -1560,8 +1560,8 @@
     <string name="debug_report_save">Kaydet</string>
     <string name="debug_report_copied">Rapor kopyalandı</string>
     <string name="debug_report_privacy_note">Göndermeden önce gözden geçirin. Sunucu adresleri, kullanıcı adları ve parolalar asla dahil edilmez; müzik adları dahil edilir.</string>
-    <string name="crash_notice_unexpected">Naviamp beklenmedik şekilde kapandı.</string>
-    <string name="crash_notice_memory">Android, Naviamp kullanılırken muhtemelen bellek boşaltmak için uygulamayı kapattı.</string>
+    <string name="crash_notice_unexpected">Nazmo beklenmedik şekilde kapandı.</string>
+    <string name="crash_notice_memory">Android, Nazmo kullanılırken muhtemelen bellek boşaltmak için uygulamayı kapattı.</string>
     <string name="crash_notice_view_report">Raporu görüntüle</string>
     <string name="aurora_tone">Aurora tonu</string>
     <string name="aurora_tone_light">Açık</string>
@@ -1585,9 +1585,9 @@
     <string name="settings_language_system_title">Sistem varsayılanı</string>
     <string name="settings_language_system_subtitle">Bu cihazın dilini kullanır.</string>
     <string name="settings_language_english_title">İngilizce</string>
-    <string name="settings_language_english_subtitle">Naviamp için İngilizce kullan.</string>
+    <string name="settings_language_english_subtitle">Nazmo için İngilizce kullan.</string>
     <string name="settings_language_spanish_title">İspanyolca</string>
-    <string name="settings_language_spanish_subtitle">Naviamp için İspanyolca kullan.</string>
+    <string name="settings_language_spanish_subtitle">Nazmo için İspanyolca kullan.</string>
     <string name="settings_category_source_title">Kaynak</string>
     <string name="settings_category_source_subtitle">Sunucular ve kitaplıklar</string>
     <string name="settings_category_language_title">Dil</string>
@@ -1635,7 +1635,7 @@
     <string name="settings_lyrics_timing_word">Sözcük eşzamanlı</string>
     <string name="settings_lyrics_timing_word_subtitle">Sözcük sözcük zamanlamayı tercih et, olmazsa daha az ayrıntılı sözlere dön.</string>
     <string name="settings_lyrics_download_timing">İndirme zamanlaması</string>
-    <string name="settings_lyrics_download_timing_subtitle">Naviamp'in arayacağı ve kaydedeceği zamanlama ayrıntısını seçin.</string>
+    <string name="settings_lyrics_download_timing_subtitle">Nazmo'in arayacağı ve kaydedeceği zamanlama ayrıntısını seçin.</string>
     <string name="settings_lyrics_display_timing">Görüntüleme zamanlaması</string>
     <string name="settings_lyrics_display_timing_subtitle">Kayıtlı şarkı sözlerinin oynatma sırasında nasıl gösterileceğini seçin.</string>
     <string name="settings_lyrics_display_match_download">İndirmeyle aynı</string>
@@ -1644,7 +1644,7 @@
     <string name="settings_lyrics_display_synced_subtitle">Zamanlı satırları sözcük sözcük vurgulama olmadan göster.</string>
     <string name="settings_lyrics_display_word_subtitle">Mümkün olduğunda sözcük sözcük vurgulamayı göster.</string>
     <string name="settings_lyrics_search_order">Arama sırası</string>
-    <string name="settings_lyrics_search_order_subtitle">Naviamp'in şarkı sözlerini önce nerede arayacağını seçin.</string>
+    <string name="settings_lyrics_search_order_subtitle">Nazmo'in şarkı sözlerini önce nerede arayacağını seçin.</string>
     <string name="settings_lyrics_summary_download">Çevrimiçi</string>
     <string name="settings_lyrics_summary_display">Görüntüleme: %1$s</string>
     <string name="lyrics_display_text">Metin</string>
@@ -1688,7 +1688,7 @@
     <string name="settings_sync_title">Ayar eşitleme</string>
     <string name="settings_sync_subtitle">Klasör tabanlı ayar eşitleme</string>
     <string name="settings_sync_subtitle_period">Klasör tabanlı ayar eşitleme.</string>
-    <string name="settings_sync_description">Nextcloud, Dropbox, Syncthing, FolderSync veya başka bir dosya eşitleme uygulamasının yönettiği bir klasör kullanın. Naviamp yerel bir kopya tutar ve sağlayıcı izin verdiğinde bu dosyayı eşitler.</string>
+    <string name="settings_sync_description">Nextcloud, Dropbox, Syncthing, FolderSync veya başka bir dosya eşitleme uygulamasının yönettiği bir klasör kullanın. Nazmo yerel bir kopya tutar ve sağlayıcı izin verdiğinde bu dosyayı eşitler.</string>
     <string name="settings_sync_auto_sync">Değişiklikleri otomatik eşitle</string>
     <string name="settings_sync_choose_folder">Eşitleme klasörünü seç</string>
     <string name="settings_sync_now">Şimdi eşitle</string>
@@ -2047,10 +2047,10 @@
     <string name="tv_track_title_label">Parça:</string>
     <string name="connect_remote_unavailable">Seçilen oynatma cihazı kullanılamıyor. Yeniden bağlanın veya başka bir çıkış seçin.</string>
     <string name="connect_connection_timed_out">Oynatma cihazı yanıt vermeyi durdurdu. Yeniden bağlanılıyor…</string>
-    <string name="connect_recovery_permission">Yerel ağ erişimi reddedildi. Bu izin varsa sistem ayarlarında Naviamp'ın yerel ağa erişmesine izin verin, ardından geri dönüp yeniden deneyin.</string>
-    <string name="connect_recovery_discovery">Naviamp yerel ağı arayamadı. İki cihazın da aynı ağda olduğunu ve ağın cihazların iletişim kurmasına izin verdiğini kontrol edin, ardından yeniden deneyin.</string>
+    <string name="connect_recovery_permission">Yerel ağ erişimi reddedildi. Bu izin varsa sistem ayarlarında Nazmo'ın yerel ağa erişmesine izin verin, ardından geri dönüp yeniden deneyin.</string>
+    <string name="connect_recovery_discovery">Nazmo yerel ağı arayamadı. İki cihazın da aynı ağda olduğunu ve ağın cihazların iletişim kurmasına izin verdiğini kontrol edin, ardından yeniden deneyin.</string>
     <string name="connect_recovery_advertising">Bu cihaz eşleştirme için kendini görünür kılamadı. Ağ bağlantısını kontrol edip yeniden deneyin.</string>
-    <string name="connect_recovery_settings_failed">Sistem ayarları açılamadı. Naviamp izinlerini sistem ayarlarından açın, ardından geri dönüp yeniden deneyin.</string>
+    <string name="connect_recovery_settings_failed">Sistem ayarları açılamadı. Nazmo izinlerini sistem ayarlarından açın, ardından geri dönüp yeniden deneyin.</string>
     <string name="connect_recovery_open_settings">Sistem ayarlarını aç</string>
     <string name="connect_recovery_retry">Bağlantıyı yeniden dene</string>
     <string name="tv_sources">Kaynaklar</string>
@@ -2063,15 +2063,15 @@
     <string name="tv_diagnostics">Tanılama</string>
     <string name="tv_connection_and_local_health">Bağlantı ve yerel durum</string>
     <string name="tv_version_and_build_information">Sürüm ve derleme bilgileri</string>
-    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Naviamp Connect bu cihazda kullanılamıyor.</string>
+    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Nazmo Connect bu cihazda kullanılamıyor.</string>
     <string name="tv_name_this_device">Bu cihaza ad verin</string>
     <string name="tv_friendly_name">Kolay ad</string>
     <string name="tv_device_name">Cihaz adı</string>
-    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">Bağlanırken diğer Naviamp cihazlarının gördüğü ad.</string>
+    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">Bağlanırken diğer Nazmo cihazlarının gördüğü ad.</string>
     <string name="tv_disconnect_this_controller_while_playback_continues_on_the_target">Oynatma hedefte sürerken bu denetleyicinin bağlantısını kesin.</string>
     <string name="tv_disconnect">Bağlantıyı kes</string>
-    <string name="tv_find_naviamp_targets">Naviamp hedeflerini bul</string>
-    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Bu yerel ağda eşleşmeye hazır Naviamp cihazlarını arayın.</string>
+    <string name="tv_find_naviamp_targets">Nazmo hedeflerini bul</string>
+    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Bu yerel ağda eşleşmeye hazır Nazmo cihazlarını arayın.</string>
     <string name="tv_pair">Eşleştir</string>
     <string name="tv_update_required">Güncelleme gerekli</string>
     <string name="tv_trusted">Güvenilir</string>
@@ -2129,8 +2129,8 @@
     <string name="tv_line_synced">Satır eşitlemeli</string>
     <string name="tv_word_synced">Sözcük eşitlemeli</string>
     <string name="tv_match_preferred_lyrics">Tercih edilen şarkı sözleriyle eşleştir</string>
-    <string name="tv_restoring_naviamp_tv">Naviamp geri yükleniyor</string>
-    <string name="tv_set_up_naviamp_tv">Naviamp'ı kurun</string>
+    <string name="tv_restoring_naviamp_tv">Nazmo geri yükleniyor</string>
+    <string name="tv_set_up_naviamp_tv">Nazmo'ı kurun</string>
     <string name="tv_set_up_from_a_phone_or_computer">Telefon veya bilgisayardan kurun</string>
     <string name="tv_album">Albüm</string>
     <string name="tv_artist">Sanatçı</string>
@@ -2232,7 +2232,7 @@
     <string name="connect_status_looking_for_device_start_pairing_mode_on_the_tv_if_needed">%1$s aranıyor… Gerekirse cihazda eşleştirme modunu başlatın.</string>
     <string name="connect_status_securely_reconnecting_to_device">%1$s cihazına güvenli şekilde yeniden bağlanılıyor…</string>
     <string name="connect_status_the_trusted_tv_did_not_start_a_compatible_control_session">Güvenilir TV uyumlu bir kontrol oturumu başlatmadı.</string>
-    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">%1$s cihazına güvenli şekilde yeniden bağlanılamadı. Cihaz kullanılabilir olduğunda Naviamp yeniden deneyecek.</string>
+    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">%1$s cihazına güvenli şekilde yeniden bağlanılamadı. Cihaz kullanılabilir olduğunda Nazmo yeniden deneyecek.</string>
     <string name="connect_status_enter_the_six_digit_code_shown_on_device">%1$s cihazında gösterilen altı haneli kodu girin.</string>
     <string name="connect_status_enter_all_six_digits_shown_on_the_tv">Cihazda gösterilen altı haneyi de girin.</string>
     <string name="connect_status_the_paired_device_did_not_start_a_compatible_control_session">Eşleşen cihaz uyumlu bir kontrol oturumu başlatmadı.</string>
@@ -2251,7 +2251,7 @@
     <string name="connect_status_the_tv_did_not_pause_so_its_queue_was_left_in_place">Cihaz duraklatılmadı, bu yüzden kuyruğu olduğu gibi bırakıldı.</string>
     <string name="connect_status_this_device_could_not_resolve_every_track_so_the_tv_kept_playback_authority">Bu cihaz her parçayı çözümleyemedi, bu yüzden oynatma denetimi cihazda kaldı.</string>
     <string name="connect_status_the_tv_queue_is_now_playing_on_this_device">Cihaz kuyruğu artık bu cihazda çalıyor.</string>
-    <string name="tv_paired_device">Eşleşen Naviamp cihazı</string>
-    <string name="connect_target_default_name">Naviamp</string>
+    <string name="tv_paired_device">Eşleşen Nazmo cihazı</string>
+    <string name="connect_target_default_name">Nazmo</string>
     <string name="tv_alphabetical_sort">A–Z</string>
 </resources>

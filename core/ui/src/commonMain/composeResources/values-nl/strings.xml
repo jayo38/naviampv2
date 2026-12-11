@@ -12,11 +12,11 @@
     <string name="tv_album_sort_title">Titel</string>
     <string name="tv_group_albums_by_release_type">Albums groeperen op releasetype</string>
     <string name="tv_group_albums_by_release_type_description">Albums, EP’s, singles en andere releases in aparte secties tonen</string>
-    <string name="connect_setup_password_required">Voer het wachtwoord van je bron in om de installatie te voltooien. Naviamp controleert het en slaat het veilig op voor toekomstige verbindingen.</string>
+    <string name="connect_setup_password_required">Voer het wachtwoord van je bron in om de installatie te voltooien. Nazmo controleert het en slaat het veilig op voor toekomstige verbindingen.</string>
     <string name="connect_setup_code_consent">Door een code te tonen, mag het apparaat dat deze invoert koppelen en dit apparaat instellen met zijn muziekbron en instellingen.</string>
     <string name="connect_setup_new_code_required">Toon een nieuwe code op de tv en koppel opnieuw om de installatie te voltooien.</string>
     <string name="settings_keep_screen_awake">Scherm aanhouden</string>
-    <string name="settings_keep_screen_awake_description">Voorkomt automatische schermslaap zolang Naviamp zichtbaar is. Systeemslaap, schermvergrendeling en tv-timers kunnen nog steeds actief zijn.</string>
+    <string name="settings_keep_screen_awake_description">Voorkomt automatische schermslaap zolang Nazmo zichtbaar is. Systeemslaap, schermvergrendeling en tv-timers kunnen nog steeds actief zijn.</string>
     <string name="settings_keep_screen_awake_failed">Het voorkomen van schermslaap kon niet worden gewijzigd. Zet deze instelling uit en weer aan om opnieuw te proberen.</string>
     <string name="settings_now_playing_split_background_opacity">Dekking van achtergrond in gesplitste weergave</string>
     <string name="settings_now_playing_split_background_opacity_value">%1$d%</string>
@@ -52,7 +52,7 @@
     <string name="diagnostics_failure_listen_submission">Luisterbeurt indienen</string>
     <string name="library_sources_choose">Bibliotheken kiezen</string>
     <string name="library_sources_title">Bibliotheken</string>
-    <string name="library_sources_description">Kies welke bibliotheken in Naviamp verschijnen.</string>
+    <string name="library_sources_description">Kies welke bibliotheken in Nazmo verschijnen.</string>
     <string name="library_sources_loading">Bibliotheken laden…</string>
     <string name="library_sources_empty">Deze server heeft geen bibliotheken die je kunt selecteren.</string>
     <string name="library_sources_save">Opslaan</string>
@@ -66,7 +66,7 @@
     <string name="settings_font_title">Lettertype</string>
     <string name="settings_font_subtitle">Lettertype en tekstgrootte voor de hele app</string>
     <string name="settings_font_size_default_percent">%1$d% (standaard)</string>
-    <string name="settings_font_nunito_sans_subtitle">Het standaard afgeronde lettertype van Naviamp.</string>
+    <string name="settings_font_nunito_sans_subtitle">Het standaard afgeronde lettertype van Nazmo.</string>
     <string name="settings_font_inter_subtitle">Een neutraal, minder rond lettertype met cijfers van vaste breedte.</string>
     <string name="settings_font_system">Systeem</string>
     <string name="settings_font_system_subtitle">Gebruikt het interfacelettertype van dit apparaat.</string>
@@ -74,7 +74,7 @@
     <string name="settings_font_installed_subtitle">Gebruik elke lettertypefamilie die op deze computer is geïnstalleerd.</string>
     <string name="settings_font_installed_search">Geïnstalleerde lettertypen zoeken</string>
     <string name="settings_font_installed_empty">Geen geïnstalleerd lettertype komt overeen.</string>
-    <string name="settings_font_unavailable">%1$s is niet beschikbaar op dit apparaat, dus Naviamp gebruikt Nunito Sans.</string>
+    <string name="settings_font_unavailable">%1$s is niet beschikbaar op dit apparaat, dus Nazmo gebruikt Nunito Sans.</string>
     <string name="settings_font_preview_title">Voorbeeld</string>
     <string name="settings_font_preview_sample">Elk album, elke artiest, elk nummer.</string>
     <string name="description_less">Minder</string>
@@ -418,7 +418,7 @@
     <string name="discovery_action_unsupported">Deze server ondersteunt deze actie niet.</string>
     <string name="discovery_action_uncertain">Het resultaat kon niet worden bevestigd. Controleer Aurral voordat je het opnieuw probeert.</string>
     <string name="discovery_samples_loading">Fragmenten laden…</string>
-    <string name="permission_local_network_usage">Naviamp maakt verbinding met je muziekservers en zoekt afspeelapparaten op je lokale netwerk.</string>
+    <string name="permission_local_network_usage">Nazmo maakt verbinding met je muziekservers en zoekt afspeelapparaten op je lokale netwerk.</string>
     <string name="now_playing_playback_position">Afspeelpositie</string>
     <string name="now_playing_volume">Volume</string>
     <string name="settings_language_arabic_title">العربية</string>
@@ -436,7 +436,7 @@
     <string name="settings_language_russian_title">Русский</string>
     <string name="settings_language_turkish_title">Türkçe</string>
     <string name="settings_language_ukrainian_title">Українська</string>
-    <string name="settings_language_use_subtitle">Gebruik deze taal voor Naviamp.</string>
+    <string name="settings_language_use_subtitle">Gebruik deze taal voor Nazmo.</string>
     <string name="tv_keep_now_playing_controls_visible">Spelerbediening zichtbaar houden</string>
     <string name="tv_keep_now_playing_controls_visible_description">Verberg de bediening van Nu afspelen niet na enkele seconden</string>
     <string name="settings_square_album_artwork">Albumhoezen met rechte hoeken</string>
@@ -582,7 +582,7 @@
     <string name="tv_search_system_keyboard">Systeemtoetsenbord</string>
     <string name="storage_location_app">App-opslag</string>
     <string name="storage_location_custom">Aangepast</string>
-    <string name="connect_recovery_secure_storage">Naviamp kon de beveiligde opslag voor inloggegevens van dit apparaat niet openen. Ontgrendel de sleutelbos van het systeem en probeer het opnieuw.</string>
+    <string name="connect_recovery_secure_storage">Nazmo kon de beveiligde opslag voor inloggegevens van dit apparaat niet openen. Ontgrendel de sleutelbos van het systeem en probeer het opnieuw.</string>
     <string name="settings_sleep_timer_fade_title">Uitfaden bij slaaptimer</string>
     <string name="settings_sleep_timer_fade_subtitle">Verlaagt het volume geleidelijk voordat de slaaptimer het afspelen pauzeert.</string>
     <string name="settings_sleep_timer_fade_off_subtitle">Stop het afspelen wanneer de timer afloopt.</string>
@@ -602,7 +602,7 @@
     <string name="something_new_nothing_unplayed">Er is geen nummer gevonden dat je nog niet hebt afgespeeld.</string>
     <string name="something_new_nothing_unplayed_offline">Offline: er is geen gedownload nummer gevonden dat je nog niet hebt afgespeeld.</string>
     <string name="something_new_no_downloads">Offline: download muziek om iets nieuws af te spelen.</string>
-    <string name="something_new_no_play_counts">Deze server meldt geen afspeelaantallen, dus Naviamp kan niet zien welke nummers nieuw zijn.</string>
+    <string name="something_new_no_play_counts">Deze server meldt geen afspeelaantallen, dus Nazmo kan niet zien welke nummers nieuw zijn.</string>
     <string name="something_new_failed">Kan geen nummers laden om uit te kiezen.</string>
     <string name="something_new_from_downloads">Offline: een gedownload nummer dat je nog niet hebt afgespeeld wordt afgespeeld.</string>
     <string name="radio_offline">Je bent offline. Voor meer nummers is een verbinding met je server nodig.</string>
@@ -637,7 +637,7 @@
     <string name="connect_status_known_device_could_not_reconnect">Een apparaat kon niet opnieuw verbinden. Dit apparaat is nog steeds klaar.</string>
     <string name="connect_status_connection_attempt_declined">Een verbindingspoging is geweigerd. Dit apparaat is nog steeds klaar.</string>
     <string name="connect_status_connect_again_with_a_new_code">Verbind %1$s opnieuw: toon er een nieuwe code op en voer die hier in.</string>
-    <string name="connect_status_request_failed">Naviamp Connect kon het verzoek niet voltooien.</string>
+    <string name="connect_status_request_failed">Nazmo Connect kon het verzoek niet voltooien.</string>
     <string name="connect_status_incomplete_request_closed">Een verbindingspoging werd gesloten voordat deze klaar was. Dit apparaat is nog steeds gereed.</string>
     <string name="connect_status_incomplete_request_timed_out">Er is een time-out opgetreden bij een verbindingspoging. Dit apparaat is nog steeds gereed.</string>
     <string name="connect_status_connected_without_secure_reconnect">Verbonden met %1$s, maar dit apparaat kon de verbinding niet opslaan om automatisch opnieuw te verbinden.</string>
@@ -646,13 +646,13 @@
     <string name="connect_status_another_device_took_control">Een ander apparaat heeft de bediening van dit apparaat overgenomen.</string>
     <string name="connect_status_reconnecting">Verbinding verbroken. Opnieuw verbinden…</string>
     <string name="connect_status_could_not_create_code">Kan geen beveiligde code maken. Probeer het opnieuw.</string>
-    <string name="connect_status_incompatible_version">Werk Naviamp op beide apparaten bij om ze te verbinden.</string>
+    <string name="connect_status_incompatible_version">Werk Nazmo op beide apparaten bij om ze te verbinden.</string>
     <string name="connect_status_code_not_verified">Die code klopt niet. Controleer de code op het andere apparaat en probeer het opnieuw.</string>
     <string name="connect_status_code_expired">De code is verlopen. Gebruik de nieuwe code op het andere apparaat.</string>
     <string name="connect_status_too_many_attempts">Te veel pogingen. Wacht even en probeer dan de nieuwe code.</string>
     <string name="connect_status_device_no_longer_available">Dat apparaat is niet meer beschikbaar.</string>
     <string name="connect_status_invalid_request">Het andere apparaat stuurde een verzoek dat deze versie niet kan verwerken.</string>
-    <string name="connect_status_local_network_permission_required">Naviamp heeft toegang tot het lokale netwerk nodig om je apparaten te vinden.</string>
+    <string name="connect_status_local_network_permission_required">Nazmo heeft toegang tot het lokale netwerk nodig om je apparaten te vinden.</string>
     <string name="connect_status_discovery_failed">Kan dit netwerk niet doorzoeken op apparaten.</string>
     <string name="connect_status_device_identity_changed">Een apparaat op dit netwerk heeft een andere identiteit. Verbind het opnieuw met een nieuwe code.</string>
     <string name="connect_status_playback_device_disconnected_before_confirming">Het afspeelapparaat verbrak de verbinding voordat het bevestigde.</string>
@@ -667,7 +667,7 @@
     <string name="connect_device_name">Apparaatnaam</string>
     <string name="connect_save_device_name">Naam opslaan</string>
     <string name="connect_let_another_device_connect">Ander apparaat laten verbinden</string>
-    <string name="connect_show_code_instructions">Open op je andere apparaat Naviamp → Instellingen → Apparaten → Apparaat verbinden en voer deze code in.</string>
+    <string name="connect_show_code_instructions">Open op je andere apparaat Nazmo → Instellingen → Apparaten → Apparaat verbinden en voer deze code in.</string>
     <string name="connect_code_refreshes_in">Nieuwe code over %1$s</string>
     <string name="connect_cant_connect">Lukt verbinden niet?</string>
     <string name="connect_port">Poort %1$d</string>
@@ -746,9 +746,9 @@
     <string name="connect_status_no_accounts_to_copy">%1$s heeft geen accounts om te kopiëren.</string>
     <string name="connect_status_account_copy_failed">Je accounts konden niet worden gekopieerd. Probeer het opnieuw.</string>
     <string name="connect_link_confirm_title">Verbinden met %1$s?</string>
-    <string name="connect_link_confirm_body">Een link heeft Naviamp geopend om verbinding te maken met %1$s. Ga alleen verder als dat apparaat van jou is en nu een Naviamp-code toont.</string>
-    <string name="connect_status_qr_not_recognized">Die QR-code is geen Naviamp-verbindingscode.</string>
-    <string name="connect_status_qr_needs_newer_version">Voor die QR-code is een nieuwere versie van Naviamp nodig. Werk dit apparaat bij of voer de code in.</string>
+    <string name="connect_link_confirm_body">Een link heeft Nazmo geopend om verbinding te maken met %1$s. Ga alleen verder als dat apparaat van jou is en nu een Nazmo-code toont.</string>
+    <string name="connect_status_qr_not_recognized">Die QR-code is geen Nazmo-verbindingscode.</string>
+    <string name="connect_status_qr_needs_newer_version">Voor die QR-code is een nieuwere versie van Nazmo nodig. Werk dit apparaat bij of voer de code in.</string>
     <string name="connect_status_qr_is_this_device">Die QR-code is van dit apparaat. Scan de code op het andere apparaat.</string>
     <string name="connect_status_qr_device_not_found">%1$s is niet bereikbaar. Controleer of beide apparaten op hetzelfde netwerk zitten, of voer de code in.</string>
     <string name="connect_status_qr_no_longer_shown">Die QR-code is vervangen. Scan de code die nu op het andere apparaat staat, of voer hem in.</string>
@@ -758,7 +758,7 @@
     <string name="connect_scan_qr_instructions">Richt de camera op de QR-code op het andere apparaat.</string>
     <string name="connect_camera_denied">Cameratoegang staat uit. Voer de code in of sta de camera toe in de systeeminstellingen.</string>
     <string name="connect_qr_description">QR-code om verbinding te maken met %1$s</string>
-    <string name="connect_show_code_or_scan_instructions">Open op je andere apparaat Naviamp → Instellingen → Apparaten → Apparaat verbinden en scan deze QR-code of voer de code in.</string>
+    <string name="connect_show_code_or_scan_instructions">Open op je andere apparaat Nazmo → Instellingen → Apparaten → Apparaat verbinden en scan deze QR-code of voer de code in.</string>
     <string name="connect_post_sign_in_from">Dit apparaat aanmelden met accounts van %1$s</string>
     <string name="connect_post_choose">Accounts en instellingen kiezen</string>
     <string name="connect_post_include_settings">Mijn instellingen meenemen</string>
@@ -844,8 +844,8 @@
     <string name="smart_playlist_no_matches">Geen overeenkomsten</string>
     <string name="smart_playlist_not_in_library">Niet in bibliotheek</string>
     <string name="smart_playlist_operator">Operator</string>
-    <string name="smart_playlist_password_message_edit">Voor het bewerken van deze slimme afspeellijst is een vernieuwd Navidrome-API-token nodig. Voer je wachtwoord één keer in, dan slaat Naviamp het nieuwe token op.</string>
-    <string name="smart_playlist_password_message_save">Wijzigingen in slimme afspeellijsten vereisen een Navidrome-API-token. Voer je wachtwoord één keer in, dan slaat Naviamp het token op voor toekomstige bewerkingen.</string>
+    <string name="smart_playlist_password_message_edit">Voor het bewerken van deze slimme afspeellijst is een vernieuwd Navidrome-API-token nodig. Voer je wachtwoord één keer in, dan slaat Nazmo het nieuwe token op.</string>
+    <string name="smart_playlist_password_message_save">Wijzigingen in slimme afspeellijsten vereisen een Navidrome-API-token. Voer je wachtwoord één keer in, dan slaat Nazmo het token op voor toekomstige bewerkingen.</string>
     <string name="smart_playlist_password_required">Voer je Navidrome-wachtwoord in om slimme afspeellijsten te kunnen opslaan.</string>
     <string name="smart_playlist_password_title">Navidrome-wachtwoord</string>
     <string name="smart_playlist_preview_failed">Kan geen voorbeeld van deze slimme afspeellijst tonen.</string>
@@ -947,10 +947,10 @@
     <string name="misc2_start_popular_tracks_radio">Radio met populaire nummers starten</string>
     <string name="misc2_add_popular_tracks_to_queue">Populaire nummers aan wachtrij toevoegen</string>
     <string name="misc2_view_in_browser">Bekijken in browser</string>
-    <string name="misc2_preparing_core">Naviamp Core wordt voorbereid…</string>
+    <string name="misc2_preparing_core">Nazmo Core wordt voorbereid…</string>
     <string name="misc2_enlarged_image">Vergrote afbeelding</string>
     <string name="misc2_clear_search">Zoekopdracht wissen</string>
-    <string name="misc2_update_available_title">Naviamp-update beschikbaar</string>
+    <string name="misc2_update_available_title">Nazmo-update beschikbaar</string>
     <string name="misc2_update_available_message">%1$s is beschikbaar. Je gebruikt momenteel %2$s.</string>
     <string name="misc2_view_release">Release bekijken</string>
     <string name="misc2_later">Later</string>
@@ -1024,12 +1024,12 @@
     <string name="settings2_keyboard_shortcuts_title">Sneltoetsen</string>
     <string name="settings2_swipe_actions_title">Veegacties</string>
     <string name="settings2_update_notifications_title">Updatemeldingen</string>
-    <string name="settings2_app_background_subtitle">Kies de achtergrond achter Naviamp</string>
+    <string name="settings2_app_background_subtitle">Kies de achtergrond achter Nazmo</string>
     <string name="settings2_albums_subtitle">Kies hoe albumcollecties worden weergegeven</string>
     <string name="settings2_home_screen_subtitle">Kies Lijst, Raster of Carrousel voor elk Start-onderdeel</string>
     <string name="settings2_keyboard_shortcuts_subtitle">Globale desktopsneltoetsen aanpassen</string>
     <string name="settings2_swipe_actions_subtitle">Kies gebarensnelkoppelingen; acties blijven beschikbaar in het menu Meer acties van elk nummer</string>
-    <string name="settings2_update_notifications_subtitle">Kies of Naviamp stabiele of bètaversies aankondigt</string>
+    <string name="settings2_update_notifications_subtitle">Kies of Nazmo stabiele of bètaversies aankondigt</string>
     <string name="settings2_update_channel_stable">Stabiel</string>
     <string name="settings2_update_channel_beta">Bèta</string>
     <string name="settings2_notify_updates">Meld updates</string>
@@ -1037,7 +1037,7 @@
     <string name="settings2_release_channel">Releasekanaal</string>
     <string name="settings2_update_channel_stable_subtitle">Alleen melden als er een definitieve openbare versie beschikbaar is.</string>
     <string name="settings2_update_channel_beta_subtitle">Melden bij bètaversies en bij definitieve openbare versies.</string>
-    <string name="settings2_background_aurora_subtitle">Het dynamische kleurverloop van Naviamp op basis van albumkleuren</string>
+    <string name="settings2_background_aurora_subtitle">Het dynamische kleurverloop van Nazmo op basis van albumkleuren</string>
     <string name="settings2_background_album_blur_subtitle">Vul de app met de sterk vervaagde huidige albumhoes</string>
     <string name="settings2_background_single_color_subtitle">Gebruik één aangepaste donkere kleur in de hele app</string>
     <string name="settings2_color_hex">Kleur (hex)</string>
@@ -1055,7 +1055,7 @@
     <string name="settings2_album_sort_oldest">Releasejaar - oudste eerst</string>
     <string name="settings2_album_sort_newest">Releasejaar - nieuwste eerst</string>
     <string name="settings2_global_shortcuts">Globale sneltoetsen</string>
-    <string name="settings2_global_shortcuts_subtitle">Sta deze sneltoetsen toe terwijl Naviamp actief is, ook als het venster geen focus heeft</string>
+    <string name="settings2_global_shortcuts_subtitle">Sta deze sneltoetsen toe terwijl Nazmo actief is, ook als het venster geen focus heeft</string>
     <string name="settings2_shortcuts_off">Globale sneltoetsen staan uit</string>
     <string name="settings2_shortcut_waiting">Wachten op registratie</string>
     <string name="settings2_shortcut_registered">Geregistreerd</string>
@@ -1071,7 +1071,7 @@
     <string name="settings2_shortcut_next_track">Volgend nummer</string>
     <string name="settings2_shortcut_volume_up">Volume omhoog</string>
     <string name="settings2_shortcut_volume_down">Volume omlaag</string>
-    <string name="settings2_shortcut_bring_to_front">Naviamp naar voren halen</string>
+    <string name="settings2_shortcut_bring_to_front">Nazmo naar voren halen</string>
     <string name="settings2_home_section_subtitle">Kies of dit onderdeel wordt getoond en hoe het is ingedeeld</string>
     <string name="settings2_home_screen_section">Startscherm</string>
     <string name="settings2_home_layout_carousel">Carrousel</string>
@@ -1249,8 +1249,8 @@
     <string name="settings_sync_status_imported_password">Instellingen geïmporteerd. Voer het Navidrome-wachtwoord in om de verbinding te voltooien.</string>
     <string name="settings_sync_status_exported_local">Instellingensynchronisatie heeft de lokale instellingen geëxporteerd.</string>
     <string name="settings_sync_status_up_to_date">Instellingensynchronisatie is up-to-date.</string>
-    <string name="settings_sync_status_newer_version">Het synchronisatiebestand is gemaakt door een nieuwere versie van Naviamp.</string>
-    <string name="settings_sync_status_choose_setup">Kies hoe je Naviamp wilt instellen.</string>
+    <string name="settings_sync_status_newer_version">Het synchronisatiebestand is gemaakt door een nieuwere versie van Nazmo.</string>
+    <string name="settings_sync_status_choose_setup">Kies hoe je Nazmo wilt instellen.</string>
     <string name="settings_sync_status_choose_folder">Kies eerst een map voor instellingensynchronisatie.</string>
     <string name="settings_sync_status_auto_enabled">Automatisch synchroniseren ingeschakeld.</string>
     <string name="settings_sync_status_auto_disabled">Automatisch synchroniseren uitgeschakeld.</string>
@@ -1259,8 +1259,8 @@
     <string name="settings_sync_status_exported_to">Instellingen geëxporteerd naar %1$s.</string>
     <string name="settings_sync_status_auto_exported_to">Instellingen automatisch geëxporteerd naar %1$s.</string>
     <string name="settings_sync_picker_choose_folder">Map voor instellingensynchronisatie kiezen</string>
-    <string name="settings_sync_picker_import">Naviamp-instellingen importeren</string>
-    <string name="settings_sync_picker_export">Naviamp-instellingen exporteren</string>
+    <string name="settings_sync_picker_import">Nazmo-instellingen importeren</string>
+    <string name="settings_sync_picker_export">Nazmo-instellingen exporteren</string>
     <string name="connection_server_url_username_required">Voer een server-URL en gebruikersnaam in.</string>
     <string name="connection_password_first_time_required">Voer een wachtwoord in voor de eerste installatie.</string>
     <string name="connection_provider_unavailable">Dit servertype wordt nog niet ondersteund.</string>
@@ -1546,7 +1546,7 @@
     </plurals>
     <string name="lyrics_status_grabbing">Songteksten zoeken...</string>
     <string name="lyrics_status_loading">Songteksten laden...</string>
-    <string name="settings_sync_choose_location_again">Naviamp kan de locatie voor instellingensynchronisatie niet meer openen. Kies deze opnieuw.</string>
+    <string name="settings_sync_choose_location_again">Nazmo kan de locatie voor instellingensynchronisatie niet meer openen. Kies deze opnieuw.</string>
     <string name="debug_log_title">Foutopsporingslogboek</string>
     <string name="debug_log_enabled_hint">Legt meer details vast voor probleemoplossing. Crashes worden altijd vastgelegd.</string>
     <string name="debug_log_summary_none">Geen crashes vastgelegd.</string>
@@ -1560,8 +1560,8 @@
     <string name="debug_report_save">Opslaan</string>
     <string name="debug_report_copied">Rapport gekopieerd</string>
     <string name="debug_report_privacy_note">Controleer voor het versturen. Serveradressen, gebruikersnamen en wachtwoorden worden nooit opgenomen; muziektitels wel.</string>
-    <string name="crash_notice_unexpected">Naviamp is onverwacht gesloten.</string>
-    <string name="crash_notice_memory">Android heeft Naviamp tijdens gebruik gesloten, waarschijnlijk om geheugen vrij te maken.</string>
+    <string name="crash_notice_unexpected">Nazmo is onverwacht gesloten.</string>
+    <string name="crash_notice_memory">Android heeft Nazmo tijdens gebruik gesloten, waarschijnlijk om geheugen vrij te maken.</string>
     <string name="crash_notice_view_report">Rapport bekijken</string>
     <string name="aurora_tone">Aurora-toon</string>
     <string name="aurora_tone_light">Licht</string>
@@ -1585,9 +1585,9 @@
     <string name="settings_language_system_title">Systeemstandaard</string>
     <string name="settings_language_system_subtitle">Volg de taal van dit apparaat.</string>
     <string name="settings_language_english_title">Engels</string>
-    <string name="settings_language_english_subtitle">Gebruik Engels voor Naviamp.</string>
+    <string name="settings_language_english_subtitle">Gebruik Engels voor Nazmo.</string>
     <string name="settings_language_spanish_title">Spaans</string>
-    <string name="settings_language_spanish_subtitle">Gebruik Spaans voor Naviamp.</string>
+    <string name="settings_language_spanish_subtitle">Gebruik Spaans voor Nazmo.</string>
     <string name="settings_category_source_title">Bron</string>
     <string name="settings_category_source_subtitle">Servers en bibliotheken</string>
     <string name="settings_category_language_title">Taal</string>
@@ -1635,7 +1635,7 @@
     <string name="settings_lyrics_timing_word">Woordsynchroon</string>
     <string name="settings_lyrics_timing_word_subtitle">Geef de voorkeur aan timing per woord, met minder gedetailleerde songteksten als terugval.</string>
     <string name="settings_lyrics_download_timing">Timing bij downloaden</string>
-    <string name="settings_lyrics_download_timing_subtitle">Kies het timingdetail waarop Naviamp zoekt en dat wordt opgeslagen.</string>
+    <string name="settings_lyrics_download_timing_subtitle">Kies het timingdetail waarop Nazmo zoekt en dat wordt opgeslagen.</string>
     <string name="settings_lyrics_display_timing">Timing bij weergave</string>
     <string name="settings_lyrics_display_timing_subtitle">Kies hoe opgeslagen songteksten tijdens het afspelen worden getoond.</string>
     <string name="settings_lyrics_display_match_download">Zoals bij downloaden</string>
@@ -1644,7 +1644,7 @@
     <string name="settings_lyrics_display_synced_subtitle">Toon getimede regels zonder markering per woord.</string>
     <string name="settings_lyrics_display_word_subtitle">Toon markering per woord wanneer die beschikbaar is.</string>
     <string name="settings_lyrics_search_order">Zoekvolgorde</string>
-    <string name="settings_lyrics_search_order_subtitle">Kies waar Naviamp eerst naar songteksten zoekt.</string>
+    <string name="settings_lyrics_search_order_subtitle">Kies waar Nazmo eerst naar songteksten zoekt.</string>
     <string name="settings_lyrics_summary_download">Online</string>
     <string name="settings_lyrics_summary_display">Weergave: %1$s</string>
     <string name="lyrics_display_text">Tekst</string>
@@ -1688,7 +1688,7 @@
     <string name="settings_sync_title">Instellingen synchroniseren</string>
     <string name="settings_sync_subtitle">Synchronisatie van instellingen via een map</string>
     <string name="settings_sync_subtitle_period">Synchronisatie van instellingen via een map.</string>
-    <string name="settings_sync_description">Gebruik een map die wordt beheerd door Nextcloud, Dropbox, Syncthing, FolderSync of een andere app voor bestandssynchronisatie. Naviamp bewaart een lokale kopie en synchroniseert dit bestand wanneer de aanbieder dat toestaat.</string>
+    <string name="settings_sync_description">Gebruik een map die wordt beheerd door Nextcloud, Dropbox, Syncthing, FolderSync of een andere app voor bestandssynchronisatie. Nazmo bewaart een lokale kopie en synchroniseert dit bestand wanneer de aanbieder dat toestaat.</string>
     <string name="settings_sync_auto_sync">Wijzigingen automatisch synchroniseren</string>
     <string name="settings_sync_choose_folder">Synchronisatiemap kiezen</string>
     <string name="settings_sync_now">Nu synchroniseren</string>
@@ -2047,10 +2047,10 @@
     <string name="tv_track_title_label">Nummer:</string>
     <string name="connect_remote_unavailable">Het gekozen afspeelapparaat is niet beschikbaar. Maak opnieuw verbinding of kies een andere uitvoer.</string>
     <string name="connect_connection_timed_out">Het afspeelapparaat reageert niet meer. Opnieuw verbinden…</string>
-    <string name="connect_recovery_permission">Toegang tot het lokale netwerk is geweigerd. Sta in de systeeminstellingen toe dat Naviamp toegang krijgt tot het lokale netwerk, als die machtiging beschikbaar is, en probeer het daarna opnieuw.</string>
-    <string name="connect_recovery_discovery">Naviamp kon het lokale netwerk niet doorzoeken. Controleer of beide apparaten op hetzelfde netwerk zitten en of het netwerk communicatie tussen apparaten toestaat, en probeer het opnieuw.</string>
+    <string name="connect_recovery_permission">Toegang tot het lokale netwerk is geweigerd. Sta in de systeeminstellingen toe dat Nazmo toegang krijgt tot het lokale netwerk, als die machtiging beschikbaar is, en probeer het daarna opnieuw.</string>
+    <string name="connect_recovery_discovery">Nazmo kon het lokale netwerk niet doorzoeken. Controleer of beide apparaten op hetzelfde netwerk zitten en of het netwerk communicatie tussen apparaten toestaat, en probeer het opnieuw.</string>
     <string name="connect_recovery_advertising">Dit apparaat kon zich niet beschikbaar maken voor koppelen. Controleer de netwerkverbinding en probeer het opnieuw.</string>
-    <string name="connect_recovery_settings_failed">De systeeminstellingen konden niet worden geopend. Open de machtigingen van Naviamp via de systeeminstellingen en probeer het daarna opnieuw.</string>
+    <string name="connect_recovery_settings_failed">De systeeminstellingen konden niet worden geopend. Open de machtigingen van Nazmo via de systeeminstellingen en probeer het daarna opnieuw.</string>
     <string name="connect_recovery_open_settings">Systeeminstellingen openen</string>
     <string name="connect_recovery_retry">Opnieuw verbinden</string>
     <string name="tv_sources">Bronnen</string>
@@ -2063,15 +2063,15 @@
     <string name="tv_diagnostics">Diagnostiek</string>
     <string name="tv_connection_and_local_health">Verbinding en lokale status</string>
     <string name="tv_version_and_build_information">Versie- en buildgegevens</string>
-    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Naviamp Connect is niet beschikbaar op dit apparaat.</string>
+    <string name="tv_naviamp_connect_is_unavailable_on_this_device">Nazmo Connect is niet beschikbaar op dit apparaat.</string>
     <string name="tv_name_this_device">Geef dit apparaat een naam</string>
     <string name="tv_friendly_name">Gebruiksvriendelijke naam</string>
     <string name="tv_device_name">Apparaatnaam</string>
-    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">De naam die andere Naviamp-apparaten zien bij het verbinden.</string>
+    <string name="tv_the_name_other_naviamp_devices_see_when_connecting">De naam die andere Nazmo-apparaten zien bij het verbinden.</string>
     <string name="tv_disconnect_this_controller_while_playback_continues_on_the_target">Koppel deze controller los terwijl het afspelen op het doelapparaat doorgaat.</string>
     <string name="tv_disconnect">Verbinding verbreken</string>
-    <string name="tv_find_naviamp_targets">Naviamp-doelapparaten zoeken</string>
-    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Zoek in dit lokale netwerk naar Naviamp-apparaten die klaar zijn om te koppelen.</string>
+    <string name="tv_find_naviamp_targets">Nazmo-doelapparaten zoeken</string>
+    <string name="tv_search_this_local_network_for_naviamp_devices_ready_to_pair">Zoek in dit lokale netwerk naar Nazmo-apparaten die klaar zijn om te koppelen.</string>
     <string name="tv_pair">Koppelen</string>
     <string name="tv_update_required">Update vereist</string>
     <string name="tv_trusted">Vertrouwd</string>
@@ -2129,8 +2129,8 @@
     <string name="tv_line_synced">Per regel gesynchroniseerd</string>
     <string name="tv_word_synced">Per woord gesynchroniseerd</string>
     <string name="tv_match_preferred_lyrics">Overeenkomen met voorkeurssongteksten</string>
-    <string name="tv_restoring_naviamp_tv">Naviamp herstellen</string>
-    <string name="tv_set_up_naviamp_tv">Naviamp instellen</string>
+    <string name="tv_restoring_naviamp_tv">Nazmo herstellen</string>
+    <string name="tv_set_up_naviamp_tv">Nazmo instellen</string>
     <string name="tv_set_up_from_a_phone_or_computer">Instellen vanaf een telefoon of computer</string>
     <string name="tv_album">Album</string>
     <string name="tv_artist">Artiest</string>
@@ -2232,7 +2232,7 @@
     <string name="connect_status_looking_for_device_start_pairing_mode_on_the_tv_if_needed">Zoeken naar %1$s… Start indien nodig de koppelmodus op het apparaat.</string>
     <string name="connect_status_securely_reconnecting_to_device">Beveiligd opnieuw verbinden met %1$s…</string>
     <string name="connect_status_the_trusted_tv_did_not_start_a_compatible_control_session">De vertrouwde tv heeft geen compatibele bedieningssessie gestart.</string>
-    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Kon niet beveiligd opnieuw verbinden met %1$s. Naviamp probeert het opnieuw zodra het apparaat beschikbaar is.</string>
+    <string name="connect_status_could_not_securely_reconnect_to_device_naviamp_will_retry_when_the_tv_is_available">Kon niet beveiligd opnieuw verbinden met %1$s. Nazmo probeert het opnieuw zodra het apparaat beschikbaar is.</string>
     <string name="connect_status_enter_the_six_digit_code_shown_on_device">Voer de zescijferige code in die op %1$s wordt getoond.</string>
     <string name="connect_status_enter_all_six_digits_shown_on_the_tv">Voer alle zes cijfers in die op het apparaat worden getoond.</string>
     <string name="connect_status_the_paired_device_did_not_start_a_compatible_control_session">Het gekoppelde apparaat heeft geen compatibele bedieningssessie gestart.</string>
@@ -2251,7 +2251,7 @@
     <string name="connect_status_the_tv_did_not_pause_so_its_queue_was_left_in_place">Het apparaat is niet gepauzeerd, dus de wachtrij is ongewijzigd gelaten.</string>
     <string name="connect_status_this_device_could_not_resolve_every_track_so_the_tv_kept_playback_authority">Dit apparaat kon niet alle nummers herleiden, dus het andere apparaat behield de controle over het afspelen.</string>
     <string name="connect_status_the_tv_queue_is_now_playing_on_this_device">De wachtrij van het apparaat wordt nu op dit apparaat afgespeeld.</string>
-    <string name="tv_paired_device">Gekoppeld Naviamp-apparaat</string>
-    <string name="connect_target_default_name">Naviamp</string>
+    <string name="tv_paired_device">Gekoppeld Nazmo-apparaat</string>
+    <string name="connect_target_default_name">Nazmo</string>
     <string name="tv_alphabetical_sort">A–Z</string>
 </resources>
