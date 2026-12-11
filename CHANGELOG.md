@@ -3,6 +3,9 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 45 (v2.13.1-nz.045)
+- Arreglada la versión de Windows (en la 44 no se publicó).
+
 ## Nazmo 44 (v2.13.1-nz.044)
 - Fondo de cualquier color y nuevo modo Alto contraste.
 - Playlists: "Me gusta a todas las canciones" en el menú ⋮.

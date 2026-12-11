@@ -806,7 +806,7 @@ private fun ArtistDetailContent(
         // v44: "Acerca de" es una pantalla completa (como una playlist), no un aviso emergente.
         androidx.compose.ui.window.Dialog(
             onDismissRequest = { forkAboutOpen = false },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         ) {
             Column(
                 Modifier
