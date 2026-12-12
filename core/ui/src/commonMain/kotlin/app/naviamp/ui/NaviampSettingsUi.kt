@@ -663,8 +663,8 @@ fun NaviampSharedSettingsContent(
                         .padding(horizontal = 10.dp, vertical = 4.dp)
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(16.dp))
-                        .background(colors.accent.copy(alpha = 0.22f))
-                        .border(1.dp, colors.accent.copy(alpha = 0.7f), RoundedCornerShape(16.dp))
+                        .background(if (ForkUpdate.available != null) colors.accent.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.075f))
+                        .border(1.dp, if (ForkUpdate.available != null) colors.accent.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.10f), RoundedCornerShape(16.dp))
                         .forkSoftClick(true) {
                             ForkUi.settingsJump = "Updates"
                             ForkUi.settingsDirect = true
@@ -678,9 +678,9 @@ fun NaviampSharedSettingsContent(
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
-                        modifier = Modifier.size(36.dp).background(colors.accent, RoundedCornerShape(999.dp)),
+                        modifier = Modifier.size(36.dp).background(if (ForkUpdate.available != null) colors.accent else Color.White.copy(alpha = 0.14f), RoundedCornerShape(999.dp)),
                     ) {
-                        Icon(NaviampIcons.Refresh, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
+                        Icon(NaviampIcons.Refresh, contentDescription = null, tint = if (ForkUpdate.available != null) colors.onAccent else colors.primaryText, modifier = Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f)) {
                         Text("Comprobar actualizaciones", color = colors.primaryText, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -155,6 +155,14 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
 
     /** Nazmo: al quitar la app de recientes se cierra del todo (con la pantalla apagada sigue sonando). */
     override fun onTaskRemoved(rootIntent: Intent?) {
+        // v51 (Nazmo): Motorola/Samsung quitan la tarea solos (ahorro de memoria) y esto paraba la música y vaciaba el
+        // minirreproductor. Si está sonando o cargando, seguimos; solo se cierra del todo si estaba en pausa/parado.
+        val sonando = snapshot.state == app.naviamp.presentation.NaviampExternalPlaybackState.Playing ||
+            snapshot.state == app.naviamp.presentation.NaviampExternalPlaybackState.Loading
+        if (sonando) {
+            super.onTaskRemoved(rootIntent)
+            return
+        }
         runCatching { bridge?.stop() }
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
         runCatching { stopSelf() }

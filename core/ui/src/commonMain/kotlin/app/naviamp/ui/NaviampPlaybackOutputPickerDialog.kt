@@ -100,7 +100,7 @@ fun NaviampPlaybackOutputPickerDialog(
             onSurface = colors.primaryText,
         ),
         typography = rememberNaviampTypography(interfaceSettings),
-    ) {
+    ) { ForkNoRipple {
         AlertDialog(
             onDismissRequest = actions.onDismiss,
             title = {
@@ -149,7 +149,7 @@ fun NaviampPlaybackOutputPickerDialog(
             confirmButton = { TextButton(onClick = actions.onDismiss) { Text(stringResource(Res.string.common_close)) } },
             containerColor = colors.controlSurface,
         )
-    }
+    }}
 }
 
 @Composable

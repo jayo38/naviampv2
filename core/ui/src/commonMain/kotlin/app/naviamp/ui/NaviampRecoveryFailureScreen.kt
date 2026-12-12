@@ -41,10 +41,10 @@ fun NaviampRecoveryFailureScreen(
     val colors = if (LocalNaviampApplicationSurface.current == NaviampApplicationSurface.Television) NaviampTelevisionColors else NaviampColors.Dark
     MaterialTheme(colorScheme = darkColorScheme(background = colors.background, surface = colors.controlSurface,
         primary = colors.accent, onPrimary = colors.onAccent, onBackground = colors.primaryText, onSurface = colors.primaryText),
-        typography = rememberNaviampTypography()) {
+        typography = rememberNaviampTypography()) { ForkNoRipple {
         RecoveryFailureContent(failure, starting, overlay, confirmReset && resetAvailable, resetAvailable,
             onRetry, onDismiss, onRequestReset, onConfirmReset, onCancelReset)
-    }
+    }}
 }
 
 @Composable

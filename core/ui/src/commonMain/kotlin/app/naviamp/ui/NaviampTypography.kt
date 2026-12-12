@@ -117,8 +117,7 @@ internal fun NaviampDefaultTypographyScope(content: @Composable () -> Unit) {
         colorScheme = MaterialTheme.colorScheme,
         shapes = MaterialTheme.shapes,
         typography = rememberNaviampTypography(),
-        content = content,
-    )
+    ) { ForkNoRipple(content) }
 }
 
 /** Applies the chosen typography to surfaces composed outside the app shell, such as dialogs. */
@@ -129,7 +128,7 @@ fun NaviampTypographyScope(interfaceSettings: InterfaceSettings, content: @Compo
         shapes = MaterialTheme.shapes,
         typography = rememberNaviampTypography(interfaceSettings),
     ) {
-        NaviampFontSizeScope(interfaceSettings.generalFontSize, includeStandardScale = true, content = content)
+        ForkNoRipple { NaviampFontSizeScope(interfaceSettings.generalFontSize, includeStandardScale = true, content = content) }
     }
 }
 

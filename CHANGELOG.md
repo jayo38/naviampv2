@@ -3,6 +3,12 @@
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).
 El historial de cambios del proyecto original está en [su repositorio](https://github.com/goosepod/naviamp/blob/main/CHANGELOG.md).
 
+## Nazmo 51 (v2.13.1-nz.051)
+- Fuera los destellos al pulsar: ahora una gota suave, como en un móvil normal.
+- Biblioteca → Playlists: ya no salen las radios ni mixes de otros usuarios. Tus radios y mixes se pueden eliminar.
+- La música ya no se para sola cuando el móvil (Motorola, Samsung…) cierra la app en segundo plano.
+- El globo de "Comprobar actualizaciones" solo se colorea si hay versión nueva.
+
 ## Nazmo 50 (v2.13.1-nz.050)
 - El icono de la notificación ahora es el logo de Nazmo.
 - Botón de radio: el circulito de carga gira suave y los cambios (carga, ✕) aparecen con una transición.

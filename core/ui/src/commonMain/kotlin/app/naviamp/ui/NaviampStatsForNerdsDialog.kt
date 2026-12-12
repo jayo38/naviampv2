@@ -62,7 +62,7 @@ fun NaviampStatsForNerdsWindowContent(
     onClose: () -> Unit,
     darkTheme: Boolean,
 ) {
-    MaterialTheme(colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()) {
+    MaterialTheme(colorScheme = if (darkTheme) darkColorScheme() else lightColorScheme()) { ForkNoRipple {
         Surface(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(16.dp),
@@ -78,7 +78,7 @@ fun NaviampStatsForNerdsWindowContent(
                 )
             }
         }
-    }
+    }}
 }
 
 @Composable

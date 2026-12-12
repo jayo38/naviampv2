@@ -20,6 +20,7 @@ import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import androidx.compose.ui.unit.sp
@@ -703,12 +704,12 @@ private class ForkSoftIndicationNode(
                 when (interaction) {
                     is androidx.compose.foundation.interaction.PressInteraction.Press -> {
                         center = interaction.pressPosition
-                        launch { grow.snapTo(0.6f); grow.animateTo(1f, androidx.compose.animation.core.tween(220)) }
-                        launch { alpha.animateTo(0.22f, androidx.compose.animation.core.tween(70)) }
+                        launch { grow.snapTo(0.25f); grow.animateTo(1f, androidx.compose.animation.core.tween(320)) }
+                        launch { alpha.animateTo(0.16f, androidx.compose.animation.core.tween(60)) }
                     }
                     is androidx.compose.foundation.interaction.PressInteraction.Release,
                     is androidx.compose.foundation.interaction.PressInteraction.Cancel -> {
-                        launch { alpha.animateTo(0f, androidx.compose.animation.core.tween(260)) }
+                        launch { grow.animateTo(1f, androidx.compose.animation.core.tween(120)); alpha.animateTo(0f, androidx.compose.animation.core.tween(280)) }
                     }
                 }
             }
@@ -720,7 +721,20 @@ private class ForkSoftIndicationNode(
         val a = alpha.value
         if (a <= 0f) return
         val c = center ?: androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
-        val radius = minOf(36.dp.toPx(), maxOf(size.width, size.height) * 0.6f) * grow.value
-        drawCircle(androidx.compose.ui.graphics.Color(0xFF9E9E9E).copy(alpha = a), radius = radius, center = c)
+        // v51: gota como la de un móvil normal: crece desde el dedo hasta cubrir el botón/fila, recortada a su borde.
+        val full = kotlin.math.hypot(size.width, size.height)
+        val radius = minOf(140.dp.toPx(), maxOf(24.dp.toPx(), full)) * grow.value
+        clipRect { drawCircle(androidx.compose.ui.graphics.Color(0xFFBDBDBD).copy(alpha = a), radius = radius, center = c) }
     }
+}
+
+/** v51 (Nazmo): sin ripple ni destellos en todo lo que haya dentro; solo la gota suave. Usar tras cada MaterialTheme. */
+@androidx.compose.runtime.Composable
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+fun ForkNoRipple(content: @androidx.compose.runtime.Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.foundation.LocalIndication provides ForkSoftIndication,
+        androidx.compose.material3.LocalRippleConfiguration provides null,
+        content = content,
+    )
 }

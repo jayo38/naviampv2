@@ -455,7 +455,8 @@ private fun PlaylistListRow(
                 canEditSmartPlaylist = capabilities.canEditSmartPlaylist && playlist.isSmartPlaylist && playlist.canManagePlaylist,
                 canDuplicateSmartPlaylist = capabilities.canEditSmartPlaylist && playlist.isSmartPlaylist,
                 duplicateSmartPlaylistLabel = duplicateSmartPlaylistLabel,
-                canDelete = capabilities.canDelete && playlist.canManagePlaylist,
+                // v51 (Nazmo): radios/mixes propios también se pueden eliminar de verdad.
+                canDelete = capabilities.canDelete && (playlist.canManagePlaylist || playlist.id in app.naviamp.domain.settings.ForkCloud.radios),
             )).mapNotNull { action ->
                 when (action.action) {
                     NaviampAction.DownloadPlaylist -> NaviampRowMenuItem(

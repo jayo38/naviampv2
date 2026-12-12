@@ -1012,6 +1012,11 @@ class NavidromeProvider(
         val smartPlaylistIds = if (nativeToken.isNullOrBlank()) emptySet() else smartPlaylistIds()
 
         return playlists
+            // v51 (Nazmo): aunque seas ADMIN, solo tus playlists (nunca las radios/mixes de otros usuarios).
+            .filter { element ->
+                val owner = (element as? JsonObject)?.stringValue("owner")
+                owner.isNullOrBlank() || authenticatedUsername.isNullOrBlank() || owner == authenticatedUsername
+            }
             .take(limit)
             .mapNotNull { element ->
                 val playlist = element as? JsonObject ?: return@mapNotNull null

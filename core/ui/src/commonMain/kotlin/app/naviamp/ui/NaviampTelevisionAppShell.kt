@@ -273,7 +273,7 @@ private fun NaviampTelevisionAppShellContent(
             onSurface = colors.primaryText,
         ),
         typography = rememberNaviampTypography(interfaceSettings),
-    ) {
+    ) { ForkNoRipple {
         Box(
             modifier = modifier.fillMaxSize(),
         ) {
@@ -505,7 +505,7 @@ private fun NaviampTelevisionAppShellContent(
             }
             NaviampAccountSwitcher(uiState.connectionSettings, actions.connectionActions, colors)
         }
-    }
+    }}
     }
     }
 }

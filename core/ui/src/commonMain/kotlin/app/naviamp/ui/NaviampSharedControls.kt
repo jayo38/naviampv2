@@ -373,14 +373,21 @@ internal fun MiniPlayerIconButton(
     size: Dp = 38.dp,
 ) {
     NaviampTooltip(contentDescription, colors) {
-        IconButton(
-            enabled = enabled,
-            onClick = onClick,
+        // v51 (Nazmo): sin IconButton de Material (sacaba destellos); gota suave propia.
+        androidx.compose.foundation.layout.Box(
+            contentAlignment = androidx.compose.ui.Alignment.Center,
             modifier = Modifier
                 .size(size)
                 .semantics { this.selected = selected }
                 .clip(RoundedCornerShape(size / 2f))
-                .background(if (selected && enabled && icon != NaviampTransportIcons.HeartFilled) colors.primaryText.copy(alpha = 0.14f) else Color.Transparent),
+                .background(if (selected && enabled && icon != NaviampTransportIcons.HeartFilled) colors.primaryText.copy(alpha = 0.14f) else Color.Transparent)
+                .clickable(
+                    interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                    indication = ForkSoftIndication,
+                    enabled = enabled,
+                    role = androidx.compose.ui.semantics.Role.Button,
+                    onClick = onClick,
+                ),
         ) {
             Icon(
                 imageVector = icon,
