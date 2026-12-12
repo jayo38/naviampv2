@@ -7,7 +7,7 @@ Nazmo es mi versión personal de **[Naviamp](https://github.com/goosepod/naviamp
 Nazmo mezcla **Na**viamp con Da**zmo**:
 
 - **Na** viene de *Naviamp*. Lo he mantenido como **tributo** a su autor: todo el trabajo de verdad es suyo, yo solo he cambiado detalles a mi gusto.
-- **zmo** viene de *Dazmo*, un juego de palabras con mi nombre y el de mi hermana.
+- **zmo** viene de *Dazmo*, un juego de palabras con mi nombre y el de mi hermana. Tambien uso Dazmo en el Logo.
 
 ## Qué cambia respecto al original
 
