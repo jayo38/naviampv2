@@ -1,3 +1,9 @@
+## Nazmo 52 (v2.13.1-nz.052)
+- Widget para la pantalla de inicio
+- Gota más pequeña al pulsar
+- Notificación fija mientras suena
+- Cerrar la app desde recientes la cierra del todo
+
 # Changelog de Nazmo
 
 Cambios de **Nazmo** respecto a la app original, [Naviamp](https://github.com/goosepod/naviamp) (de goosepod, base v2.13.1).

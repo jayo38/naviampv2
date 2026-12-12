@@ -723,7 +723,7 @@ private class ForkSoftIndicationNode(
         val c = center ?: androidx.compose.ui.geometry.Offset(size.width / 2f, size.height / 2f)
         // v51: gota como la de un móvil normal: crece desde el dedo hasta cubrir el botón/fila, recortada a su borde.
         val full = kotlin.math.hypot(size.width, size.height)
-        val radius = minOf(140.dp.toPx(), maxOf(24.dp.toPx(), full)) * grow.value
+        val radius = minOf(30.dp.toPx(), maxOf(20.dp.toPx(), full)) * grow.value
         clipRect { drawCircle(androidx.compose.ui.graphics.Color(0xFFBDBDBD).copy(alpha = a), radius = radius, center = c) }
     }
 }

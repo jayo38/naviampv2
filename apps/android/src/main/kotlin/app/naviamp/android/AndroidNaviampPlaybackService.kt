@@ -159,7 +159,11 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
         // minirreproductor. Si está sonando o cargando, seguimos; solo se cierra del todo si estaba en pausa/parado.
         val sonando = snapshot.state == app.naviamp.presentation.NaviampExternalPlaybackState.Playing ||
             snapshot.state == app.naviamp.presentation.NaviampExternalPlaybackState.Loading
-        if (sonando) {
+        // v52: si la pantalla está encendida, lo ha cerrado el usuario desde recientes: cerrar siempre.
+        val pantallaEncendida = runCatching {
+            getSystemService(android.os.PowerManager::class.java).isInteractive
+        }.getOrDefault(true)
+        if (sonando && !pantallaEncendida) {
             super.onTaskRemoved(rootIntent)
             return
         }
@@ -209,6 +213,23 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             notifyChildrenChanged(NaviampExternalRadioId)
         }
         presentation.publish(next, publication.notification)
+        // Nazmo (v52): widget de pantalla de inicio.
+        runCatching {
+            val cur = next.current
+            ForkWidget.push(
+                this,
+                ForkWidget.State(
+                    title = cur?.title.orEmpty(),
+                    artist = cur?.subtitle.orEmpty(),
+                    playing = next.state == NaviampExternalPlaybackState.Playing,
+                    art = cur?.artworkUrl?.let { AndroidNaviampArtworkProvider.uriFor(this, it) },
+                    prev = servicePendingIntent(ActionPrevious, 61),
+                    play = servicePendingIntent(ActionPlayPause, 62),
+                    next = servicePendingIntent(ActionNext, 63),
+                    open = contentIntent(),
+                ),
+            )
+        }
 
         // AndroidNaviampPlaybackLifecycle applies Core's grace-period retention decision and
         // stops this service after stable idle. Stopping directly from a transient idle snapshot
@@ -434,6 +455,11 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
     // https://developer.android.com/develop/ui/compose/notifications/notification-permission#media-sessions
     @SuppressLint("NotificationPermission")
     private fun updateMediaNotification(value: NaviampExternalPlaybackSnapshot) {
+        // Nazmo (v52): mientras suena, volver a primer plano para que la notificación no se pueda quitar.
+        if (value.state == NaviampExternalPlaybackState.Playing) {
+            val ok = runCatching { startForeground(NotificationId, notification(value)) }.isSuccess
+            if (ok) return
+        }
         getSystemService(NotificationManager::class.java).notify(NotificationId, notification(value))
     }
 
@@ -445,7 +471,7 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             notificationAction(ActionPlayPause, android.R.drawable.ic_media_play, transportLabel(NaviampExternalTransportLabel.Play))
         }
         return Notification.Builder(this, NotificationChannelId)
-            .setContentTitle(current?.title ?: "Naviamp")
+            .setContentTitle(current?.title ?: "Nazmo")
             .setContentText(current?.subtitle ?: labels?.playback.orEmpty())
             .setSubText(current?.description?.takeIf(String::isNotBlank))
             .setSmallIcon(R.drawable.ic_notification)
@@ -472,7 +498,11 @@ class AndroidNaviampPlaybackService : MediaBrowserServiceCompat() {
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .build()
+            .build().also {
+                if (value.state == NaviampExternalPlaybackState.Playing) {
+                    it.flags = it.flags or Notification.FLAG_NO_CLEAR or Notification.FLAG_ONGOING_EVENT
+                }
+            }
     }
 
     private fun transportLabel(label: NaviampExternalTransportLabel): String = labels?.transport?.get(label).orEmpty()
